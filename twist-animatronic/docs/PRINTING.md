@@ -15,7 +15,7 @@ Every STL in `print/stl/` is already turned the right way up for printing. Drop 
 | Top / bottom | 5 layers |
 | Bed needed | 180 x 180 mm. The rack goes on diagonally |
 
-50 parts, about 1.0 kg of filament, roughly 65 to 85 hours of printing. Buy two 1 kg spools so a failed print doesn't stop you.
+50 parts. Sliced for the Artillery X1 at these settings it comes to 17 overnight plates, about 150 hours and about 1.6 kg of PETG (see `print/gcode/PLATES.md`). Buy two 1 kg spools. Cutting walls to 4 and infill to 25% saves roughly a quarter of the time and plastic, at some cost in stiffness.
 
 ## Print these four first
 

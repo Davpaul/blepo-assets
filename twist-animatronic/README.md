@@ -39,9 +39,9 @@ Version 1 stacked four strong servos inside the puppet's head and neck. This ver
 | Head motion | Direct drive, crisp | Lines, slightly softer, needs tensioning once |
 | Head nod | 20° down, 28° up | 28° both ways |
 | Arm piston stroke | 100 mm | 90 mm |
-| Printing | 1.0 kg | 1.05 kg |
+| Printing | about 1.6 kg, 150 h | about 1.6 kg, 150 h |
 
-Printing did not shrink: the three pull units cost about what the old neck brackets saved. The gains are money and a much smaller, lighter head.
+Printing did not shrink: the three pull units cost about what the old neck brackets saved. (The 1.0 kg I first quoted assumed about half-filled parts, which came in low. The sliced total is 1.6 kg.) The gains are money and a much smaller, lighter head.
 
 Version 1 is still in the git history at commit `ba3692b`.
 
@@ -55,7 +55,7 @@ Version 1 is still in the git history at commit `ba3692b`.
 
 ## What is printed and what is not
 
-About 1 kg of PETG, 50 pieces, 26 different parts.
+About 1.6 kg of PETG and about 150 hours of printing, 50 pieces, 26 different parts.
 
 Bought instead of printed, because it is cheaper, stiffer and faster:
 
