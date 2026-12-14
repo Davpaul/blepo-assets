@@ -186,8 +186,8 @@
   def({
     id: 'time_weeks', topic: 'Time', tier: 1, title: 'Days in weeks',
     gen: function (r) {
-      var who = r.name(), p = r.int(6, 15), w = r.int(3, 8), unit = r.pick([['pages', 'reads', 'of a book'], ['laps', 'swims', 'at the pool'], ['words', 'practises', 'of spelling']]);
-      var days = w * 7;
+      var who = r.name(), p = r.int(3, 9), w = r.int(2, 6), unit = r.pick([['pages', 'reads', 'of a book'], ['laps', 'swims', 'at the pool'], ['words', 'practises', 'of spelling']]);
+
       return {
         text: who + ' ' + unit[1] + ' ' + p + ' ' + unit[0] + ' ' + unit[2] + ' every day. How many ' + unit[0] + ' is that in ' + w + ' weeks?',
         answer: p * days,

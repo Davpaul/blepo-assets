@@ -298,8 +298,9 @@
   def({
     id: 'conv_time_units', tier: 1, title: 'Convert units of time', guess: 0.01,
     gen: function (r) {
-      var all = [['months', 'years', 12], ['hours', 'days', 24], ['days', 'weeks', 7], ['minutes', 'hours', 60], ['seconds', 'minutes', 60]], pick = r.shuffle(all).slice(0, 3);
-      var vals = pick.map(function (p) { return p[2] * r.int(2, 9); });
+      var all = [['months', 'years', 12, [2, 3, 4, 5]], ['hours', 'days', 24, [2, 3, 4]], ['days', 'weeks', 7, [2, 3, 4, 5, 6]], ['minutes', 'hours', 60, [2, 3, 4]], ['seconds', 'minutes', 60, [2, 3, 4]]], pick = r.shuffle(all).slice(0, 3);
+      /* a first-tier skill: small multiples only, so no long division by 24 or 60 */
+      var vals = pick.map(function (p) { return p[2] * r.pick(p[3]); });
       return { fmt: 'fill', text: 'Write the missing numbers.', blanks: pick.map(function (p, i) { return { label: vals[i] + ' ' + p[0] + ' =', answer: vals[i] / p[2], suffix: ' ' + p[1] }; }),
         show: pick.map(function (p, i) { return vals[i] + ' ' + p[0] + ' = ' + vals[i] / p[2] + ' ' + p[1]; }).join('; '), plan: 'Divide by the number in one of the bigger units',
         working: pick.map(function (p, i) { return vals[i] + ' ÷ ' + p[2] + ' = ' + vals[i] / p[2]; }) };
