@@ -9,7 +9,7 @@ const fams = SR.templates.filter(t => { try { return !!SR.makeQuestion(t, 5).fmt
 const srv = http.createServer((q, r) => { const f = q.url.split('?')[0] === '/' ? '/tests/harness.html' : q.url.split('?')[0]; const p = path.join(root, f); if (!fs.existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : p.endsWith('.woff2') ? 'font/woff2' : 'text/html' }); r.end(fs.readFileSync(p)); });
 (async () => {
   await new Promise(r => srv.listen(8772, r));
-  const b = await chromium.launch(); const pg = await (await b.newContext({ viewport: { width: 390, height: 820 } })).newPage();
+  const b = await chromium.launch(); const pg = await (await b.newContext({ viewport: { width: 390, height: 820 }, reducedMotion: process.env.MOTION ? 'no-preference' : 'reduce' })).newPage();
   const errs = []; pg.on('pageerror', e => errs.push(e.message));
   let keep = null; const bad = [];
   await pg.route('**/wp-json/sats/v1/**', async r => {
@@ -32,7 +32,7 @@ const srv = http.createServer((q, r) => { const f = q.url.split('?')[0] === '/' 
       if (wrongFirst) { await solveFmt(pg, false); await pg.waitForSelector('text=Have one more go', { timeout: 3000 }); await pg.reload(); await pg.waitForSelector('.sr-launch'); await pg.click('.sr-launch'); await pg.waitForSelector('.sr-qtext'); await pg.click('button:text-is("Certain")');
         if (await pg.locator('.sr-planbox').count()) { const i = await pg.evaluate(() => { const q = window.SR_DEBUG().qs.q; return Array.from(document.querySelectorAll('.sr-planbox .sr-choice')).findIndex(x => x.textContent === q.plan); }); await pg.locator('.sr-planbox .sr-choice').nth(i).click(); } }
       await solveFmt(pg, true);
-      if (await pg.locator('text=Mine showed these steps').count()) await pg.click('text=Mine showed these steps');
+      if (await pg.locator('text=/Mine showed these steps|Mine says the same/').count()) await pg.click('text=/Mine showed these steps|Mine says the same/');
       await pg.waitForSelector('.sr-fb h3', { timeout: 3000 });
       const head = await pg.locator('.sr-fb h3').first().getAttribute('aria-label');
       if (head !== 'Correct') { bad.push(id + ': ' + head); await pg.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/fmt-' + id + '.png', fullPage: true }); }

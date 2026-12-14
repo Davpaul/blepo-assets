@@ -34,7 +34,7 @@ function keyResp(q) {
   if (f === 'match' || f === 'order') return q.key.slice();
   if (f === 'sort') return q.key.map((r) => r.slice());
   if (f === 'fill') return q.accept ? q.example.map(String) : q.blanks.map((b) => b.type === 'sym' ? b.answer : (b.show || String(b.answer)));
-  if (f === 'explain') return { reason: q.rightReason, text: (q.keys || []).map((k) => k[0]).join(' ') + ' because of the numbers here' };
+  if (f === 'explain') return { text: (q.keys || []).map((k) => k[0]).join(' ') + ' because of the numbers here' };
   if (f === 'draw') {
     if (d.mode === 'cells' || d.mode === 'points') return d.example ? d.example.map((c) => Array.isArray(c) ? c[0] + ',' + c[1] : c) : (d.key ? d.key.map((c) => c[0] + ',' + c[1]) : null);
     if (d.mode === 'bars') return d.key.slice();
@@ -92,6 +92,17 @@ if (!(a.p < b.p && c.p < d.p)) { bad++; console.log('FAIL confidence weighting')
   SR.templates.forEach((t) => { if (t.paper !== 'spot' && t.paper !== 'arith' && !SR.retired[t.id] && !SR.familyType[t.id]) fail(t.id + ' has no type'); });
   Object.keys(SR.familyType).forEach((id) => { if (!ids.has(id)) fail('type map names unknown family ' + id); });
   SR.paperItems.forEach((i) => { if (!SR.typeById[i.type]) fail('paper item ' + i.year + ' P' + i.paper + ' Q' + i.q + ' has unknown type ' + i.type); });
-  console.log('paper items: ' + SR.paperItems.length + ', types: ' + SR.types.length + ', answer-format questions checked: ' + fmtN);
+  /* a tier opens only when the tier below is mastered */
+{
+  const T = SR.templates, st = (stage) => ({ stage, p: 0.6, att: 6, ok: 5, stAtt: 0, recent: [], avg: 20, last: Date.now() });
+  const t1 = T.filter((t) => t.paper !== 'arith' && t.paper !== 'spot' && t.tier === 1), m = {};
+  if (SR.unlockedTier(T, {}, {}) !== 1) fail('tier 1 should be the only tier at the start');
+  t1.forEach((t) => { m[t.id] = st(3); });
+  if (SR.unlockedTier(T, m, {}) !== 1) fail('stage 3 everywhere must not open tier 2');
+  t1.forEach((t) => { m[t.id] = st(4); });
+  if (SR.unlockedTier(T, m, {}) !== 2) fail('tier 1 mastered should open tier 2');
+  console.log('tier rule: start 1, all at stage 3 stays 1, all at stage 4 opens 2');
+}
+console.log('paper items: ' + SR.paperItems.length + ', types: ' + SR.types.length + ', answer-format questions checked: ' + fmtN);
 }
 process.exit(bad ? 1 : 0);

@@ -203,14 +203,14 @@
       if (d.mode === 'sectors') return resp.length === d.count;
       return false;
     }
-    if (f === 'explain') return resp.reason === q.rightReason;
+    if (f === 'explain') return !!resp && typeof resp.text === 'string' && resp.text.split(/\s+/).length >= 4 && SR.explainHas(q, resp.text);
     return false;
   };
   function normSym(s) { return String(s).replace(/\s+/g, '').replace('≤', '<=').replace('≥', '>='); }
   /* Does a written explanation mention what a good answer must mention? keys: [[alternatives], ...] */
   SR.explainHas = function (q, text) {
     var t = ' ' + String(text || '').toLowerCase().replace(/,/g, '') + ' ';
-    return (q.keys || []).every(function (alts) { return alts.some(function (a) { return t.indexOf(String(a).toLowerCase()) >= 0; }); });
+    return (q.keys || []).every(function (alts) { return alts.some(function (a) { return t.indexOf(String(a).toLowerCase().replace(/,/g, '')) >= 0; }); });
   };
   function validFmt(q) {
     var f = q.fmt;
@@ -221,7 +221,7 @@
     if (f === 'sort') return Array.isArray(q.opts) && Array.isArray(q.cats) && q.key.length === q.opts.length;
     if (f === 'fill') return Array.isArray(q.blanks) && q.blanks.length >= 1 && (q.accept ? typeof q.example === 'object' && q.accept(q.example) : q.blanks.every(function (b) { return b.type === 'sym' ? !!b.answer : typeof b.answer === 'number' && isFinite(b.answer); }));
     if (f === 'draw') return !!q.draw && !!q.draw.mode;
-    if (f === 'explain') return Array.isArray(q.reasons) && q.reasons.length >= 2 && q.rightReason >= 0 && q.rightReason < q.reasons.length && typeof q.model === 'string';
+    if (f === 'explain') return Array.isArray(q.keys) && q.keys.length >= 1 && typeof q.model === 'string' && SR.explainHas(q, q.model);
     return false;
   }
   SR.valid = function (q) {
@@ -346,14 +346,23 @@
   };
 
   /* ---------- which templates are available ---------- */
+  /* The next tier opens only when the tier below is mastered: 85% of its kinds of question have been passed
+   * at the "work it out and give the answer" stage, unaided and in time, so they now sit at stage 4 or 5. */
+  SR.MASTER_SHARE = 0.85;
+  function reasoningAt(templates, tier) { return templates.filter(function (t) { return t.paper !== 'arith' && t.paper !== 'spot' && t.tier === tier; }); }
+  SR.isMastered = function (st) { return !!st && st.stage >= 4; };
+  SR.tierProgress = function (templates, mastery, settings) {
+    var top = SR.unlockedTier(templates, mastery, settings), at = reasoningAt(templates, top);
+    var done = at.filter(function (t) { return SR.isMastered(mastery[t.id]); }).length;
+    return { tier: top, done: done, total: at.length, need: Math.ceil(at.length * SR.MASTER_SHARE) };
+  };
   SR.unlockedTier = function (templates, mastery, settings) {
     if (settings.unlock_all) return 5;
-    var reasoning = templates.filter(function (t) { return t.paper !== 'arith'; });
     for (var tier = 1; tier <= 5; tier++) {
-      var at = reasoning.filter(function (t) { return t.tier === tier; });
+      var at = reasoningAt(templates, tier);
       if (!at.length) continue;
-      var done = at.filter(function (t) { var s = mastery[t.id]; return s && s.stage >= 3 && s.att >= 3; }).length;
-      if (done / at.length < 0.7) return Math.min(5, tier + 1);
+      var done = at.filter(function (t) { return SR.isMastered(mastery[t.id]); }).length;
+      if (done < Math.ceil(at.length * SR.MASTER_SHARE)) return tier;
     }
     return 5;
   };

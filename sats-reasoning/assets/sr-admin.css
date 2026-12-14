@@ -1,23 +1,96 @@
-#srp-admin { max-width: 1100px; }
-#srp-admin .srp-tabs { display: flex; gap: 6px; margin: 14px 0; flex-wrap: wrap; }
-#srp-admin .srp-tabs button { padding: 8px 14px; border: 1px solid #c3c4c7; background: #fff; border-radius: 4px; cursor: pointer; }
-#srp-admin .srp-tabs button.on { background: #2271b1; color: #fff; border-color: #2271b1; }
-#srp-admin .srp-cards { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-#srp-admin .srp-card { background: #fff; border: 1px solid #c3c4c7; border-radius: 6px; padding: 12px 16px; min-width: 150px; }
-#srp-admin .srp-card b { display: block; font-size: 24px; }
-#srp-admin table { border-collapse: collapse; width: 100%; background: #fff; margin-bottom: 18px; }
-#srp-admin th, #srp-admin td { border: 1px solid #dcdcde; padding: 6px 8px; text-align: left; vertical-align: top; font-size: 13px; }
-#srp-admin th { background: #f6f7f7; }
-#srp-admin .srp-bar { display: inline-block; height: 8px; background: #2271b1; border-radius: 4px; vertical-align: middle; }
-#srp-admin .srp-form label { display: block; margin: 10px 0 2px; font-weight: 600; }
+/* SATs Reasoning Practice: parent dashboard. The same Swiss system as his app: black field, white
+ * neo-grotesque type, crimson accents, hairline rules, large numerals. Detail sits in expanding rows. */
+.toplevel_page_srp-admin #wpcontent, .toplevel_page_srp-admin #wpbody-content { background: #000; }
+.toplevel_page_srp-admin #wpfooter { display: none; }
+.srp-wrap { --ink: #f2f2f2; --ink-2: #bdbdbd; --muted: #8a8a8a; --rule: rgba(242,242,242,.14); --rule-2: rgba(242,242,242,.3); --red: #e10600;
+  color: var(--ink); font-family: "Inter", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; font-feature-settings: "tnum" 1;
+  margin: 0 !important; padding: 36px 40px 80px; min-height: 100vh; box-sizing: border-box; position: relative; }
+.srp-wrap::before { content: ""; position: absolute; inset: 14px; border: 1px solid var(--red); pointer-events: none; opacity: .8; }
+.srp-wrap h1.srp-h1 { color: var(--ink); font-size: 40px; font-weight: 700; letter-spacing: -.04em; line-height: 1; margin: 18px 0 26px; padding: 0; }
+.srp-h1 span { color: var(--red); }
+#srp-admin { max-width: 1120px; color: var(--ink); font-size: 14px; line-height: 1.5; }
+#srp-admin a { color: var(--ink); text-decoration-color: var(--red); }
+#srp-admin h2 { color: var(--ink); font-size: 30px; font-weight: 700; letter-spacing: -.03em; margin: 4px 0 10px; }
+#srp-admin h3 { color: var(--ink); font-size: 11px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; margin: 38px 0 12px; padding-top: 14px; border-top: 1px solid var(--rule-2); }
+#srp-admin h4 { color: var(--ink-2); font-size: 11px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; margin: 22px 0 8px; }
+#srp-admin p { color: var(--ink-2); }
+#srp-admin strong, #srp-admin b { color: var(--ink); }
+.srp-kick { color: var(--red) !important; font-size: 11px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; margin: 0 0 6px; }
+
+/* learner bar and tabs */
+#srp-admin .srp-who { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+#srp-admin .srp-who select { background: transparent; color: var(--ink); border: 0; border-bottom: 1px solid var(--rule-2); border-radius: 0; font: 500 15px "Inter", Arial, sans-serif; letter-spacing: 0; text-transform: none; padding: 4px 26px 4px 0; }
+#srp-admin .srp-who select option { color: #000; }
+#srp-admin .srp-ver { margin-left: auto; font-family: ui-monospace, Menlo, monospace; letter-spacing: 0; }
+#srp-admin .srp-tabs { display: flex; gap: 26px; margin: 8px 0 26px; flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
+#srp-admin .srp-tabs button { background: none; border: 0; border-radius: 0; padding: 12px 0; margin-bottom: -1px; cursor: pointer; color: var(--muted);
+  font: 500 11px "Inter", Arial, sans-serif; letter-spacing: .18em; text-transform: uppercase; border-bottom: 2px solid transparent; transition: color .2s, border-color .2s; }
+#srp-admin .srp-tabs button:hover { color: var(--ink); }
+#srp-admin .srp-tabs button.on { color: var(--ink); border-bottom-color: var(--red); }
+
+/* numbers */
+#srp-admin .srp-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0; margin: 0 0 10px; border-top: 1px solid var(--rule-2); }
+#srp-admin .srp-card { background: transparent; border: 0; border-right: 1px solid var(--rule); border-radius: 0; padding: 16px 18px 18px 0; min-width: 0; color: var(--muted);
+  font-size: 10px; letter-spacing: .18em; text-transform: uppercase; display: flex; flex-direction: column-reverse; gap: 8px; }
+#srp-admin .srp-card + .srp-card { padding-left: 18px; }
+#srp-admin .srp-card:last-child { border-right: 0; }
+#srp-admin .srp-card b { display: block; font-size: 34px; font-weight: 700; letter-spacing: -.04em; color: var(--ink); text-transform: none; line-height: 1; }
+#srp-admin .srp-card.srp-wide { flex-direction: column; border-top: 1px solid var(--rule-2); border-right: 0; padding: 16px 0; margin: 10px 0; text-transform: none; letter-spacing: 0; font-size: 13px; }
+#srp-admin .srp-card.srp-wide strong { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-2); }
+
+/* tables: hairlines only */
+#srp-admin table { border-collapse: collapse; width: 100%; background: transparent; margin-bottom: 18px; }
+#srp-admin th, #srp-admin td { border: 0; border-bottom: 1px solid var(--rule); padding: 10px 12px 10px 0; text-align: left; vertical-align: top; font-size: 13px; color: var(--ink); }
+#srp-admin th { background: transparent; color: var(--muted); font-size: 10px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; border-bottom-color: var(--rule-2); }
+#srp-admin tbody tr { transition: background .2s; }
+#srp-admin tbody tr:hover { background: rgba(242,242,242,.03); }
+#srp-admin .srp-bar { display: inline-block; height: 2px; background: var(--red); border-radius: 0; vertical-align: middle; }
+
+/* expandable detail */
+#srp-admin details { border-bottom: 1px solid var(--rule); padding: 10px 0; }
+#srp-admin details summary { cursor: pointer; list-style: none; color: var(--ink); font-weight: 500; transition: color .2s, padding .25s cubic-bezier(.2,.8,.2,1); }
+#srp-admin details summary::-webkit-details-marker { display: none; }
+#srp-admin details summary::before { content: "+"; display: inline-block; width: 18px; color: var(--red); font-family: ui-monospace, Menlo, monospace; }
+#srp-admin details[open] > summary::before { content: "\2212"; }
+#srp-admin details summary:hover { padding-left: 6px; }
+#srp-admin details[open] > *:not(summary) { animation: srp-in .45s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes srp-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+#srp-admin ol, #srp-admin ul { color: var(--ink-2); margin-left: 18px; }
+
+/* forms */
+#srp-admin .srp-form label { display: block; margin: 22px 0 4px; font-size: 11px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-2); }
+#srp-admin input[type=text], #srp-admin input[type=number], #srp-admin input[type=time], #srp-admin input[type=password], #srp-admin select, #srp-admin textarea {
+  background: transparent; color: var(--ink); border: 0; border-bottom: 1px solid var(--rule-2); border-radius: 0; box-shadow: none; font: 15px "Inter", Arial, sans-serif; padding: 6px 2px; min-height: 36px; }
 #srp-admin .srp-form input[type=text], #srp-admin .srp-form input[type=number], #srp-admin .srp-form input[type=time], #srp-admin .srp-form select, #srp-admin .srp-form textarea { width: 100%; max-width: 520px; }
-#srp-admin .srp-form textarea { min-height: 70px; font-family: monospace; }
-#srp-admin .srp-help { color: #50575e; font-size: 12px; margin: 2px 0 0; max-width: 620px; }
-#srp-admin .srp-msg { margin: 10px 0; padding: 8px 12px; background: #f0f6fc; border-left: 4px solid #2271b1; }
-#srp-admin .srp-bad { color: #b32d2e; }
-#srp-admin .srp-good { color: #1a7f37; }
-#srp-admin .srp-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+#srp-admin textarea { border: 1px solid var(--rule-2); min-height: 80px; font-family: ui-monospace, Menlo, monospace; font-size: 13px; padding: 10px; }
+#srp-admin input:focus, #srp-admin select:focus, #srp-admin textarea:focus { outline: none; border-color: var(--red); box-shadow: none; }
+#srp-admin select option { color: #000; }
+#srp-admin input[type=checkbox] { accent-color: #e10600; }
+#srp-admin .srp-help { color: var(--muted); font-size: 12px; margin: 4px 0 0; max-width: 640px; }
+#srp-admin .srp-msg { margin: 14px 0; padding: 10px 14px; background: transparent; border-left: 2px solid var(--ink); color: var(--ink); animation: srp-in .4s both; }
+#srp-admin .srp-msg.srp-bad { border-left-color: var(--red); }
+#srp-admin .srp-bad { color: var(--red); }
+#srp-admin .srp-good { color: var(--ink); }
+#srp-admin .srp-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 22px 0; }
 
-.srp-flag td{background:#fff7e6}.srp-sample{max-width:420px}.srp-ans{font-weight:600;margin-top:4px}.srp-note{background:#f0f6ff;border:1px solid #c5d8f2;border-radius:6px;padding:4px 14px;margin:10px 0}
+/* buttons: WordPress classes restyled */
+#srp-admin .button { background: transparent; color: var(--ink); border: 1px solid var(--rule-2); border-radius: 0; box-shadow: none; text-shadow: none;
+  font: 500 12px "Inter", Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; min-height: 40px; line-height: 38px; padding: 0 18px; transition: border-color .2s, background .2s, transform .15s; }
+#srp-admin .button:hover, #srp-admin .button:focus { border-color: var(--ink); color: var(--ink); background: transparent; box-shadow: none; }
+#srp-admin .button:active { transform: translateY(1px); }
+#srp-admin .button-primary { background: var(--red); border-color: var(--red); color: #fff; font-weight: 700; }
+#srp-admin .button-primary:hover, #srp-admin .button-primary:focus { background: #ff2a1f; border-color: #ff2a1f; color: #fff; }
 
-.srp-stuck{background:#fff0f0;border:1px solid #e3a3a3;border-radius:6px;padding:6px 14px;margin:10px 0}
+/* alerts, lock and weak areas */
+#srp-admin .srp-stuck, #srp-admin .srp-panel { background: transparent; border: 0; border-top: 1px solid var(--red); border-radius: 0; padding: 18px 0 8px; margin: 0 0 26px; }
+#srp-admin .srp-lock { border-top-width: 3px; }
+#srp-admin .srp-panel { border-top-color: var(--rule-2); }
+#srp-admin .srp-pips { display: inline-flex; gap: 4px; }
+#srp-admin .srp-pips i { width: 9px; height: 9px; border: 1px solid var(--rule-2); display: inline-block; }
+#srp-admin .srp-pips i.on { background: var(--red); border-color: var(--red); }
+.srp-flag td { background: rgba(225,6,0,.08) !important; }
+.srp-sample { max-width: 420px; }
+.srp-ans { font-weight: 600; margin-top: 4px; }
+#srp-admin .srp-note { background: transparent; border: 0; border-left: 2px solid var(--red); border-radius: 0; padding: 4px 14px; margin: 12px 0; color: var(--ink-2); }
+#srp-admin .srp-sample svg { background: transparent; }
+@media (max-width: 782px) { .srp-wrap { padding: 26px 22px 60px; } .srp-wrap h1.srp-h1 { font-size: 30px; } }

@@ -339,20 +339,13 @@
       reveal: function () { cells.forEach(function (row, i) { row.forEach(function (b, j) { if (q.key[i][j]) b.classList.add('key'); else if (m[i][j]) b.classList.add('miss'); }); }); },
       lock: function () { cells.forEach(function (row) { row.forEach(function (b) { b.disabled = true; }); }); } };
   };
+  /* He writes the explanation himself. No reasons to pick from: that only invited copying one out. */
   UI.explain = function (q, ch) {
-    var ta = h('textarea', { class: 'sr-work', rows: 3, placeholder: 'Explain in your own words. Use numbers.' }), pick = -1, btns = [];
+    var ta = h('textarea', { class: 'sr-work sr-explain-ta', rows: 4, placeholder: 'Explain in your own words. Use the numbers to prove it.' });
     ta.addEventListener('input', ch);
-    var reasons = h('div', { class: 'sr-choices' });
-    q.reasons.forEach(function (r, i) {
-      var b = h('button', { class: 'sr-choice', type: 'button' }, rich(r));
-      b.addEventListener('click', function () { if (b.disabled) return; if (ta.value.trim().split(/\s+/).length < 5) { ta.focus(); ta.classList.add('want'); return; } pick = i; btns.forEach(function (x, k) { x.classList.toggle('on', k === i); }); ch(); });
-      btns.push(b); reasons.appendChild(b);
-    });
-    var box = h('div', { class: 'sr-explain' }, h('p', { class: 'sr-label' }, 'Write your explanation first'), ta,
-      h('p', { class: 'sr-label' }, 'Then pick the reason that matches yours'), reasons);
-    return { el: box, get: function () { return { reason: pick, text: ta.value.trim() }; }, empty: function () { return pick < 0 || ta.value.trim().split(/\s+/).length < 5; },
-      reveal: function () { btns.forEach(function (b, i) { if (i === q.rightReason) b.classList.add('key'); else if (i === pick) b.classList.add('miss'); }); },
-      lock: function () { ta.disabled = true; btns.forEach(function (b) { b.disabled = true; }); } };
+    var box = h('div', { class: 'sr-explain' }, h('p', { class: 'sr-label' }, 'Your explanation'), ta);
+    return { el: box, input: ta, get: function () { return { text: ta.value.trim() }; }, empty: function () { return ta.value.trim().split(/\s+/).length < 4; },
+      reveal: function () {}, lock: function () { ta.disabled = true; }, focus: function () { ta.focus(); } };
   };
 
   /* ---------------- drawing ---------------- */

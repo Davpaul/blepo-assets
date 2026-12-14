@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SATs Reasoning Practice
  * Description: Daily Year 6 maths reasoning practice for one learner. Adaptive questions, estimation, spot-the-facts warm-up, ntfy reminders and a parent dashboard. Use the shortcode [sats_reasoning].
- * Version: 1.1.0
+ * Version: 1.2.0
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('SRP_VER', '1.1.0');
+define('SRP_VER', '1.2.0');
 define('SRP_DB_VER', '2');
 define('SRP_DIR', plugin_dir_path(__FILE__));
 define('SRP_URL', plugin_dir_url(__FILE__));
@@ -190,7 +190,9 @@ function srp_register_assets() {
         'sr-game'      => array('assets/sr-game.js', array('sr-engine')),
         'sr-tricks'    => array('assets/sr-tricks.js', array('sr-engine')),
         'sr-custom'    => array('assets/sr-custom.js', array('sr-engine')),
-        'sr-app'       => array('assets/sr-app.js', array('sr-engine', 'sr-templates', 'sr-templates2', 'sr-templates3', 'sr-templates4', 'sr-templates5', 'sr-papers', 'sr-types', 'sr-ui', 'sr-game', 'sr-custom', 'sr-tricks')),
+        'sr-fx'        => array('assets/sr-fx.js', array('sr-engine')),
+        'sr-ink'       => array('assets/sr-ink.js', array('sr-engine')),
+        'sr-app'       => array('assets/sr-app.js', array('sr-engine', 'sr-templates', 'sr-templates2', 'sr-templates3', 'sr-templates4', 'sr-templates5', 'sr-papers', 'sr-types', 'sr-ui', 'sr-game', 'sr-custom', 'sr-tricks', 'sr-fx', 'sr-ink')),
         'sr-admin'     => array('assets/sr-admin.js', array('sr-engine', 'sr-templates', 'sr-templates2', 'sr-templates3', 'sr-templates4', 'sr-templates5', 'sr-papers', 'sr-types', 'sr-tricks', 'sr-game', 'sr-custom')),
     );
     foreach ($files as $h => $f) {
@@ -198,7 +200,7 @@ function srp_register_assets() {
     }
     wp_register_style('sr-font', SRP_URL . 'assets/fonts/inter.css', array(), SRP_VER);
     wp_register_style('sr-css', SRP_URL . 'assets/sr.css', array('sr-font'), SRP_VER . '.' . filemtime(SRP_DIR . 'assets/sr.css'));
-    wp_register_style('sr-admin-css', SRP_URL . 'assets/sr-admin.css', array(), SRP_VER . '.' . filemtime(SRP_DIR . 'assets/sr-admin.css'));
+    wp_register_style('sr-admin-css', SRP_URL . 'assets/sr-admin.css', array('sr-font'), SRP_VER . '.' . filemtime(SRP_DIR . 'assets/sr-admin.css'));
 }
 add_action('init', 'srp_register_assets');
 
@@ -256,6 +258,12 @@ add_action('rest_api_init', function () {
     ));
     register_rest_route($ns, '/help/clear', array('methods' => 'POST', 'callback' => 'srp_rest_help_clear', 'permission_callback' => $learner));
     register_rest_route($ns, '/admin/help-clear', array('methods' => 'POST', 'callback' => 'srp_rest_admin_help_clear', 'permission_callback' => $admin));
+    register_rest_route($ns, '/lock', array(
+        array('methods' => 'GET', 'callback' => 'srp_rest_lock_get', 'permission_callback' => $learner),
+        array('methods' => 'POST', 'callback' => 'srp_rest_lock_set', 'permission_callback' => $learner),
+    ));
+    register_rest_route($ns, '/lock/clear', array('methods' => 'POST', 'callback' => 'srp_rest_lock_clear', 'permission_callback' => $learner));
+    register_rest_route($ns, '/admin/lock-clear', array('methods' => 'POST', 'callback' => 'srp_rest_admin_lock_clear', 'permission_callback' => $admin));
     register_rest_route($ns, '/admin/overview', array('methods' => 'GET', 'callback' => 'srp_rest_overview', 'permission_callback' => $admin));
     register_rest_route($ns, '/admin/attempts', array('methods' => 'GET', 'callback' => 'srp_rest_attempts', 'permission_callback' => $admin));
     register_rest_route($ns, '/admin/settings', array('methods' => 'POST', 'callback' => 'srp_rest_settings', 'permission_callback' => $admin));
@@ -329,6 +337,8 @@ function srp_money_view($uid) {
         'paid'   => (int) $m['paid'],
         'today'  => $m['day'] === $today ? (int) $m['today'] : 0,
         'cap'    => (int) $s['money_cap'],
+        'per'    => (int) $s['money_per'],
+        'bonus'  => (int) $s['money_levelup'],
     );
 }
 
@@ -425,6 +435,7 @@ function srp_rest_state() {
         'stats'    => array('today' => $t['n'], 'ok' => $t['ok'], 'streak' => srp_streak($uid), 'history' => srp_day_history($uid, 14)),
         'money'    => srp_money_view($uid),
         'help'     => srp_get_help($uid),
+        'lock'     => srp_get_lock($uid),
         'version'  => SRP_VER,
     );
 }
@@ -510,6 +521,96 @@ function srp_rest_admin_help_clear(WP_REST_Request $req) {
     return srp_clear_help($uid);
 }
 
+/* Four wrong on one kind of question locks practice until a grown-up has taught it. The lock holds what he
+ * answered so the grown-up can see where it went wrong. Unlocking marks the kind as a weak area: the app then
+ * walks him through a worked example line by line, asks him a fresh one, and keeps bringing it back. */
+function srp_get_lock($uid) {
+    $all = get_option('srp_lock', array());
+    return (is_array($all) && isset($all[$uid]) && is_array($all[$uid])) ? $all[$uid] : null;
+}
+
+function srp_rest_lock_get() {
+    return array('lock' => srp_get_lock(get_current_user_id()));
+}
+
+function srp_rest_lock_set(WP_REST_Request $req) {
+    $uid = get_current_user_id();
+    $b = $req->get_json_params();
+    $i = isset($b['lock']) && is_array($b['lock']) ? $b['lock'] : array();
+    $tid = isset($i['tid']) ? $i['tid'] : '';
+    if (!srp_valid_tid($tid)) { return new WP_Error('bad_request', 'Bad id', array('status' => 400)); }
+    if (srp_get_lock($uid)) { return array('ok' => true); }
+    $work = array();
+    foreach ((isset($i['working']) && is_array($i['working']) ? array_slice($i['working'], 0, 12) : array()) as $l) {
+        $work[] = substr(sanitize_text_field((string) $l), 0, 300);
+    }
+    $tries = array();
+    foreach ((isset($i['tries']) && is_array($i['tries']) ? array_slice($i['tries'], -8) : array()) as $t) {
+        if (!is_array($t)) { continue; }
+        $tries[] = array(
+            'seed'  => (int) (isset($t['seed']) ? $t['seed'] : 0),
+            'text'  => substr(sanitize_textarea_field(isset($t['text']) ? (string) $t['text'] : ''), 0, 1200),
+            'given' => substr(sanitize_text_field(isset($t['given']) ? (string) $t['given'] : ''), 0, 300),
+            'show'  => substr(sanitize_text_field(isset($t['show']) ? (string) $t['show'] : ''), 0, 200),
+            'work'  => substr(sanitize_textarea_field(isset($t['work']) ? (string) $t['work'] : ''), 0, 800),
+        );
+    }
+    $lock = array(
+        'tid'     => $tid,
+        'title'   => substr(sanitize_text_field(isset($i['title']) ? $i['title'] : $tid), 0, 120),
+        'seed'    => (int) (isset($i['seed']) ? $i['seed'] : 0),
+        'text'    => substr(sanitize_textarea_field(isset($i['text']) ? $i['text'] : ''), 0, 1500),
+        'show'    => substr(sanitize_text_field(isset($i['show']) ? $i['show'] : ''), 0, 200),
+        'working' => $work,
+        'tries'   => $tries,
+        'at'      => wp_date('Y-m-d H:i'),
+    );
+    $all = get_option('srp_lock', array());
+    $all = is_array($all) ? $all : array();
+    $all[$uid] = $lock;
+    update_option('srp_lock', $all, false);
+    srp_ntfy(count($tries) . ' wrong on "' . $lock['title'] . '". Practice is locked until you teach it. His answers are on the lock screen and the dashboard.', 'Maths practice: locked, needs you', 4, 'lock');
+    return array('ok' => true);
+}
+
+function srp_clear_lock($uid) {
+    $lock = srp_get_lock($uid);
+    $all = get_option('srp_lock', array());
+    if (is_array($all)) { unset($all[$uid]); update_option('srp_lock', $all, false); }
+    if (!$lock) { return array('ok' => true, 'tid' => null); }
+    $tid = $lock['tid'];
+    list(, $game) = srp_load_mastery($uid);
+    $game = is_array($game) ? $game : array();
+    foreach (array('open', 'weak') as $k) { if (!isset($game[$k]) || !is_array($game[$k])) { $game[$k] = array(); } }
+    $game['open'][$tid] = array('clean' => 0, 'wrong' => 0, 'title' => $lock['title']);
+    if (!isset($game['weak'][$tid])) { $game['weak'][$tid] = array('since' => time() * 1000, 'days' => array(), 'title' => $lock['title']); }
+    else { $game['weak'][$tid]['days'] = array(); }
+    $teach = isset($game['teach']) && is_array($game['teach']) ? $game['teach'] : array();
+    if (!in_array($tid, $teach, true)) { $teach[] = $tid; }
+    $game['teach'] = $teach;
+    $log = isset($game['lockLog']) && is_array($game['lockLog']) ? $game['lockLog'] : array();
+    $log[] = array('at' => wp_date('Y-m-d H:i'), 'title' => $lock['title'], 'tid' => $tid);
+    $game['lockLog'] = array_slice($log, -30);
+    srp_store($uid, '__game', $game);
+    return array('ok' => true, 'tid' => $tid);
+}
+
+function srp_rest_lock_clear(WP_REST_Request $req) {
+    $s = srp_settings();
+    $b = $req->get_json_params();
+    $pin = isset($b['pin']) && is_string($b['pin']) ? $b['pin'] : '';
+    if (empty($s['pin_hash'])) { return new WP_Error('no_pin', 'No grown-up code is set. Unlock from the WordPress dashboard.', array('status' => 400)); }
+    if ($pin === '' || !wp_check_password($pin, $s['pin_hash'])) { return new WP_Error('bad_pin', 'That code is not right.', array('status' => 403)); }
+    return srp_clear_lock(get_current_user_id());
+}
+
+function srp_rest_admin_lock_clear(WP_REST_Request $req) {
+    $b = $req->get_json_params();
+    $uid = absint(isset($b['user']) ? $b['user'] : 0);
+    if (!$uid) { return new WP_Error('bad_request', 'No user', array('status' => 400)); }
+    return srp_clear_lock($uid);
+}
+
 function srp_rest_attempt(WP_REST_Request $req) {
     global $wpdb;
     $uid = get_current_user_id();
@@ -577,6 +678,7 @@ function srp_rest_overview(WP_REST_Request $req) {
         'mastery'  => (object) $m,
         'game'     => $game,
         'help'     => srp_get_help($uid),
+        'lock'     => srp_get_lock($uid),
         'recent'   => $recent,
         'daily'    => $daily,
         'streak'   => srp_streak($uid),
@@ -767,7 +869,7 @@ function srp_rest_ntfy_test() {
 
 add_action('admin_menu', function () {
     add_menu_page('SATs Reasoning', 'SATs Reasoning', 'manage_options', 'srp-admin', function () {
-        echo '<div class="wrap"><h1>SATs Reasoning Practice</h1><div id="srp-admin">Loading...</div></div>';
+        echo '<div class="wrap srp-wrap"><h1 class="srp-h1">SATs Reasoning <span>Practice</span></h1><div id="srp-admin">Loading...</div></div>';
     }, 'dashicons-welcome-learn-more', 58);
 });
 add_action('admin_enqueue_scripts', function ($hook) {

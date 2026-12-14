@@ -32,8 +32,7 @@ module.exports = async function solveFmt(page, right) {
     }
   } else if (f === 'explain') {
     const words = (q.keys || []).map(k => k[0]).join(' ');
-    await page.fill('.sr-explain textarea', 'It is because ' + words + ' when you check the numbers');
-    await page.locator('.sr-explain .sr-choice').nth(right ? q.rightReason : (q.rightReason + 1) % q.reasons.length).click();
+    await page.fill('.sr-explain textarea', right ? 'It is because ' + words + ' when you check the numbers' : 'I am not sure about this one');
   } else if (f === 'draw') {
     await page.evaluate((right) => {
       const d = window.SR_DEBUG().qs, x = d.q.draw;

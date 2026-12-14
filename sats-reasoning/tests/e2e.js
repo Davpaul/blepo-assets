@@ -14,7 +14,7 @@ const srv = http.createServer((req, res) => {
   await new Promise(r => srv.listen(8765, r));
   const attempts = [];
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: 2 });
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: 2, reducedMotion: process.env.MOTION ? 'no-preference' : 'reduce' });
   const page = await ctx.newPage();
   const errors = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   const mastery = {}; const money = { earned: 0, paid: 0, today: 0, cap: 30 };
@@ -25,12 +25,13 @@ const srv = http.createServer((req, res) => {
     return route.fulfill({ json: { ok: true } });
   });
   await page.goto('http://localhost:8765/');
-  await page.waitForSelector('text=Paper readiness');
+  await page.waitForSelector('.sr-tiles');
   await page.waitForTimeout(1100); await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/home.png' });
   await page.click('.sr-launch');
   // spot warm-up: click pieces until a clean round
   let spotTries = 0;
   for (;;) {
+    await page.waitForFunction(() => !document.querySelector('.sr-leaving'), null, { timeout: 15000 });
     await page.waitForSelector('.sr-piece');
     const n = await page.locator('.sr-piece').count();
     let done = false;
@@ -47,6 +48,8 @@ const srv = http.createServer((req, res) => {
   const seen = [];
   for (let i = 0; i < 40; i++) {
     await page.waitForTimeout(700); if (await page.locator('h2[aria-label^="Lesson"]').count()) break;
+    await page.waitForFunction(() => !document.querySelector('.sr-leaving'), null, { timeout: 15000 });
+    if (await page.locator('h2[aria-label^="Lesson"]').count()) break;
     await page.waitForSelector('.sr-qtext', {timeout: 5000}).catch(async e => { await page.waitForTimeout(1100); await page.screenshot({path:'/tmp/claude-0/s/750673217794/scratchpad/fail.png'}); console.log('failed at q', i, (await page.locator('body').innerText()).slice(0,300)); throw e; });
     const info = await page.evaluate(() => { const d = window.SR_DEBUG(); return { fmt: d.qs.q.fmt, stage: d.qs.stage, title: d.qs.tpl.title, ans: SR.show(d.qs.q), plain: d.qs.q.answer, steps: d.qs.steps.map(s => s.a), type: d.qs.q.type }; });
     seen.push(info.stage + ':' + info.title);
@@ -57,7 +60,7 @@ const srv = http.createServer((req, res) => {
       await page.click('button:text-is("Certain")');
       if (await page.locator('.sr-planbox').count()) { const k = await page.evaluate(() => { const q = window.SR_DEBUG().qs.q; return Array.from(document.querySelectorAll('.sr-planbox .sr-choice')).findIndex(x => x.textContent === q.plan); }); await page.locator('.sr-planbox .sr-choice').nth(k).click(); }
       await solveFmt(page, true);
-      if (await page.locator('text=Mine showed these steps').count()) await page.click('text=Mine showed these steps');
+      if (await page.locator('text=/Mine showed these steps|Mine says the same/').count()) await page.click('text=/Mine showed these steps|Mine says the same/');
       await page.waitForSelector('.sr-fb h3');
       await page.click('button:text-matches("Next question|Finish the lesson")');
       continue;
@@ -85,7 +88,7 @@ const srv = http.createServer((req, res) => {
       if (await page.locator('.sr-work').count()) await page.fill('.sr-work', 'step one\nstep two');
       await inputs.nth(cnt - 1).fill(wrong ? '-1' : String(info.plain));
       await page.click('text=Check');
-      if (await page.locator('text=Mine showed these steps').count()) await page.click('text=Mine showed these steps');
+      if (await page.locator('text=/Mine showed these steps|Mine says the same/').count()) await page.click('text=/Mine showed these steps|Mine says the same/');
     }
     await page.waitForSelector('text=/Correct|Not quite|Time is up/');
     if (i === 1) await page.waitForTimeout(1100); await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/feedback.png' });

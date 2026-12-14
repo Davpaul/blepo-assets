@@ -15,9 +15,8 @@
   function key(c) { return c[0] + ',' + c[1]; }
   function isPrime(n) { if (n < 2) return false; for (var i = 2; i * i <= n; i++) if (n % i === 0) return false; return true; }
   function explainQ(o) {
-    var reasons = o.r.shuffle([o.right].concat(o.wrong)).slice(0, 4);
-    if (reasons.indexOf(o.right) < 0) reasons[0] = o.right;
-    return { fmt: 'explain', text: o.text, reasons: reasons, rightReason: reasons.indexOf(o.right), model: o.model, keys: o.keys || [], show: o.model,
+    /* write-only: he explains in his own words and the marking looks for the numbers or ideas that prove it */
+    return { fmt: 'explain', text: o.text, model: o.model, keys: o.keys || [], show: o.model,
       plan: o.plan, working: o.working || [o.model], pic: o.pic, table: o.table };
   }
   /* a small random polyomino shape inside a box, as cells */

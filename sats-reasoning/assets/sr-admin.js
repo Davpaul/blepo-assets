@@ -40,7 +40,7 @@
   function draw() {
     root.innerHTML = '';
     var who = h('select', { onchange: function () { refresh(this.value); } }, D.people.map(function (p) { return h('option', { value: p.id, selected: p.id === D.user ? 'selected' : false }, p.name); }));
-    root.appendChild(h('p', null, 'Learner: ', who, '  Version ' + D.version));
+    root.appendChild(h('div', { class: 'srp-who' }, h('span', null, 'Learner'), who, h('span', { class: 'srp-ver' }, 'v' + D.version)));
     var tabs = h('div', { class: 'srp-tabs' });
     [['progress', 'Progress'], ['skills', 'Skills'], ['catalogue', 'All question types'], ['settings', 'Settings'], ['reminders', 'Reminders'], ['custom', 'Custom questions'], ['help', 'Help']].forEach(function (t) {
       tabs.appendChild(h('button', { class: tab === t[0] ? 'on' : '', onclick: function () { tab = t[0]; msg = ''; draw(); } }, t[1]));
@@ -54,6 +54,28 @@
 
   /* ---- progress ---- */
   function tProgress() {
+    if (D.lock) {
+      var L = D.lock;
+      root.appendChild(h('div', { class: 'srp-stuck srp-lock' },
+        h('p', { class: 'srp-kick' }, 'Locked · ' + L.at),
+        h('h2', null, L.title),
+        h('p', null, (L.tries || []).length + ' wrong on this kind of question. Practice stays locked until you have taught it. When you unlock, he sees a worked example line by line, gets a fresh one to try, and it becomes a weak area that keeps coming back until he gets it right, on time and certain, on three different days.'),
+        h('h4', null, 'What he answered'),
+        (L.tries || []).map(function (t, i) {
+          return h('details', null, h('summary', null, (i + 1) + '.  He said ', h('b', null, t.given || '(nothing)'), '  ·  answer ', h('b', null, t.show || '')),
+            h('p', { style: 'white-space:pre-line' }, t.text), t.work ? h('p', null, h('strong', null, 'His working: '), t.work) : null);
+        }),
+        h('h4', null, 'The worked example to teach from'),
+        h('p', { style: 'white-space:pre-line' }, L.text), h('p', null, h('strong', null, 'Answer: '), L.show),
+        h('ol', null, (L.working || []).map(function (l) { return h('li', null, l); })),
+        h('button', { class: 'button button-primary', onclick: function () { api('admin/lock-clear', 'POST', { user: D.user }).then(function () { say('Unlocked. He will see the worked example next.'); return refresh(D.user); }); } }, 'Taught. Unlock')));
+    }
+    var wk = (D.game && D.game.weak) || {}, wkIds = Object.keys(wk);
+    if (wkIds.length) {
+      root.appendChild(h('div', { class: 'srp-panel' }, h('p', { class: 'srp-kick' }, 'Weak areas · ' + wkIds.length),
+        h('p', { class: 'srp-help' }, 'Each comes back in every lesson until he gets it right, on time and certain, on three different days.'),
+        h('table', null, h('tbody', null, wkIds.map(function (id) { var w = wk[id]; return h('tr', null, h('td', null, w.title || id), h('td', null, h('span', { class: 'srp-pips' }, [0, 1, 2].map(function (k) { return h('i', { class: k < (w.days || []).length ? 'on' : '' }); }))), h('td', null, (w.days || []).join(', ') || 'no easy days yet')); })))));
+    }
     if (D.help && D.help.length) {
       root.appendChild(h('div', { class: 'srp-stuck' },
         h('p', null, h('strong', null, 'Saved for you: '), D.help.length + ' question' + (D.help.length === 1 ? '' : 's') + ' he tapped “I genuinely don’t know how to do this” on. He sees them with the working at the end of his lesson. Go through them with him, then enter your code on his phone, or clear them here.'),
@@ -67,14 +89,15 @@
     }
     var hl = ((D.game && D.game.helpLog) || []).slice(-8).reverse();
     if (hl.length) {
-      root.appendChild(h('div', { class: 'srp-card srp-wide' }, h('strong', null, 'Worked examples shown after ' + (D.settings.help_after || 4) + ' wrong'),
+      root.appendChild(h('div', { class: 'srp-card srp-wide' }, h('strong', null, 'Worked examples shown after an unlock'),
         h('ul', null, hl.map(function (x) { return h('li', null, new Date(x.at).toLocaleString() + '  ' + x.title); }))));
     }
     var g = D.game || SR.game.fresh(), lv = SR.levelFor(g.xp || 0), days = D.daily || [], n = 0, ok = 0;
     days.forEach(function (d) { n += +d.n; ok += +d.ok; });
     root.appendChild(h('div', { class: 'srp-cards' },
       stat('Streak (days)', D.streak), stat('Level', lv.level), stat('Questions, last 30 days', n), stat('Accuracy, last 30 days', pct(ok, n)),
-      stat('Picture', (g.n || 0) + '/' + SR.game.total(g) + ' squares')));
+      stat('Space fact', (g.n || 0) + '/' + SR.game.total(g) + ' · ' + ((g.facts || []).length) + ' collected'),
+      stat('Difficulty', 'Tier ' + SR.unlockedTier(templates, D.mastery, D.settings))));
     var rows = days.slice(0, 14).map(function (d) { return h('tr', null, h('td', null, d.d), h('td', null, d.n), h('td', null, d.ok), h('td', null, pct(+d.ok, +d.n)), h('td', null, h('span', { class: 'srp-bar', style: 'width:' + Math.round(100 * d.ok / d.n) + 'px' }))); });
     if (D.settings.money_on) moneyPanel();
     calibration();
@@ -220,8 +243,8 @@
     var form = h('div', { class: 'srp-form' },
       field('Learner account', learner, 'Reminders and the default view use this account. Create a normal WordPress user for him and log in once on his phone.'),
       field('Clean right answers to finish a practice', num('session_len', 1, 3, 30), 'There is no question limit. A clean answer is right first time, unaided, and not marked as a guess. Any kind of question he gets wrong, needs help with, or guesses stays on his list until he gets that same kind right three times cleanly, even across several practices.'),
-      field('Wrong answers on one kind before a worked example', num('help_after', 1, 2, 12), 'At this point the app walks him through a fresh example of that kind, step by step, with the trick. Then he needs three clean right answers on it. You are not needed.'),
-      field('Grown-up code', f.grownup_pin = h('input', { type: 'password', autocomplete: 'new-password', placeholder: s.has_pin ? 'Set (type to change)' : 'Not set' }), 'Four or more digits. He types nothing here. You enter it on his phone after going through the questions he saved with “I don’t know how to do this”. Without a code you clear them from this dashboard.'),
+      field('Wrong answers on one kind before practice locks', num('help_after', 1, 2, 12), 'At this point practice locks and you get a notification. The lock screen shows what he answered and a worked example to teach from. Unlock with your code on his device or on the Progress tab. He then gets the worked example line by line, tries a fresh one, and the kind becomes a weak area until he passes it with ease on three different days.'),
+      field('Grown-up code', f.grownup_pin = h('input', { type: 'password', autocomplete: 'new-password', placeholder: s.has_pin ? 'Set (type to change)' : 'Not set' }), 'Four or more digits. He types nothing here. You enter it on his device to unlock practice after teaching a locked kind, and after going through questions he saved with “I don’t know how to do this”. Without a code you do both from this dashboard.'),
       field('Daily goal (right answers)', num('daily_goal', 1, 1, 60), 'The day counts toward his streak and reminders stop once he has banked this many right answers today.'),
       field('Time multiplier', num('time_factor', 0.1, 0.5, 3), '1.0 is the standard allowance. Raise it for more time, lower it for less. Time already shrinks as a skill improves.'),
       field('Strict countdown from stage', num('strict_stage', 1, 1, 6), 'From this stage up the clock is hard and the answer is taken when time runs out. 6 turns it off.'),

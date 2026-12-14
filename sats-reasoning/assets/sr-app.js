@@ -6,25 +6,38 @@
   if (!root) return;
   var h = SR.ui.h, rich = SR.ui.rich;
 
-  var S = { settings: {}, mastery: {}, game: SR.game.fresh(), custom: [], stats: {}, templates: [], money: null, help: [] };
+  var S = { settings: {}, mastery: {}, game: SR.game.fresh(), custom: [], stats: {}, templates: [], money: null, help: [], lock: null };
   var sess = null, qs = null, timer = null;
   var calm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   var lastPt = null;
   document.addEventListener('pointerdown', function (e) { lastPt = [e.clientX, e.clientY]; }, true);
 
   /* ---------- screen changes: the new screen opens out from where he tapped ---------- */
-  function mount(node) {
-    root.innerHTML = '';
-    var r = root.getBoundingClientRect();
-    var x = lastPt ? lastPt[0] - r.left : r.width / 2, y = lastPt ? lastPt[1] - Math.max(0, r.top) : 60;
-    node.style.setProperty('--bx', Math.round(x) + 'px');
-    node.style.setProperty('--by', Math.round(y) + 'px');
-    node.classList.add('sr-burst');
+  /* The old screen is pushed away from the tap and erased. With a label, the red frame then shrinks to a block
+     cursor, blinks, types the label and opens out again before the new screen arrives. */
+  var mountTok = 0;
+  function mount(node, label) {
+    var tok = ++mountTok, pt = lastPt;
     lastPt = null;
-    root.appendChild(node);
-    root.scrollTop = 0; window.scrollTo(0, 0);
-    runCounts();
-    Array.prototype.forEach.call(node.querySelectorAll('.sr-type'), function (el) { typeOut(el); });
+    function place() {
+      if (tok !== mountTok) return;
+      root.classList.remove('sr-leaving');
+      root.innerHTML = '';
+      var r = root.getBoundingClientRect();
+      var x = pt ? pt[0] - r.left : r.width / 2, y = pt ? pt[1] - Math.max(0, r.top) : 60;
+      node.style.setProperty('--bx', Math.round(x) + 'px');
+      node.style.setProperty('--by', Math.round(y) + 'px');
+      node.classList.add('sr-burst');
+      root.appendChild(node);
+      root.scrollTop = 0; window.scrollTo(0, 0);
+      runCounts();
+      Array.prototype.forEach.call(node.querySelectorAll('.sr-type'), function (el) { typeOut(el); });
+      if (fx()) SR.fx.enter(node, pt ? pt[0] : undefined, pt ? pt[1] : undefined);
+    }
+    if (!fx() || !root.firstChild || root.querySelector('.sr-boot')) { place(); return Promise.resolve(); }
+    root.classList.add('sr-leaving');
+    var p = SR.fx.leave(pt ? pt[0] : undefined, pt ? pt[1] : undefined);
+    return (label ? p.then(function () { return SR.fx.frame(label); }) : p).then(place, place);
   }
   function cursor() { return h('span', { class: 'sr-cur', 'aria-hidden': 'true' }, '█'); }
   /* text appears letter by letter behind a block cursor */
@@ -41,8 +54,9 @@
       else { if (!keep) setTimeout(function () { if (cur.parentNode) cur.parentNode.removeChild(cur); }, 900); if (done) done(); }
     })();
   }
-  function runCounts() {
-    Array.prototype.forEach.call(root.querySelectorAll('.sr-count'), function (el) {
+  function runCounts() { runCountsIn(root); }
+  function runCountsIn(where) {
+    Array.prototype.forEach.call(where.querySelectorAll('.sr-count'), function (el) {
       var to = +el.getAttribute('data-to') || 0, from = +el.getAttribute('data-from') || 0, fmt = el.getAttribute('data-fmt') === 'p' ? pence : String;
       if (calm || from === to) { el.textContent = fmt(to); return; }
       var t0 = null;
@@ -126,6 +140,103 @@
     }).catch(function () { /* offline: keep what we have */ });
   }
 
+  /* ---------- the lock: four wrong on one kind and a grown-up has to teach it ---------- */
+  function dayKey(t) { var d = new Date(t || Date.now()); return d.getFullYear() + '-' + U.pad(d.getMonth() + 1) + '-' + U.pad(d.getDate()); }
+  var LKEY = 'sr_lock_' + (cfg.user || 0);
+  function keepLock() { try { if (S.lock) localStorage.setItem(LKEY, JSON.stringify(S.lock)); else localStorage.removeItem(LKEY); } catch (e) { /* storage unavailable */ } }
+  function sendLock() {
+    return api('lock', 'POST', { lock: S.lock }).then(function () { if (S.lock) { S.lock.sent = true; keepLock(); } }).catch(function () { /* sent again on the next load */ });
+  }
+  function unlocked(tid) {
+    var t = byId(tid), g = S.game;
+    S.lock = null; keepLock();
+    g.open = g.open || {}; g.weak = g.weak || {}; g.teach = g.teach || [];
+    g.open[tid] = { clean: 0, wrong: 0, title: t ? t.title : tid };
+    if (!g.weak[tid]) g.weak[tid] = { since: Date.now(), days: [], title: t ? t.title : tid }; else g.weak[tid].days = [];
+    if (g.teach.indexOf(tid) < 0) g.teach.push(tid);
+    saveGame();
+  }
+  /* the server is the judge: if the lock has gone, it was cleared on the dashboard */
+  function refreshLock(rerender) {
+    return api('lock').then(function (d) {
+      var now = d && d.lock;
+      if (!now && S.lock && !S.lock.sent) { sendLock(); return false; }
+      if (!now && S.lock) { var tid = S.lock.tid; unlocked(tid); if (rerender && !sess) home(); return true; }
+      if (now && !S.lock) { S.lock = now; S.lock.sent = true; keepLock(); if (rerender && !sess) home(); }
+      return false;
+    }).catch(function () { return false; });
+  }
+  function lockNow(tpl) {
+    var q = qs.q, tries = (sess.tries[tpl.id] || []).slice(-8);
+    S.lock = { tid: tpl.id, title: tpl.title, seed: q.seed, text: String(q.text).slice(0, 1500), show: SR.show(q), working: q.working.slice(0, 12), tries: tries, at: Date.now() };
+    S.lock.sent = false; keepLock(); sendLock();
+    lockScreen();
+  }
+  function lockScreen() {
+    clearInterval(timer);
+    var L = S.lock, tpl = byId(L.tid), q = null;
+    try { if (tpl) q = SR.makeQuestion(tpl, newSeed()); } catch (e) { q = null; }
+    var pin = h('input', { type: 'password', inputmode: 'numeric', class: 'sr-input', placeholder: 'Grown-up code', autocomplete: 'off' });
+    var msg = h('p', { class: 'sr-msg', 'aria-live': 'polite' });
+    function go(tid) { unlocked(tid); if (!sess) startSession(); else helpLesson(byId(tid)); }
+    function clear() {
+      api('lock/clear', 'POST', { pin: pin.value }).then(function (r) { go((r && r.tid) || L.tid); }).catch(function (e) {
+        msg.textContent = e.status === 400 ? 'No grown-up code is set. Unlock on the WordPress dashboard, then tap Check again.' : 'That code is not right.';
+      });
+    }
+    function check() {
+      refreshLock(false).then(function (gone) {
+        if (gone) { if (!sess) startSession(); else helpLesson(byId(L.tid)); }
+        else msg.textContent = 'Still locked. Unlock on the dashboard or use the code.';
+      });
+    }
+    var tries = (L.tries || []).map(function (t, n) {
+      return h('details', { class: 'sr-try' },
+        h('summary', null, h('span', { class: 'sr-n' }, (n < 9 ? '0' : '') + (n + 1)), ' He answered ', h('b', null, t.given || '(nothing)'), ' · answer ', h('b', null, rich(t.show || ''))),
+        paras(t.text || ''), t.work ? h('p', { class: 'sr-sub' }, 'His working: ' + t.work) : null);
+    });
+    mount(h('div', { class: 'sr-wrap sr-locked' },
+      h('p', { class: 'sr-kicker' }, 'Locked'),
+      h('h2', { class: 'sr-type sr-keep' }, 'Time to get a grown-up.'),
+      h('p', { class: 'sr-sub' }, 'You have had ' + (L.tries || []).length + ' goes at ' + (tpl ? typeName(tpl) : L.title) + ' and it has not clicked yet. That is fine. A grown-up will go through it with you, then you will see it again step by step.'),
+      h('section', { class: 'sr-card' },
+        h('p', { class: 'sr-label' }, 'For the grown-up: what he answered'),
+        tries.length ? tries : h('p', { class: 'sr-sub' }, 'No answers saved.')),
+      q ? h('section', { class: 'sr-card sr-qtext' },
+        h('p', { class: 'sr-label' }, 'One to teach from'),
+        paras(q.text), dataBlock(q),
+        h('p', null, 'Answer: ', h('strong', null, rich(SR.show(q)))),
+        q.fmt === 'explain' ? h('p', null, h('span', { class: 'sr-label' }, 'Model answer '), rich(q.model)) : null,
+        h('p', { class: 'sr-label' }, 'The plan'), h('p', { class: 'sr-plan' }, rich(q.plan)),
+        workingBlock(q), trickBlock(L.tid)) : null,
+      h('section', { class: 'sr-card' },
+        h('p', { class: 'sr-sub' }, 'When you have taught it, unlock with your code or on the dashboard. He then gets the worked example line by line, a fresh one to try, and this kind keeps coming back in later lessons until he gets it right, on time and certain, on three different days.'),
+        h('div', { class: 'sr-row' }, pin, h('button', { class: 'sr-btn sr-primary', type: 'button', onclick: clear }, 'Taught. Unlock')),
+        h('div', { class: 'sr-row' }, h('button', { class: 'sr-btn', type: 'button', onclick: check }, 'Check again'),
+          h('button', { class: 'sr-btn', type: 'button', onclick: home }, 'Home')),
+        msg)), 'Locked');
+  }
+
+  /* ---------- weak areas: kinds he was locked on, brought back until he passes them with ease ---------- */
+  function weakIds() { return Object.keys(S.game.weak || {}).filter(function (id) { return byId(id); }); }
+  function weakNote(tid, res) {
+    var w = S.game.weak && S.game.weak[tid];
+    if (!w) return null;
+    var easy = res.correct && !res.hinted && res.inTime && res.conf === 3;
+    if (easy) {
+      var k = dayKey();
+      if (w.days.indexOf(k) < 0) w.days.push(k);
+      if (w.days.length >= 3) {
+        delete S.game.weak[tid];
+        S.game.weakDone = (S.game.weakDone || []).concat([{ tid: tid, title: w.title, at: Date.now() }]).slice(-40);
+        return 'cleared';
+      }
+      return 'day';
+    }
+    if (!res.correct) { w.days = []; return 'reset'; }
+    return null;
+  }
+
   /* ---------- home ---------- */
   function weekStrip() {
     var hist = (S.stats && S.stats.history) || [], days = hist.slice(-7), goal = S.settings.daily_goal || 10;
@@ -189,76 +300,281 @@
     return h('p', { class: 'sr-money' }, 'Saved up ', h('b', { class: 'sr-count', 'data-to': owed, 'data-from': prev === null ? owed : prev, 'data-fmt': 'p' }, pence(owed)), m.cap ? '  ·  today ' + m.today + 'p of ' + m.cap + 'p' : '');
   }
 
+  /* ---------- sheets: more detail opens out of whatever he tapped ---------- */
+  var sheetOpen = null;
+  function closeSheet() {
+    var sh = sheetOpen; if (!sh) return;
+    sheetOpen = null;
+    var r = sh.from;
+    var a = sh.el.animate([{ clipPath: 'circle(150% at ' + r.x + 'px ' + r.y + 'px)', opacity: 1 }, { clipPath: 'circle(0px at ' + r.x + 'px ' + r.y + 'px)', opacity: .4 }],
+      { duration: fx() ? SR.fx.d(420) : 0, easing: 'cubic-bezier(.6,0,.4,1)', fill: 'forwards' });
+    a.onfinish = function () { if (sh.el.parentNode) sh.el.parentNode.removeChild(sh.el); };
+    document.body.classList.remove('sr-sheeted');
+  }
+  function sheet(from, kicker, title, body) {
+    if (sheetOpen) closeSheet();
+    var r = from && from.getBoundingClientRect ? from.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
+    var at = { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
+    var inner = h('div', { class: 'sr-sheet-in' },
+      h('div', { class: 'sr-sheet-head' }, h('p', { class: 'sr-kicker' }, kicker), h('button', { class: 'sr-link sr-x', type: 'button', onclick: closeSheet }, 'Close')),
+      h('h2', { class: 'sr-type' }, title), body);
+    var el = h('div', { class: 'sr-sheet sr-app', role: 'dialog', 'aria-label': title }, inner);
+    el.addEventListener('click', function (e) { if (e.target === el) closeSheet(); });
+    document.body.appendChild(el);
+    document.body.classList.add('sr-sheeted');
+    sheetOpen = { el: el, from: at };
+    if (fx()) {
+      el.animate([{ clipPath: 'circle(0px at ' + at.x + 'px ' + at.y + 'px)' }, { clipPath: 'circle(150% at ' + at.x + 'px ' + at.y + 'px)' }],
+        { duration: SR.fx.d(640), easing: 'cubic-bezier(.2,.8,.2,1)' });
+      SR.fx.enter(inner, at.x, at.y);
+    }
+    Array.prototype.forEach.call(el.querySelectorAll('.sr-type'), function (x) { typeOut(x); });
+    runCountsIn(el);
+    return el;
+  }
+  function fx() { return !!(SR.fx && !SR.fx.calm); }
+  function rope(el, opts) { if (SR.fx) SR.fx.rope(el, opts); return el; }
+
+  /* ---------- the solar system: one planet for each group of questions, one moon for each kind ---------- */
+  var PLANETS = {
+    Ratio: { name: 'Mercury', R: 44, r: 3.2 },
+    Algebra: { name: 'Venus', R: 70, r: 5 },
+    Measures: { name: 'Mars', R: 97, r: 4.4 },
+    Number: { name: 'Jupiter', R: 130, r: 10.5 },
+    Fractions: { name: 'Saturn', R: 163, r: 8, ring: true },
+    Geometry: { name: 'Uranus', R: 191, r: 6.2, tilt: true },
+    Statistics: { name: 'Neptune', R: 216, r: 6 }
+  };
+  function groupInfo() {
+    var fam = {}, out = {}, weak = S.game.weak || {};
+    S.templates.forEach(function (t) { var ty = SR.familyType[t.id]; if (ty) (fam[ty] = fam[ty] || []).push(t); });
+    SR.types.forEach(function (ty) {
+      var g = out[ty.group] = out[ty.group] || { group: ty.group, types: [], sum: 0, n: 0, weak: 0 };
+      var ts = fam[ty.id] || [], seen = 0, sum = 0, isWeak = ts.some(function (t) { return weak[t.id]; }), mast = 0;
+      ts.forEach(function (t) { var st = S.mastery[t.id]; if (st && st.att > 0) { seen++; sum += SR.score(st); } if (SR.isMastered(st)) mast++; });
+      var score = seen ? Math.round(sum / ts.length) : 0;
+      g.types.push({ ty: ty, score: score, seen: seen, total: ts.length, weak: isWeak, mastered: mast });
+      g.sum += score; g.n++; if (isWeak) g.weak++;
+    });
+    Object.keys(out).forEach(function (k) { out[k].score = out[k].n ? Math.round(out[k].sum / out[k].n) : 0; });
+    return out;
+  }
+  function solar(onPick) {
+    var info = groupInfo(), V = 460, c = V / 2, NS = 'http://www.w3.org/2000/svg';
+    var box = svg('svg', { viewBox: '0 0 ' + V + ' ' + V, class: 'sr-solar', role: 'img', 'aria-label': 'Solar system. Each planet is a group of questions. Each moon is one kind of question.' });
+    box.appendChild(svg('circle', { cx: c, cy: c, r: 15, class: 'sun' }));
+    box.appendChild(svg('circle', { cx: c, cy: c, r: 4, class: 'sun-core' }));
+    var bodies = [], seed = (cfg.user || 1) * 977;
+    Object.keys(PLANETS).forEach(function (gname, idx) {
+      var P = PLANETS[gname], g = info[gname]; if (!g) return;
+      box.appendChild(svg('circle', { cx: c, cy: c, r: P.R, class: 'orbit' }));
+      var grp = svg('g', { class: 'planet' + (g.weak ? ' weak' : ''), tabindex: '0', role: 'button', 'aria-label': P.name + ': ' + gname });
+      grp.appendChild(svg('circle', { r: 24, class: 'hit' }));
+      grp.appendChild(svg('circle', { r: P.r, class: 'body' }));
+      if (P.ring) grp.appendChild(svg('ellipse', { rx: P.r * 2, ry: P.r * 0.55, class: 'ring', transform: 'rotate(-18)' }));
+      if (P.tilt) grp.appendChild(svg('line', { x1: 0, y1: -P.r - 3, x2: 0, y2: P.r + 3, class: 'axis', transform: 'rotate(82)' }));
+      var mr = P.r + 7, moons = [];
+      g.types.forEach(function (t, k) {
+        var m = svg('circle', { r: 1.7, class: 'moon' + (t.weak ? ' weak' : (t.score >= 75 ? ' ready' : (t.seen ? ' seen' : ''))) });
+        grp.appendChild(m); moons.push({ el: m, a: k / g.types.length * Math.PI * 2 });
+      });
+      var a0 = ((seed * (idx + 3)) % 628) / 100;
+      box.appendChild(grp);
+      bodies.push({ g: grp, R: P.R, a: a0, w: 0.9 / Math.pow(P.R / 44, 1.5), moons: moons, mr: mr, mw: 2.4 / Math.sqrt(g.types.length) });
+      function pick(e) { if (e) e.stopPropagation(); onPick(gname, P, g, grp); }
+      grp.addEventListener('click', pick);
+      grp.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+    });
+    function place(t) {
+      bodies.forEach(function (b) {
+        var a = b.a + t * b.w * 0.00005 / (SR.fx ? SR.fx.speed : 1);
+        b.g.setAttribute('transform', 'translate(' + (c + Math.cos(a) * b.R).toFixed(2) + ' ' + (c + Math.sin(a) * b.R).toFixed(2) + ')');
+        b.moons.forEach(function (m) {
+          var ma = m.a + t * b.mw * 0.00025 / (SR.fx ? SR.fx.speed : 1);
+          m.el.setAttribute('cx', (Math.cos(ma) * b.mr).toFixed(2)); m.el.setAttribute('cy', (Math.sin(ma) * b.mr * 0.9).toFixed(2));
+        });
+      });
+    }
+    place(0);
+    if (fx()) {
+      var last = 0, t0 = performance.now();
+      (function loop(now) {
+        if (!box.isConnected && now - t0 > 2000) return;
+        requestAnimationFrame(loop);
+        if (now - last < 40) return;
+        last = now; place(now - t0);
+      })(t0);
+    }
+    void NS;
+    return box;
+  }
+  function groupSheet(gname, P, g, from) {
+    var weak = S.game.weak || {};
+    var rows = g.types.slice().sort(function (a, b) { return a.score - b.score; }).map(function (t) {
+      return h('div', { class: 'sr-trow g' + (t.weak ? ' weak' : '') },
+        h('span', { class: 'sr-tname' }, t.ty.name, t.weak ? h('em', null, 'Weak area') : null),
+        h('span', { class: 'sr-tscore' }, t.seen ? t.score + '%' : '–'),
+        meter(t.score / 100, 'thin'));
+    });
+    void weak;
+    sheet(from, P.name + ' · ' + g.types.length + ' moon' + (g.types.length === 1 ? '' : 's'), gname + '.',
+      h('div', null,
+        h('div', { class: 'sr-today' }, h('span', { class: 'sr-huge sr-count', 'data-to': g.score, 'data-from': 0 }, String(g.score)), h('span', { class: 'sr-of' }, '% ready')),
+        h('p', { class: 'sr-sub' }, 'Each moon is one kind of question from the papers. A white moon is ready, a red one is a weak area, an outline has not been proved yet.'),
+        rows));
+  }
+
+  /* ---------- the money: a ticker floating in space ---------- */
+  function ticker() {
+    var m = S.money;
+    if (!S.settings.money_on || !m) return null;
+    var owed = Math.max(0, m.earned - m.paid), prev = recall('money');
+    remember('money', owed);
+    var whole = h('span', { class: 'sr-tk-main' }, '£' + (owed / 100).toFixed(2)), tail = h('span', { class: 'sr-tk-tail' }, '000');
+    var hist = (S.stats.history || []).slice(-14), per = m.per || 1, acc = 0;
+    var pts = hist.map(function (d) { acc += Math.min(d.ok * per, m.cap || 1e9); return acc; });
+    var W = 120, Hh = 30, mx = Math.max(1, acc), spark = svg('svg', { viewBox: '0 0 ' + W + ' ' + Hh, class: 'sr-spark', 'aria-hidden': 'true' });
+    if (pts.length > 1) spark.appendChild(svg('polyline', { points: pts.map(function (v, i) { return (i / (pts.length - 1) * W).toFixed(1) + ',' + (Hh - 2 - v / mx * (Hh - 4)).toFixed(1); }).join(' ') }));
+    var el = h('button', { class: 'sr-ticker sr-float', type: 'button', 'aria-label': 'Saved up ' + pence(owed) + '. Tap for details.' },
+      h('span', { class: 'sr-tk-label' }, 'Pocket money', h('i', null, m.today ? '▲ +' + m.today + 'p today' : '● today 0p')),
+      h('span', { class: 'sr-tk-num' }, whole, tail), spark);
+    /* the extra decimals drift: the value is still the pennies above */
+    if (fx()) {
+      var t = setInterval(function () { if (!el.isConnected) return clearInterval(t); tail.textContent = String(Math.floor(Math.random() * 1000)).padStart(3, '0'); }, 140);
+    }
+    if (prev !== null && prev !== owed && fx()) {
+      var t0 = null; (function step(now) { if (t0 === null) t0 = now; var k = Math.min(1, (now - t0) / 1400), e = 1 - Math.pow(1 - k, 3); whole.textContent = '£' + ((prev + (owed - prev) * e) / 100).toFixed(2); if (k < 1) requestAnimationFrame(step); })(performance.now());
+    }
+    el.addEventListener('click', function () {
+      sheet(el, 'Pocket money', pence(owed) + ' saved up.', h('div', null,
+        h('div', { class: 'sr-ledger' },
+          h('div', null, h('small', null, 'Earned'), h('b', null, pence(m.earned))),
+          h('div', null, h('small', null, 'Paid out'), h('b', null, pence(m.paid))),
+          h('div', null, h('small', null, 'To come'), h('b', { class: 'red' }, pence(owed)))),
+        h('p', null, m.per + 'p for each clean right answer' + (m.cap ? ', up to ' + m.cap + 'p a day.' : '.') + (m.bonus ? ' ' + m.bonus + 'p each time you go up a level.' : '')),
+        m.cap ? h('div', null, h('p', { class: 'sr-label' }, 'Today'), meter(m.today / m.cap), h('p', { class: 'sr-sub' }, m.today + 'p of ' + m.cap + 'p')) : null,
+        h('p', { class: 'sr-sub' }, 'The extra digits after the pennies drift like a stock price. The pennies are what counts.')));
+    });
+    return rope(el);
+  }
+
+  /* ---------- the space fact being revealed ---------- */
+  function factCanvas(big) { return h('canvas', { width: big ? 480 : 240, height: big ? 640 : 320, class: 'sr-fact' + (big ? ' big' : '') }); }
+  function factSheet(from) {
+    var g = S.game, f = SR.game.current(g), cv = factCanvas(true), got = g.facts || [];
+    var gal = h('div', { class: 'sr-gallery' }, got.map(function (id) {
+      var ff = SR.game.byId(id); if (!ff) return null;
+      var c = factCanvas(false), b = h('button', { class: 'sr-thumb', type: 'button', 'aria-label': ff.big }, c);
+      SR.game.draw(c, ff, SR.game.PER);
+      b.addEventListener('click', function () { sheet(b, 'Collected', ff.big, h('div', { class: 'sr-plate' }, (function () { var cc = factCanvas(true); SR.game.draw(cc, ff, SR.game.PER, 0, SR.fx ? SR.fx.speed * 0.3 : 1); return cc; })())); });
+      return b;
+    }));
+    sheet(from, 'Space fact ' + ((g.img || 0) + 1), Math.round((g.n || 0) / SR.game.PER * 100) + '% revealed.', h('div', null,
+      h('div', { class: 'sr-plate' }, cv),
+      h('p', { class: 'sr-sub' }, (g.n || 0) + ' of ' + SR.game.PER + ' right answers. Every right answer reveals a few more pixels. A finished fact goes into your collection.'),
+      got.length ? h('p', { class: 'sr-label' }, 'Collected · ' + got.length) : null, gal));
+    var lastN = recall('factN'), lastImg = recall('factImg');
+    SR.game.draw(cv, f, g.n || 0, lastImg === g.img && lastN !== null ? lastN : 0, SR.fx ? SR.fx.speed : 1);
+    remember('factN', g.n || 0); remember('factImg', g.img || 0);
+  }
+
+  /* ---------- home ---------- */
+  function tile(label, value, unit, onOpen, cls) {
+    var el = h('button', { class: 'sr-tile sr-float ' + (cls || ''), type: 'button' },
+      h('span', { class: 'sr-tile-l' }, label), h('span', { class: 'sr-tile-v' }, value, unit ? h('small', null, unit) : null));
+    el.addEventListener('click', function () { onOpen(el); });
+    return rope(el, { red: (cls || '').indexOf('hot') >= 0 });
+  }
+  function readiness() {
+    var gi = groupInfo(), ks = Object.keys(gi);
+    return ks.length ? Math.round(ks.reduce(function (a, k) { return a + gi[k].score; }, 0) / ks.length) : 0;
+  }
   function home() {
     clearInterval(timer); sess = null; qs = null;
+    if (SR.ink) { SR.ink.detach(); SR.ink.closeBook(); }
+    if (sheetOpen) closeSheet();
     var g = S.game, lv = SR.levelFor(g.xp), goal = S.settings.daily_goal || 10, okToday = (S.stats && S.stats.ok) || 0, streak = (S.stats && S.stats.streak) || 0;
-    var met = okToday >= goal, owed = Object.keys(g.open || {}), pending = S.help.length;
-    var total = SR.game.total(g), canvas = h('canvas', { width: 240, height: 240, class: 'sr-canvas', 'aria-label': 'Hidden figure' });
-    var msg = h('p', { class: 'sr-msg', 'aria-live': 'polite' });
-    var guess = h('input', { type: 'text', class: 'sr-input', placeholder: 'Name the shape', autocomplete: 'off', autocapitalize: 'none' });
-    function doGuess() {
-      if (!guess.value.trim()) return;
-      if (SR.game.guess(g, guess.value)) {
-        SR.game.draw(canvas, g, true);
-        var name = SR.game.current(g).id;
-        SR.game.next(g); saveGame();
-        msg.textContent = 'Yes. ' + U.A(name) + ' ' + name + '. A new figure is ready.';
-        guess.value = '';
-        setTimeout(home, 1800);
-      } else { msg.textContent = 'Not yet. Keep earning squares and look again.'; }
-    }
-    var sec = 0, num = function (t) { sec++; return (sec < 10 ? '0' : '') + sec + '  ' + t; };
-    var start = h('button', { class: 'sr-btn sr-primary sr-launch', onclick: startSession },
-      pending ? 'Go through saved questions with a grown-up' : (met ? 'Start another lesson' : 'Start today’s lesson'));
+    var met = okToday >= goal, owed = Object.keys(g.open || {}), pending = S.help.length, weak = weakIds(), tp = SR.tierProgress(S.templates, S.mastery, S.settings);
+    if (SR.fx) SR.fx.setLevel(lv.level + 2 * (tp.tier - 1));
+    var start = h('button', { class: 'sr-btn sr-primary sr-launch', type: 'button', onclick: function () { startSession(); } },
+      h('span', null, S.lock ? 'Practice is locked' : (pending ? 'Go through saved questions' : (met ? 'Start another lesson' : 'Start today’s lesson'))),
+      h('small', null, S.lock ? 'Get a grown-up' : okToday + ' / ' + goal));
+    var alert = S.lock ? rope(h('button', { class: 'sr-banner sr-float', type: 'button', onclick: lockScreen }, h('b', null, 'Locked'), ' ' + S.lock.title + '. A grown-up needs to teach it.'), { red: true })
+      : (pending ? rope(h('button', { class: 'sr-banner sr-float', type: 'button', onclick: function () { grownUp(false); } }, h('b', null, 'Saved'), ' ' + pending + ' question' + (pending === 1 ? '' : 's') + ' to go through with a grown-up.'), { red: true }) : null);
 
-    var node = h('div', { class: 'sr-wrap' },
+    var tiles = h('div', { class: 'sr-tiles' },
+      tile('Today', String(okToday), '/ ' + goal, function (el) {
+        sheet(el, 'Today', met ? 'Goal met.' : (goal - okToday) + ' to go.', h('div', null,
+          h('div', { class: 'sr-today' }, h('span', { class: 'sr-huge sr-count', 'data-to': okToday, 'data-from': 0 }, String(okToday)), h('span', { class: 'sr-of' }, '/ ' + goal + ' right')),
+          meter(okToday / goal), streak ? h('p', { class: 'sr-sub' }, streak + ' day' + (streak === 1 ? '' : 's') + ' in a row.') : null,
+          weekStrip(), h('p', { class: 'sr-label' }, 'Last 14 days'), dayChart()));
+      }),
+      tile('To prove', String(owed.length), owed.length === 1 ? 'kind' : 'kinds', function (el) {
+        sheet(el, 'To prove', owed.length ? 'Three clean answers each.' : 'Nothing owed.', h('div', null,
+          h('p', { class: 'sr-sub' }, 'Any kind you slip on needs three clean right answers: no guess, no hint, no second go. These come up first.'),
+          owed.map(function (id) { var o = g.open[id]; return h('div', { class: 'sr-owe' }, h('span', null, o.title || id), h('span', { class: 'sr-pips' }, [0, 1, 2].map(function (k) { return h('i', { class: k < (o.clean || 0) ? 'on' : '' }); }))); })));
+      }, owed.length ? 'hot' : ''),
+      tile('Weak areas', String(weak.length), '', function (el) {
+        var done = (g.weakDone || []).slice(-6).reverse();
+        sheet(el, 'Weak areas', weak.length ? 'Coming back until they are easy.' : 'None right now.', h('div', null,
+          h('p', { class: 'sr-sub' }, 'A kind becomes a weak area after a lock. It comes back in every lesson until you get it right, on time and certain, on three different days.'),
+          weak.map(function (id) { var w = g.weak[id]; return h('div', { class: 'sr-owe' }, h('span', null, w.title || id), h('span', { class: 'sr-pips' }, [0, 1, 2].map(function (k) { return h('i', { class: k < w.days.length ? 'on' : '' }); }))); }),
+          done.length ? h('p', { class: 'sr-label' }, 'Cleared') : null,
+          done.map(function (d) { return h('p', { class: 'sr-sub' }, '✓ ' + d.title); })));
+      }, weak.length ? 'hot' : ''),
+      tile('Space fact', String(Math.round((g.n || 0) / SR.game.PER * 100)), '%', factSheet),
+      tile('Difficulty', 'Tier ' + tp.tier, '', function (el) {
+        var tiers = [1, 2, 3, 4, 5].map(function (t) {
+          var at = S.templates.filter(function (x) { return x.paper !== 'arith' && x.paper !== 'spot' && x.tier === t; });
+          if (!at.length) return null;
+          var m = at.filter(function (x) { return SR.isMastered(S.mastery[x.id]); }).length, need = Math.ceil(at.length * SR.MASTER_SHARE);
+          return h('div', { class: 'sr-trow g sr-tier' + (t === tp.tier ? ' now' : '') + (t > tp.tier ? ' shut' : '') },
+            h('span', { class: 'sr-tname' }, 'Tier ' + t + (t > tp.tier ? ' · locked' : '')), h('span', { class: 'sr-tscore' }, m + ' / ' + need), meter(m / need, 'thin'));
+        });
+        sheet(el, 'Difficulty', 'Tier ' + tp.tier + ' of 5.', h('div', null,
+          h('p', { class: 'sr-sub' }, 'The next tier opens only when this one is mastered: ' + Math.round(SR.MASTER_SHARE * 100) + '% of its kinds passed unaided, in time, at the “work it out” stage. ' + Math.max(0, tp.need - tp.done) + ' more to go.'),
+          tiers));
+      }),
+      tile('Readiness', String(readiness()), '%', function (el) {
+        sheet(el, 'Paper readiness', 'Every kind of question.', h('div', null,
+          h('p', { class: 'sr-sub' }, 'Every kind set in the reasoning papers from 2016 to 2019 and 2024 to 2026. The number is how many times it was set. The bar is how sure the app is that you can do it.'),
+          typeBoard()));
+      }));
+
+    var node = h('div', { class: 'sr-wrap sr-home' },
       h('header', { class: 'sr-top' },
-        h('p', { class: 'sr-kicker' }, 'Key stage 2 · Maths reasoning · Papers 2 and 3'),
+        h('p', { class: 'sr-kicker' }, 'KS2 maths · Reasoning'),
         h('h2', { class: 'sr-type sr-keep' }, 'Hello ' + (cfg.name || '') + '.'),
-        h('p', { class: 'sr-sub' }, 'Level ' + lv.level + ' · ' + lv.into + ' of ' + lv.need + ' to level ' + (lv.level + 1))),
-      h('section', { class: 'sr-card' },
-        h('p', { class: 'sr-label' }, num('Today')),
-        h('div', { class: 'sr-today' },
-          h('span', { class: 'sr-huge sr-count', 'data-to': okToday, 'data-from': 0 }, String(okToday)),
-          h('span', { class: 'sr-of' }, '/ ' + goal + ' right')),
-        meter(okToday / goal),
-        h('p', { class: 'sr-sub' }, (met ? 'Goal met.' : (goal - okToday) + ' to go.') + (streak ? ' ' + streak + ' day' + (streak === 1 ? '' : 's') + ' in a row.' : '')),
-        weekStrip(), moneyLine(), start),
-      pending ? h('section', { class: 'sr-card sr-alert' },
-        h('p', { class: 'sr-label' }, 'Saved for a grown-up'),
-        h('p', null, pending + ' question' + (pending === 1 ? '' : 's') + ' you did not know how to start. Go through ' + (pending === 1 ? 'it' : 'them') + ' together before the next lesson.')) : null,
-      owed.length ? h('section', { class: 'sr-card' },
-        h('p', { class: 'sr-label' }, num('Still to prove')),
-        h('p', { class: 'sr-sub' }, 'Three clean right answers each. These come up first.'),
-        owed.map(function (id) { var o = g.open[id]; return h('div', { class: 'sr-owe' }, h('span', null, o.title || id), h('span', { class: 'sr-pips' }, [0, 1, 2].map(function (k) { return h('i', { class: k < (o.clean || 0) ? 'on' : '' }); }))); })) : null,
-      h('section', { class: 'sr-card' },
-        h('p', { class: 'sr-label' }, num('Paper readiness')),
-        h('p', { class: 'sr-sub' }, 'Every kind of question set in the reasoning papers from 2016 to 2019 and 2024 to 2026 (there were no tests in 2020 or 2021). The number is how many times it was set. The bar is how sure the app is that you can do it.'),
-        typeBoard()),
-      h('section', { class: 'sr-card' },
-        h('p', { class: 'sr-label' }, num('Last 14 days')),
-        dayChart()),
-      h('section', { class: 'sr-card' },
-        h('p', { class: 'sr-label' }, num('Hidden figure')),
-        h('p', { class: 'sr-sub' }, g.n + ' of ' + total + ' squares. Each right answer adds one.'),
-        h('div', { class: 'sr-plate' }, canvas),
-        g.n >= total ? h('p', { class: 'sr-ok' }, 'The figure is complete. Name it to unlock the next one.') : null,
-        h('div', { class: 'sr-row' }, guess, h('button', { class: 'sr-btn', onclick: doGuess }, 'Guess')),
-        msg));
+        h('p', { class: 'sr-sub' }, 'Level ' + lv.level + ' · Tier ' + tp.tier + (streak ? ' · ' + streak + ' day' + (streak === 1 ? '' : 's') + ' running' : ''))),
+      h('div', { class: 'sr-orrery sr-float' }, solar(function (gname, P, gi, el) { groupSheet(gname, P, gi, el); }),
+        h('p', { class: 'sr-hint-s' }, 'Tap a planet')),
+      ticker(),
+      alert,
+      start,
+      tiles);
     mount(node);
-    var lastImg = recall('img'), lastN = recall('n');
-    SR.game.draw(canvas, g, false, lastImg === g.img && lastN !== null ? lastN : g.n);
-    remember('img', g.img); remember('n', g.n);
-    guess.addEventListener('keydown', function (e) { if (e.key === 'Enter') doGuess(); });
+    if (g.fresh) {
+      var fresh = SR.game.byId(g.fresh); delete g.fresh; saveGame();
+      if (fresh) setTimeout(function () {
+        var cv = factCanvas(true);
+        sheet(null, 'Fact collected', fresh.big, h('div', null, h('div', { class: 'sr-plate' }, cv), h('p', { class: 'sr-sub' }, 'Saved in your collection. A new one has started.')));
+        SR.game.draw(cv, fresh, SR.game.PER, SR.game.PER - 12, SR.fx ? SR.fx.speed : 1);
+      }, SR.fx ? SR.fx.d(900) : 0);
+    }
   }
 
   /* ---------- lesson ---------- */
   function startSession() {
+    if (S.lock) return lockScreen();
     if (S.help.length) return grownUp(false);
     var target = S.settings.session_len || 10;
     S.game.open = S.game.open || {};
     sess = { i: 0, ok: 0, wrong: 0, n: target, open: S.game.open, openAt: {}, results: [], used: {}, changes: [], pix: 0,
-      lastTid: null, lastTopic: null, parked: {}, helped: 0, dk: 0, force: null };
+      lastTid: null, lastTopic: null, parked: {}, helped: 0, dk: 0, force: null, tries: {}, weakQ: [], weakSeen: [], weakNotes: [] };
+    /* up to three weak areas come back in every lesson, the ones furthest from cleared first */
+    sess.weakQ = weakIds().sort(function (a, b) { return (S.game.weak[a].days.length - S.game.weak[b].days.length) || (S.game.weak[a].since - S.game.weak[b].since); }).slice(0, 3);
+    var teach = (S.game.teach || []).filter(function (id) { return byId(id); });
+    if (teach.length) return helpLesson(byId(teach[0]));
     var every = Math.max(1, S.settings.spot_every || 1), count = S.game.sessions || 0;
     S.game.sessions = count + 1;
     var warm = S.settings.spot_warmup !== false && count % every === 0 && SR.chooseSpot(S.templates, S.mastery, null, Math.random, Date.now());
@@ -272,9 +588,12 @@
      has three clean right answers. Questions he saved for a grown-up are gone through at the end, then owed too. */
   function nextQ() {
     var owed = owedIds();
-    if (sess.ok >= sess.n && !owed.length) return S.help.length ? grownUp(true) : summary();
+    if (sess.ok >= sess.n && !owed.length && !sess.weakQ.length) return S.help.length ? grownUp(true) : summary();
     var tpl = null;
     if (sess.force) { tpl = byId(sess.force); sess.force = null; }
+    if (!tpl && sess.weakQ.length && sess.i >= 1 && sess.lastTid !== sess.weakQ[0] && (Math.random() < 0.35 || sess.ok >= sess.n - sess.weakQ.length || (sess.ok >= sess.n && !owed.length))) {
+      tpl = byId(sess.weakQ.shift());
+    }
     if (!tpl) {
       var due = owed.filter(function (id) { return sess.i - (sess.openAt[id] === undefined ? -9 : sess.openAt[id]) >= 2 || sess.ok >= sess.n; });
       if (due.length && (sess.ok >= sess.n || Math.random() < 0.7 || sess.i - (sess.lastOwedAt === undefined ? -9 : sess.lastOwedAt) >= 3)) {
@@ -289,6 +608,7 @@
       tpl = SR.choose({ templates: pool, mastery: S.mastery, settings: S.settings, used: sess.used, lastTid: sess.lastTid, lastTopic: sess.lastTopic, now: Date.now(), rand: Math.random });
     }
     if (sess.open[tpl.id]) sess.openAt[tpl.id] = sess.i;
+    var wi = sess.weakQ.indexOf(tpl.id); if (wi >= 0) sess.weakQ.splice(wi, 1);
     sess.used[tpl.id] = (sess.used[tpl.id] || 0) + 1; sess.lastTid = tpl.id; sess.lastTopic = tpl.topic;
     var st = stateFor(tpl), stage = Math.max(st.stage, SR.minStage(tpl));
     var q = SR.makeQuestion(tpl, newSeed());
@@ -390,14 +710,21 @@
       header('Banked ' + Math.min(sess.ok, sess.n) + ' / ' + sess.n + (owed ? '  ·  to prove ' + owed : '')),
       ticks(sess.ok, sess.n),
       h('div', { class: 'sr-timerow' }, bar, tl),
-      h('div', { class: 'sr-chips' }, h('span', { class: 'sr-chip' }, typeName(qs.tpl)), h('span', { class: 'sr-chip alt' }, sess.open[qs.tpl.id] ? 'To prove' : SR.STAGES[stage])),
+      h('div', { class: 'sr-chips' }, h('span', { class: 'sr-chip' }, typeName(qs.tpl)), h('span', { class: 'sr-chip alt' }, sess.open[qs.tpl.id] ? 'To prove' : SR.STAGES[stage]), S.game.weak && S.game.weak[qs.tpl.id] ? h('span', { class: 'sr-chip weak' }, 'Weak area') : null),
       h('section', { class: 'sr-card sr-qtext' }, paras(q.text), dataBlock(q)),
+      SR.ink ? h('div', { class: 'sr-qtools' }, h('span', { class: 'sr-sub' }, 'Pencil writes anywhere on the page.'), SR.ink.notebookButton()) : null,
       h('p', { class: 'sr-sub' }, q.estimate ? 'This is an estimate. Round the numbers as the question says, then calculate with the rounded numbers.' : (q.fmt ? FMT_HELP : STAGE_HELP)[stage]),
       confRow(), act, fb, dkRow());
-    mount(node);
+    var mine = qs;
+    if (SR.ink) { SR.ink.closeBook(); SR.ink.attach(node); }
     buildAct();
-    qs.t0 = performance.now();
-    clearInterval(timer); timer = setInterval(tick, 250); tick();
+    /* the clock starts when the question is on screen, not during the transition */
+    mount(node, 'Q' + (sess.i + 1) + ' · ' + typeName(qs.tpl)).then(function () {
+      if (qs !== mine || qs.done) return;
+      qs.t0 = performance.now();
+      clearInterval(timer); timer = setInterval(tick, 250); tick();
+      if (qs.ui && qs.ui.focus) qs.ui.focus();
+    });
   }
 
   /* "How sure are you?" comes before every answer. It catches lucky guesses. */
@@ -491,6 +818,7 @@
     typedAnswer();
   }
 
+  function inked() { return !!(SR.ink && SR.ink.used()); }
   function hintButton() {
     var q = qs.q, hint = h('button', { class: 'sr-btn', type: 'button' }, 'Hint');
     hint.addEventListener('click', function () { qs.hinted = true; hint.disabled = true; qs.fb.innerHTML = ''; qs.fb.appendChild(h('p', { class: 'sr-hint' }, 'Hint: ' + q.plan)); });
@@ -506,7 +834,7 @@
       if (q.fmt === 'order') return r.map(function (i) { return lab(q.opts[i]); }).join(', ');
       if (q.fmt === 'fill') return r.join(' | ');
       if (q.fmt === 'sort') return q.opts.map(function (o, i) { return lab(o) + ': ' + q.cats.filter(function (c, j) { return r[i] && r[i][j]; }).join('+'); }).join('; ');
-      if (q.fmt === 'explain') return (r.reason >= 0 ? q.reasons[r.reason] : '?') + ' / ' + r.text;
+      if (q.fmt === 'explain') return r.text;
       return JSON.stringify(r);
     } catch (e) { return '(answer)'; }
   }
@@ -524,21 +852,20 @@
     act.appendChild(h('div', { class: 'sr-row' }, go, stage === 1 || stage === 3 ? hintButton() : null));
     qs.submit = function (forced) {
       if (qs.done) return;
-      if (!forced && ui.empty()) { qs.fb.textContent = q.fmt === 'explain' ? 'Write at least five words, then pick the reason that matches.' : 'Finish your answer first.'; return; }
-      if (!forced && stage === 5 && work && !work.value.trim()) { qs.fb.textContent = 'Show some working first.'; return; }
+      if (!forced && ui.empty()) { qs.fb.textContent = q.fmt === 'explain' ? 'Write your explanation first. Use the numbers.' : 'Finish your answer first.'; return; }
+      if (!forced && stage === 5 && work && !work.value.trim() && !inked()) { qs.fb.textContent = 'Show some working first, typed or in the notebook.'; return; }
       if (!forced && !needConf()) return;
       var resp = ui.get(), correct = !qs.timedOut && SR.checkFmt(q, resp), partial = false;
-      if (correct && q.fmt === 'explain' && q.keys && !SR.explainHas(q, resp.text)) partial = true;
-      qs.workText = (q.fmt === 'explain' ? resp.text : '') + (work ? work.value.trim() : '');
+      qs.workText = (q.fmt === 'explain' ? resp.text : '') + (work ? work.value.trim() : '') + (inked() ? ' [handwritten working]' : '');
       if (!correct && !forced && !qs.timedOut && !qs.tries) {
         qs.tries = 1; qs.firstGiven = describe(q, resp);
         qs.fb.innerHTML = '';
-        qs.fb.appendChild(h('p', { class: 'sr-hint' }, 'Not quite. Have one more go. ' + (q.fmt === 'explain' ? 'Read your explanation again. Does the reason you picked prove it?' : 'Check every part against the question.')));
+        qs.fb.appendChild(h('p', { class: 'sr-hint' }, 'Not quite. Have one more go. ' + (q.fmt === 'explain' ? 'A full-mark explanation uses the numbers to prove it. Which numbers show it?' : 'Check every part against the question.')));
         return;
       }
       if (ui.lock) ui.lock();
       if (ui.reveal) ui.reveal();
-      finish({ correct: correct, given: describe(q, resp), partial: partial, secondTry: !!qs.tries && correct, needsRating: stage === 5 && !!work && correct });
+      finish({ correct: correct, given: describe(q, resp), partial: partial, secondTry: !!qs.tries && correct, needsRating: (stage === 5 && !!work && correct) || (q.fmt === 'explain' && correct) });
     };
     go.addEventListener('click', function () { qs.submit(false); });
     if (ui.focus) ui.focus();
@@ -568,13 +895,13 @@
       if (qs.done) return;
       var val = fin.value.trim();
       if (!val && !forced) { qs.fb.textContent = 'Type an answer first.'; return; }
-      if (work && !work.value.trim() && !forced) { qs.fb.textContent = 'Show some working first.'; return; }
+      if (work && !work.value.trim() && !forced && !inked()) { qs.fb.textContent = 'Show some working first, typed or in the notebook.'; return; }
       if (!forced && !needConf()) return;
       var stepsOK = true;
       qs.stepBad = [];
-      stepInputs.forEach(function (inp, i) { if (!SR.check(inp.value, qs.steps[i])) { stepsOK = false; qs.stepBad.push(i); } });
+      stepInputs.forEach(function (inp, i) { if (!SR.check(inp.value, { answer: qs.steps[i].a, type: qs.steps[i].type })) { stepsOK = false; qs.stepBad.push(i); } });
       var correct = !qs.timedOut && SR.check(val, q);
-      qs.workText = work ? work.value.trim() : '';
+      qs.workText = (work ? work.value.trim() : '') + (inked() ? ' [handwritten working]' : '');
       if (!correct && !forced && !qs.timedOut && !qs.tries) {
         qs.tries = 1; qs.firstGiven = val;
         var start = qs.steps.length ? 'Start with this: ' + qs.steps[0].q : 'A good first move: ' + q.plan + '.';
@@ -627,7 +954,6 @@
     } else {
       fb.appendChild(h('h3', { class: 'sr-type ' + (res.correct ? 'sr-good' : 'sr-badt') }, res.correct ? 'Correct' : (qs.timedOut ? 'Time is up' : 'Not quite')));
       if (!res.correct) fb.appendChild(h('p', null, 'The answer is ', h('strong', null, rich(SR.show(q))), '.'));
-      if (res.partial) fb.appendChild(h('p', { class: 'sr-hint' }, 'Right reason. A full-mark answer also says it with the numbers, like the model below. This one counts as helped.'));
       if (q.fmt === 'explain') fb.appendChild(h('p', null, h('span', { class: 'sr-label' }, 'Model answer '), rich(q.model)));
       if (qs.stage === 1 && qs.rushed) fb.appendChild(h('p', { class: 'sr-hint' }, 'That was very quick. Take a moment to work each one out. This answer counts for less.'));
       if (res.secondTry) fb.appendChild(h('p', { class: 'sr-hint' }, 'You got there on the second go. It counts, but less than first time.'));
@@ -645,7 +971,8 @@
       if (extra && extra.working === false) res.hinted = true;
       if (!S.mastery[tpl.id]) S.mastery[tpl.id] = st;
       var change = SR.update(st, tpl, res, Date.now());
-      var rewarded = false, clean = res.correct && !res.hinted && res.conf !== 1, tid = tpl.id, o = sess.open[tid], needHelp = false;
+      var rewarded = false, clean = res.correct && !res.hinted && res.conf !== 1, tid = tpl.id, o = sess.open[tid], needLock = false;
+      if (!res.dk) { var wn = weakNote(tid, res); if (wn) sess.weakNotes.push({ title: tpl.title, note: wn }); }
       if (res.correct && !(qs.stage === 1 && qs.rushed)) { rewarded = true; SR.game.reward(S.game); sess.pix++; S.stats.ok = (S.stats.ok || 0) + 1; S.game.okTotal = (S.game.okTotal || 0) + 1; }
       if (res.dk) {
         sess.dk++; sess.parked[tid] = 1; delete sess.open[tid];
@@ -659,7 +986,11 @@
         if (!res.correct) sess.wrong++;
         o = sess.open[tid] = o || { clean: 0, wrong: 0, title: tpl.title };
         o.clean = 0;
-        if (!res.correct) { o.wrong++; if (o.wrong >= helpAfter()) needHelp = true; }
+        if (!res.correct) {
+          o.wrong++;
+          (sess.tries[tid] = sess.tries[tid] || []).push({ seed: q.seed, text: String(q.text).slice(0, 1200), given: String(res.given).slice(0, 300), show: SR.show(q), work: (qs.workText || '').slice(0, 800) });
+          if (o.wrong >= helpAfter()) needLock = true;
+        }
       }
       if (change) sess.changes.push({ title: tpl.title, change: change, stage: st.stage });
       S.stats.today = (S.stats.today || 0) + 1;
@@ -672,22 +1003,24 @@
           hinted: res.hinted ? 1 : 0, secs: secs, limit_secs: qs.limit, given: String(res.given).slice(0, 200), expected: SR.show(q), conf: res.conf || 0,
           working: ((qs.firstGiven ? '[first try: ' + qs.firstGiven + '] ' : '') + (qs.workText || '')).slice(0, 1500) }
       });
-      var label = needHelp ? 'Go through one together' : (sess.ok >= sess.n && !owedIds().length ? (S.help.length ? 'Finish with a grown-up' : 'Finish the lesson') : 'Next question');
-      var next = h('button', { class: 'sr-btn sr-primary', type: 'button', onclick: function () { sess.i++; if (needHelp) helpLesson(tpl); else nextQ(); } }, label);
+      var label = needLock ? 'Next' : (sess.ok >= sess.n && !owedIds().length ? (S.help.length ? 'Finish with a grown-up' : 'Finish the lesson') : 'Next question');
+      var next = h('button', { class: 'sr-btn sr-primary', type: 'button', onclick: function () { sess.i++; if (needLock) lockNow(tpl); else nextQ(); } }, label);
       fb.appendChild(next); next.focus({ preventScroll: true });
     }
     if (res.needsRating) {
-      fb.appendChild(h('p', { class: 'sr-label' }, 'Compare your working with the working above.'));
+      var ex = q.fmt === 'explain';
+      fb.appendChild(h('p', { class: 'sr-label' }, ex ? 'Read the model answer. Be honest: does yours prove it as clearly?' : 'Compare your working with the working above.'));
       var row = h('div', { class: 'sr-row' },
-        h('button', { class: 'sr-btn sr-primary', type: 'button', onclick: function () { row.parentNode.removeChild(row); commit({ working: true }); } }, 'Mine showed these steps'),
-        h('button', { class: 'sr-btn', type: 'button', onclick: function () { row.parentNode.removeChild(row); commit({ working: false }); } }, 'Mine missed some'));
+        h('button', { class: 'sr-btn sr-primary', type: 'button', onclick: function () { row.parentNode.removeChild(row); commit({ working: true }); } }, ex ? 'Mine says the same' : 'Mine showed these steps'),
+        h('button', { class: 'sr-btn', type: 'button', onclick: function () { row.parentNode.removeChild(row); commit({ working: false }); } }, ex ? 'Mine missed something' : 'Mine missed some'));
       fb.appendChild(row);
     } else { commit(); }
   }
 
-  /* ---------- after four wrong: a worked example, then he proves it himself ---------- */
+  /* ---------- after a grown-up unlocks: the worked example line by line, then he tries a fresh one ---------- */
   function helpLesson(tpl) {
     clearInterval(timer);
+    S.game.teach = (S.game.teach || []).filter(function (id) { return id !== tpl.id; });
     var q = SR.makeQuestion(tpl, newSeed()), o = sess.open[tpl.id];
     if (o) { o.wrong = 0; o.clean = 0; }
     sess.helped++;
@@ -705,7 +1038,7 @@
         tail.appendChild(h('p', null, 'Answer: ', h('strong', null, rich(SR.show(q)))));
         if (q.fmt === 'explain') tail.appendChild(h('p', null, h('span', { class: 'sr-label' }, 'Model answer '), rich(q.model)));
         var tr = trickBlock(tpl.id); if (tr) tail.appendChild(tr);
-        tail.appendChild(h('p', { class: 'sr-sub' }, 'Now three clean right answers on your own. A guess, a hint or a second go does not count, and the count starts again.'));
+        tail.appendChild(h('p', { class: 'sr-sub' }, 'Now a fresh one on your own, then three clean right answers. This is now a weak area, so it will keep coming back in later lessons until you get it right, on time and certain, on three different days.'));
         tail.appendChild(h('button', { class: 'sr-btn sr-primary', type: 'button', onclick: function () { sess.force = tpl.id; nextQ(); } }, 'Now you try one'));
       }
     }
@@ -713,10 +1046,10 @@
     mount(h('div', { class: 'sr-wrap sr-q' },
       header('Worked example'),
       h('h2', { class: 'sr-type sr-keep' }, 'Let’s go through one together.'),
-      h('p', { class: 'sr-sub' }, helpAfter() + ' wrong on ' + typeName(tpl) + '. Read each step before you tap on.'),
+      h('p', { class: 'sr-sub' }, typeName(tpl) + '. You have been through it with a grown-up. Here it is again, one line at a time. Read each step before you tap on.'),
       h('section', { class: 'sr-card sr-qtext' }, paras(q.text), dataBlock(q)),
       h('p', { class: 'sr-label' }, 'The plan'), h('p', { class: 'sr-plan' }, rich(q.plan)),
-      list, more, tail));
+      list, more, tail), 'Worked example');
     step();
   }
 
@@ -813,7 +1146,7 @@
       h('section', { class: 'sr-card' },
         h('p', { class: 'sr-sub' }, 'Tap only the facts you need. One wrong tap and you get a new one. You need one clean round to begin.'),
         pieces, h('p', { class: 'sr-askline' }, rich(q.ask))),
-      fb));
+      fb), 'Warm-up');
   }
 
   /* ---------- summary ---------- */
@@ -824,23 +1157,24 @@
     var avg = r.length ? Math.round(r.reduce(function (a, x) { return a + x.secs; }, 0) / r.length) : 0;
     S.game.lessons = (S.game.lessons || 0) + 1;
     var ups = sess.changes.filter(function (c) { return c.change === 'up' || c.change === 'master'; }), downs = sess.changes.filter(function (c) { return c.change === 'down'; });
-    var okToday = (S.stats && S.stats.ok) || 0, complete = SR.game.total(S.game) <= S.game.n;
+    var okToday = (S.stats && S.stats.ok) || 0, complete = !!S.game.fresh;
     mount(h('div', { class: 'sr-wrap' },
       h('p', { class: 'sr-kicker' }, 'Lesson ' + S.game.lessons),
       h('h2', { class: 'sr-type sr-keep' }, S.help.length ? 'Lesson paused.' : 'Lesson complete.'),
       h('section', { class: 'sr-card' },
         h('div', { class: 'sr-today' }, h('span', { class: 'sr-huge sr-count', 'data-to': sess.ok, 'data-from': 0 }, String(sess.ok)), h('span', { class: 'sr-of' }, 'clean right')),
         h('p', null, r.length + ' question' + (r.length === 1 ? '' : 's') + (sess.wrong ? ', ' + sess.wrong + ' wrong' : ', none wrong') + '. ' + fast + ' right and on time. Average ' + avg + ' seconds.'),
-        sess.helped ? h('p', null, sess.helped + ' worked example' + (sess.helped === 1 ? '' : 's') + ' after four wrong.') : null,
+        sess.helped ? h('p', null, sess.helped + ' worked example' + (sess.helped === 1 ? '' : 's') + ' after a grown-up unlocked.') : null,
+        sess.weakNotes.length ? h('div', null, sess.weakNotes.map(function (w) { return h('p', { class: w.note === 'reset' ? 'sr-hint' : 'sr-sub' }, w.title + ': ' + (w.note === 'cleared' ? 'weak area cleared. Three easy days.' : (w.note === 'day' ? 'an easy day banked for this weak area.' : 'still a weak area. The count of easy days starts again.'))); })) : null,
         S.help.length ? h('p', { class: 'sr-hint' }, S.help.length + ' saved for a grown-up. Go through ' + (S.help.length === 1 ? 'it' : 'them') + ' before the next lesson.') : null,
         okToday >= goal ? h('p', { class: 'sr-ok' }, 'Daily goal met.') : h('p', { class: 'sr-sub' }, (goal - okToday) + ' more right answers for today’s goal.'),
-        h('p', null, sess.pix + ' square' + (sess.pix === 1 ? '' : 's') + ' added to the hidden figure.' + (complete ? ' It is complete. Name it on the home screen.' : '')),
+        h('p', null, sess.pix + ' right answer' + (sess.pix === 1 ? '' : 's') + ' added to the space fact.' + (complete ? ' A fact is complete. See it on the home screen.' : '')),
         moneyLine()),
       ups.length ? h('section', { class: 'sr-card' }, h('p', { class: 'sr-label' }, 'Moving up'), ups.map(function (c) { return h('p', null, c.title + (c.change === 'master' ? ': secure at the top stage' : ': now at ' + SR.STAGES[c.stage])); })) : null,
       downs.length ? h('section', { class: 'sr-card' }, h('p', { class: 'sr-label' }, 'Needs another go'), downs.map(function (c) { return h('p', null, c.title + ': back to ' + SR.STAGES[c.stage]); })) : null,
       h('section', { class: 'sr-card' }, h('p', { class: 'sr-label' }, 'Questions'),
         r.map(function (x) { return h('p', { class: 'sr-res' }, h('span', { class: x.correct ? 'sr-good' : 'sr-badt' }, x.dk ? 'Saved' : (x.correct ? 'Right' : 'Wrong')), ' ' + x.title); })),
-      h('button', { class: 'sr-btn sr-primary', type: 'button', onclick: home }, 'Home')));
+      h('button', { class: 'sr-btn sr-primary', type: 'button', onclick: home }, 'Home')), S.help.length ? 'Lesson paused' : 'Lesson complete');
     saveGame();
   }
 
@@ -848,15 +1182,22 @@
 
   /* ---------- boot ---------- */
   root.innerHTML = '';
+  if (SR.fx) SR.fx.init(root);
+  if (SR.ink) SR.ink.init(root);
   root.appendChild(h('p', { class: 'sr-boot' }, 'Loading', cursor()));
   api('state').then(function (d) {
     S.settings = d.settings || {}; S.mastery = d.mastery || {}; S.custom = d.custom || []; S.stats = d.stats || {}; S.money = d.money || null;
     S.game = Object.assign(SR.game.fresh(), d.game || {});
     if (!S.game.open || Array.isArray(S.game.open)) S.game.open = {};
     S.help = (d.help || []).map(function (i) { i.saved = true; return i; });
+    S.lock = d.lock ? Object.assign(d.lock, { sent: true }) : null;
+    if (!S.lock) { try { var kept = JSON.parse(localStorage.getItem(LKEY) || 'null'); if (kept && !kept.sent) { S.lock = kept; sendLock(); } } catch (e) { /* ignore */ } }
+    keepLock();
+    S.game.weak = S.game.weak && !Array.isArray(S.game.weak) ? S.game.weak : {};
+    S.game.teach = Array.isArray(S.game.teach) ? S.game.teach : [];
     delete S.game.stuck;
     buildTemplates(); flush(); home();
-    document.addEventListener('visibilitychange', function () { if (!document.hidden && !sess) refreshHelp(true); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && !sess) { refreshHelp(true); refreshLock(true); } });
   }).catch(function (e) {
     mount(h('div', { class: 'sr-card' }, h('p', null, 'Could not load. Check your connection and refresh. (' + e.message + ')')));
   });

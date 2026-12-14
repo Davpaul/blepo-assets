@@ -5,7 +5,7 @@ const root = path.join(__dirname, '..');
 const srv = http.createServer((req, res) => { let f = req.url === '/' ? '/tests/harness.html' : req.url.split('?')[0]; const p = path.join(root, f); if (!fs.existsSync(p)) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : 'text/html' }); res.end(fs.readFileSync(p)); });
 (async () => {
   await new Promise(r => srv.listen(8768, r));
-  const b = await chromium.launch(), page = await b.newPage({ viewport: { width: 390, height: 900 }, deviceScaleFactor: 2 }), errs = [], saved = [];
+  const b = await chromium.launch(), page = await b.newPage({ viewport: { width: 390, height: 900 }, deviceScaleFactor: 2, reducedMotion: process.env.MOTION ? 'no-preference' : 'reduce' }), errs = [], saved = [];
   page.on('pageerror', e => errs.push(e.message));
   const money = { earned: 0, paid: 0, today: 0, cap: 30 };
   await page.route('**/wp-json/sats/v1/**', r => {
