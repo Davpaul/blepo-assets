@@ -1,0 +1,225 @@
+/* SATs Reasoning Practice: parent dashboard. Progress, settings, reminders, custom questions. */
+(function () {
+  'use strict';
+  var SR = window.SR, cfg = window.SRP_ADMIN || {}, root = document.getElementById('srp-admin');
+  if (!root) return;
+  var D = null, tab = 'progress', msg = '', templates = SR.templates.slice();
+
+  function h(tag, attrs) {
+    var e = document.createElement(tag), i, c;
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === 'class') e.className = attrs[k];
+      else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), attrs[k]);
+      else if (k === 'value') e.value = attrs[k];
+      else if (k === 'checked') e.checked = !!attrs[k];
+      else if (attrs[k] !== false && attrs[k] != null) e.setAttribute(k, attrs[k]);
+    });
+    for (i = 2; i < arguments.length; i++) {
+      c = arguments[i];
+      if (c == null || c === false) continue;
+      if (Array.isArray(c)) { c.forEach(function (x) { if (x) e.appendChild(typeof x === 'string' ? document.createTextNode(x) : x); }); continue; }
+      e.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
+    }
+    return e;
+  }
+  function api(path, method, body) {
+    return fetch(cfg.rest + path, { method: method || 'GET', credentials: 'same-origin', headers: { 'X-WP-Nonce': cfg.nonce, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || ('HTTP ' + r.status)); return j; }); });
+  }
+  function refresh(user) {
+    return api('admin/overview' + (user ? '?user=' + user : '')).then(function (d) {
+      D = d;
+      templates = SR.templates.concat((d.custom || []).filter(function (c) { return !SR.testCustom(c); }).map(SR.customTemplate));
+      draw();
+    }).catch(function (e) { root.textContent = 'Could not load: ' + e.message; });
+  }
+  function say(m, bad) { msg = { t: m, bad: bad }; draw(); }
+  function pct(a, b) { return b ? Math.round(100 * a / b) + '%' : '-'; }
+  function ago(ms) { if (!ms) return 'never'; var d = Math.floor((Date.now() - ms) / 86400000); return d === 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; }
+
+  function draw() {
+    root.innerHTML = '';
+    var who = h('select', { onchange: function () { refresh(this.value); } }, D.people.map(function (p) { return h('option', { value: p.id, selected: p.id === D.user ? 'selected' : false }, p.name); }));
+    root.appendChild(h('p', null, 'Learner: ', who, '  Version ' + D.version));
+    var tabs = h('div', { class: 'srp-tabs' });
+    [['progress', 'Progress'], ['skills', 'Skills'], ['settings', 'Settings'], ['reminders', 'Reminders'], ['custom', 'Custom questions'], ['help', 'Help']].forEach(function (t) {
+      tabs.appendChild(h('button', { class: tab === t[0] ? 'on' : '', onclick: function () { tab = t[0]; msg = ''; draw(); } }, t[1]));
+    });
+    root.appendChild(tabs);
+    if (msg) root.appendChild(h('div', { class: 'srp-msg' + (msg.bad ? ' srp-bad' : '') }, msg.t));
+    ({ progress: tProgress, skills: tSkills, settings: tSettings, reminders: tReminders, custom: tCustom, help: tHelp })[tab]();
+  }
+
+  function stat(label, val) { return h('div', { class: 'srp-card' }, h('b', null, val), label); }
+
+  /* ---- progress ---- */
+  function tProgress() {
+    var g = D.game || SR.game.fresh(), lv = SR.levelFor(g.xp || 0), days = D.daily || [], n = 0, ok = 0;
+    days.forEach(function (d) { n += +d.n; ok += +d.ok; });
+    root.appendChild(h('div', { class: 'srp-cards' },
+      stat('Streak (days)', D.streak), stat('Level', lv.level + ' ' + lv.title), stat('Questions, last 30 days', n), stat('Accuracy, last 30 days', pct(ok, n)),
+      stat('Picture', (g.n || 0) + '/' + SR.game.total(g) + ' pixels')));
+    var rows = days.slice(0, 14).map(function (d) { return h('tr', null, h('td', null, d.d), h('td', null, d.n), h('td', null, d.ok), h('td', null, pct(+d.ok, +d.n)), h('td', null, h('span', { class: 'srp-bar', style: 'width:' + Math.round(100 * d.ok / d.n) + 'px' }))); });
+    root.appendChild(h('h3', null, 'Recent days'));
+    root.appendChild(h('table', null, h('thead', null, h('tr', null, ['Day', 'Questions', 'Correct', 'Accuracy', ''].map(function (x) { return h('th', null, x); }))), h('tbody', null, rows.length ? rows : h('tr', null, h('td', { colspan: 5 }, 'No practice yet.')))));
+
+    var topics = {};
+    templates.forEach(function (t) { var s = D.mastery[t.id]; var o = topics[t.topic] = topics[t.topic] || { seen: 0, sc: 0, tot: 0 }; o.tot++; if (s && s.att) { o.seen++; o.sc += SR.score(s); } });
+    root.appendChild(h('h3', null, 'Topics (confidence, adjusted for lucky answers and time since last seen)'));
+    root.appendChild(h('table', null, h('thead', null, h('tr', null, ['Topic', 'Skills tried', 'Confidence'].map(function (x) { return h('th', null, x); }))),
+      h('tbody', null, Object.keys(topics).map(function (k) { var o = topics[k]; return h('tr', null, h('td', null, k), h('td', null, o.seen + ' of ' + o.tot), h('td', null, o.seen ? Math.round(o.sc / o.seen) + '%' : '-')); }))));
+
+    root.appendChild(h('h3', null, 'Latest answers (working shown where he typed it)'));
+    root.appendChild(h('table', null, h('thead', null, h('tr', null, ['When', 'Skill', 'Stage', 'Result', 'Time', 'He answered', 'Expected', 'Working'].map(function (x) { return h('th', null, x); }))),
+      h('tbody', null, (D.recent || []).map(function (a) {
+        var t = templates.filter(function (x) { return x.id === a.tid; })[0];
+        return h('tr', null, h('td', null, a.created), h('td', null, t ? t.title : a.tid), h('td', null, a.stage),
+          h('td', { class: +a.correct ? 'srp-good' : 'srp-bad' }, (+a.correct ? 'Right' : 'Wrong') + (+a.hinted ? ' (helped)' : '') + (+a.correct && !+a.in_time && +a.limit_secs ? ' (slow)' : '')),
+          h('td', null, a.secs + 's' + (+a.limit_secs ? ' / ' + a.limit_secs + 's' : '')), h('td', null, a.given), h('td', null, a.expected), h('td', null, a.working || ''));
+      }))));
+
+    root.appendChild(h('div', { class: 'srp-actions' },
+      h('button', { class: 'button', onclick: exportCsv }, 'Download all answers (CSV)'),
+      h('button', { class: 'button', onclick: recalc }, 'Recalculate scores from history'),
+      h('button', { class: 'button', onclick: function () { if (confirm('Reset every skill score for this learner? Answer history is kept.')) api('admin/reset', 'POST', { user: D.user, everything: true }).then(function () { refresh(D.user); }); } }, 'Reset all skill scores')));
+  }
+  function exportCsv() {
+    api('admin/attempts?user=' + D.user + '&limit=20000').then(function (rows) {
+      var cols = ['created', 'tid', 'topic', 'stage', 'correct', 'in_time', 'hinted', 'secs', 'limit_secs', 'given', 'expected', 'working'];
+      var esc = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+      var csv = [cols.join(',')].concat(rows.map(function (r) { return cols.map(function (c) { return esc(r[c]); }).join(','); })).join('\n');
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'sats-answers.csv'; a.click();
+    }).catch(function (e) { say(e.message, true); });
+  }
+  /* Replays every stored answer through the current scoring rules. Used after an update changes how scoring works. */
+  function recalc() {
+    api('admin/attempts?user=' + D.user + '&limit=20000').then(function (rows) {
+      if (!rows.length) return say('No answers recorded yet, so there is nothing to recalculate.');
+      var m = SR.replay(templates, rows);
+      if (!Object.keys(m).length) return say('None of the recorded answers match a current skill.');
+      return api('admin/mastery', 'POST', { user: D.user, mastery: m }).then(function (r) { say('Recalculated ' + r.updated + ' skills from ' + rows.length + ' answers.'); return refresh(D.user); });
+    }).catch(function (e) { say(e.message, true); });
+  }
+
+  /* ---- skills ---- */
+  function tSkills() {
+    var dis = D.settings.disabled || [];
+    root.appendChild(h('p', { class: 'srp-help' }, 'Stage 1 pick the answer, 2 pick the plan, 3 work it out, 4 step by step, 5 show working. Changing a stage here keeps his history. Untick a skill to stop it appearing.'));
+    var head = ['On', 'Skill', 'Topic', 'Tier', 'Stage', 'Confidence', 'Tries', 'Avg time', 'Last seen', ''];
+    var body = templates.map(function (t) {
+      var s = D.mastery[t.id], on = dis.indexOf(t.id) < 0;
+      var stage = h('select', { onchange: function () { api('admin/stage', 'POST', { user: D.user, tid: t.id, stage: +this.value }).then(function () { refresh(D.user); }); } },
+        [1, 2, 3, 4, 5].map(function (n) { return h('option', { value: n, selected: s && s.stage === n ? 'selected' : false }, n); }));
+      return h('tr', null,
+        h('td', null, h('input', { type: 'checkbox', checked: on, onchange: function () {
+          var d = (D.settings.disabled || []).filter(function (x) { return x !== t.id; }); if (!this.checked) d.push(t.id);
+          api('admin/settings', 'POST', { disabled: d }).then(function (st) { D.settings = st; }); } })),
+        h('td', null, t.title + (t.custom ? ' (custom)' : '')), h('td', null, t.topic), h('td', null, t.paper === 'spot' ? '-' : t.tier),
+        h('td', null, t.paper === 'spot' ? '-' : stage), h('td', null, s ? SR.score(s) + '%' : '-'), h('td', null, s ? s.att : 0), h('td', null, s && s.att ? Math.round(s.avg) + 's' : '-'),
+        h('td', null, s ? ago(s.last) : '-'),
+        h('td', null, s ? h('button', { class: 'button-link', onclick: function () { api('admin/reset', 'POST', { user: D.user, tid: t.id }).then(function () { refresh(D.user); }); } }, 'reset') : ''));
+    });
+    root.appendChild(h('table', null, h('thead', null, h('tr', null, head.map(function (x) { return h('th', null, x); }))), h('tbody', null, body)));
+  }
+
+  /* ---- settings ---- */
+  function field(label, input, help) { return [h('label', null, label), input, help ? h('p', { class: 'srp-help' }, help) : null]; }
+  function tSettings() {
+    var s = D.settings, f = {};
+    function num(k, step, min, max) { return f[k] = h('input', { type: 'number', value: s[k], step: step || 1, min: min, max: max }); }
+    function chk(k) { return f[k] = h('input', { type: 'checkbox', checked: s[k] }); }
+    var learner = f.learner_id = h('select', null, [h('option', { value: 0 }, 'Not set')].concat(D.people.map(function (p) { return h('option', { value: p.id, selected: +s.learner_id === p.id ? 'selected' : false }, p.name); })));
+    var arith = f.arith = h('select', null, [['auto', 'Opens automatically when reasoning is strong'], ['on', 'Always on'], ['off', 'Off']].map(function (o) { return h('option', { value: o[0], selected: s.arith === o[0] ? 'selected' : false }, o[1]); }));
+    var form = h('div', { class: 'srp-form' },
+      field('Learner account', learner, 'Reminders and the default view use this account. Create a normal WordPress user for him and log in once on his phone.'),
+      field('Questions per practice', num('session_len', 1, 3, 30)),
+      field('Daily goal (questions)', num('daily_goal', 1, 1, 60), 'Reminders stop once this many questions are done today.'),
+      field('Time multiplier', num('time_factor', 0.1, 0.5, 3), '1.0 is the standard allowance. Raise it for more time, lower it for less. Time already shrinks as a skill improves.'),
+      field('Strict countdown from stage', num('strict_stage', 1, 1, 6), 'From this stage up the clock is hard and the answer is taken when time runs out. 6 turns it off.'),
+      field('Arithmetic paper', arith),
+      field('Open every difficulty from the start', chk('unlock_all'), 'Normally harder tiers unlock as easier ones are learnt.'),
+      field('Warm-up: spot the facts', chk('spot_warmup'), 'One clean round of picking only the relevant facts before each practice.'),
+      field('Warm-up every N practices', num('spot_every', 1, 1, 10)),
+      field('Chance of re-checking a skill he is confident on', num('review_rate', 0.05, 0, 0.6), '0.15 means roughly one question in seven is a re-check of something he has already mastered.'),
+      field('Keep him signed in for a year', chk('long_login'), 'Takes effect the next time he logs in.'),
+      h('div', { class: 'srp-actions' }, h('button', { class: 'button button-primary', onclick: function () { saveSettings(f, ['learner_id', 'session_len', 'daily_goal', 'time_factor', 'strict_stage', 'arith', 'unlock_all', 'spot_warmup', 'spot_every', 'review_rate', 'long_login']); } }, 'Save settings')));
+    root.appendChild(form);
+  }
+  function saveSettings(f, keys) {
+    var out = {};
+    keys.forEach(function (k) { var e = f[k]; out[k] = e.type === 'checkbox' ? e.checked : e.value; });
+    api('admin/settings', 'POST', out).then(function (st) { D.settings = st; say('Saved.'); }).catch(function (e) { say(e.message, true); });
+  }
+
+  /* ---- reminders ---- */
+  function tReminders() {
+    var s = D.settings, f = {};
+    function txt(k, type) { return f[k] = h('input', { type: type || 'text', value: s[k] }); }
+    var on = f.ntfy_on = h('input', { type: 'checkbox', checked: s.ntfy_on });
+    var next = D.cron && D.cron.next ? new Date(D.cron.next * 1000).toLocaleString() : 'not scheduled';
+    root.appendChild(h('p', { class: 'srp-help' }, 'Reminders use ntfy (ntfy.sh). Install the ntfy app on your phone, subscribe to the topic below, and each night you will get a message from the chosen time. It repeats until the daily goal is done or the cut-off time passes. When practice is finished you get a short "done" message.'));
+    root.appendChild(h('div', { class: 'srp-form' },
+      field('Send reminders', on),
+      field('Topic', txt('ntfy_topic'), 'Pick something long and hard to guess, for example sats-' + Math.random().toString(36).slice(2, 10) + '. Anyone who knows the topic can read the messages.'),
+      field('Server', txt('ntfy_server'), 'https://ntfy.sh unless you run your own.'),
+      field('Access token (optional)', txt('ntfy_token'), 'Only for a private ntfy server.'),
+      field('First reminder at', txt('ntfy_time', 'time'), 'In the site\'s timezone (WordPress Settings, General).'),
+      field('Stop reminding at', txt('ntfy_until', 'time')),
+      field('Repeat every (minutes)', f.ntfy_repeat = h('input', { type: 'number', value: s.ntfy_repeat, min: 5, max: 240 })),
+      field('Link to the practice page', txt('app_url'), 'Tapping the notification opens this page.'),
+      h('div', { class: 'srp-actions' },
+        h('button', { class: 'button button-primary', onclick: function () { saveSettings(f, ['ntfy_on', 'ntfy_topic', 'ntfy_server', 'ntfy_token', 'ntfy_time', 'ntfy_until', 'ntfy_repeat', 'app_url']); } }, 'Save reminders'),
+        h('button', { class: 'button', onclick: function () { api('admin/ntfy-test', 'POST', {}).then(function () { say('Test sent. Check your phone.'); }).catch(function (e) { say('Test failed: ' + e.message, true); }); } }, 'Send a test')),
+      h('p', { class: 'srp-help' }, 'Next scheduled check: ' + next + '. WordPress only runs scheduled jobs when the site gets a visit. For reliable timing, add a real cron job that requests /wp-cron.php every five minutes, and set DISABLE_WP_CRON to true.')));
+  }
+
+  /* ---- custom questions ---- */
+  function tCustom() {
+    var list = D.custom || [], f = {};
+    root.appendChild(h('p', { class: 'srp-help' }, 'Add your own question families without touching code. Use {name} to put a variable into text and {=a*b} to put in a calculated value. Plural of an object is {thing}, singular is {thing.s}.'));
+    root.appendChild(h('table', null, h('thead', null, h('tr', null, ['ID', 'Title', 'Topic', 'Tier', ''].map(function (x) { return h('th', null, x); }))),
+      h('tbody', null, list.length ? list.map(function (c, i) { return h('tr', null, h('td', null, c.id), h('td', null, c.title), h('td', null, c.topic), h('td', null, c.tier),
+        h('td', null, h('button', { class: 'button-link', onclick: function () { list.splice(i, 1); saveCustom(list); } }, 'delete'))); }) : h('tr', null, h('td', { colspan: 5 }, 'None yet.')))));
+    function row(k, label, help, area, ph) { f[k] = area ? h('textarea', { placeholder: ph || '' }) : h('input', { type: 'text', placeholder: ph || '' }); return field(label, f[k], help); }
+    var form = h('div', { class: 'srp-form' }, h('h3', null, 'New question family'),
+      row('id', 'ID (letters, numbers, underscore)', '', false, 'bake_sale'),
+      row('title', 'Title', '', false, 'Bake sale totals'),
+      row('topic', 'Topic', 'Groups skills on his home screen.', false, 'Four operations'),
+      field('Tier (1 easy, 5 hard)', f.tier = h('input', { type: 'number', value: 2, min: 1, max: 5 })),
+      row('text', 'Question text', '', true, '{name} sells {a} {thing} on Saturday and {b} on Sunday. How many altogether?'),
+      row('vars', 'Variables (one per line)', 'Kinds: int low high [step], name, thing, container, pick x|y|z', true, 'a = int 12 40\nb = int 12 40\nname = name\nthing = thing'),
+      row('answer', 'Answer (a formula)', 'Use variable names and + - * / ( ), Math.round and so on.', false, 'a+b'),
+      row('require', 'Rule that must hold (optional)', 'Questions that break the rule are regenerated.', false, 'a > b'),
+      row('plan', 'The right method in words', 'Shown as the hint and as the correct plan.', false, 'Add the two days'),
+      row('wrongPlans', 'Wrong plans (one per line)', 'Plausible mistakes for the "pick the plan" stage.', true, 'Subtract the two days\nMultiply the two days'),
+      row('wrong', 'Common wrong answers (formula per line)', 'Used as the tempting wrong choices at stage 1.', true, 'a-b\na*b'),
+      row('steps', 'Steps for stage 4 (question | formula per line)', '', true, 'How many on Saturday? | a'),
+      row('working', 'Model working (one line per step)', '', true, '{=a} + {=b} = {=a+b}'),
+      row('prefix', 'Answer prefix', '', false, '£'), row('suffix', 'Answer suffix', '', false, ' cm'),
+      field('Answer is money', f.money = h('input', { type: 'checkbox' })),
+      h('div', { class: 'srp-actions' }, h('button', { class: 'button button-primary', onclick: function () {
+        var d = {}; Object.keys(f).forEach(function (k) { d[k] = f[k].type === 'checkbox' ? f[k].checked : f[k].value; });
+        d.tier = +d.tier || 2;
+        var err = SR.testCustom(d);
+        if (!d.id || !d.text || !d.answer) err = 'ID, question text and answer are needed.';
+        if (err) return say('That question does not work yet: ' + err, true);
+        list.push(d); saveCustom(list);
+      } }, 'Test and add')));
+    root.appendChild(form);
+  }
+  function saveCustom(list) { api('admin/custom', 'POST', { custom: list }).then(function () { say('Saved.'); return refresh(D.user); }).catch(function (e) { say(e.message, true); }); }
+
+  function tHelp() {
+    root.appendChild(h('div', { class: 'srp-form' },
+      h('h3', null, 'Putting it on your site'),
+      h('p', null, '1. Create a page and add the shortcode [sats_reasoning].'),
+      h('p', null, '2. Create a WordPress user for him (role Subscriber), set it as the learner under Settings, and log in once on his phone.'),
+      h('p', null, '3. Under Reminders, paste the page address so the notification opens it.'),
+      h('h3', null, 'How scoring works'),
+      h('p', null, 'Each skill has a confidence figure. A right answer raises it, but less when it could have been a guess (multiple choice), when a hint was used, or when it was over time. A wrong answer lowers it sharply. Confidence also fades over weeks, so old skills come back for a quick check. A skill moves to the next stage only when confidence is high and he has answered enough of them.'),
+      h('h3', null, 'Updating the plugin'),
+      h('p', null, 'Replace the plugin files with the new version. All answers and scores live in the database and are kept. If an update changes how scores are worked out, press "Recalculate scores from history" on the Progress tab.')));
+  }
+
+  refresh();
+})();

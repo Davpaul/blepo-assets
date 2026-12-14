@@ -1,0 +1,86 @@
+// Drives the learner app in a phone sized browser against a mock REST server.
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const root = path.join(__dirname, '..');
+const srv = http.createServer((req, res) => {
+  let f = req.url === '/' ? '/tests/harness.html' : req.url.split('?')[0];
+  const p = path.join(root, f);
+  if (!fs.existsSync(p)) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : 'text/html' });
+  res.end(fs.readFileSync(p));
+});
+(async () => {
+  await new Promise(r => srv.listen(8765, r));
+  const attempts = [];
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: 2 });
+  const page = await ctx.newPage();
+  const errors = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  const mastery = {};
+  await page.route('**/wp-json/sats/v1/**', async route => {
+    const u = route.request().url();
+    if (u.endsWith('/state')) return route.fulfill({ json: { settings: { session_len: 6, daily_goal: 6, time_factor: 1, strict_stage: 4, arith: 'auto', disabled: [], spot_warmup: true, spot_every: 1, review_rate: 0.15 }, mastery, game: null, custom: [], stats: { today: 0, streak: 0 } } });
+    if (u.endsWith('/attempt')) { const b = route.request().postDataJSON(); attempts.push(b.attempt); mastery[b.tid] = b.mastery; return route.fulfill({ json: { ok: true } }); }
+    return route.fulfill({ json: { ok: true } });
+  });
+  await page.goto('http://localhost:8765/');
+  await page.waitForSelector('text=Start today');
+  await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/home.png' });
+  await page.click('text=Start today');
+  // spot warm-up: click pieces until a clean round
+  let spotTries = 0;
+  for (;;) {
+    await page.waitForSelector('.sr-piece');
+    const n = await page.locator('.sr-piece').count();
+    let done = false;
+    for (let i = 0; i < n && !done; i++) {
+      await page.locator('.sr-piece').nth(i).click();
+      if (await page.locator('text=Try another').count()) { spotTries++; await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/spot-wrong.png' }); await page.click('text=Try another'); break; }
+      if (await page.locator('text=Start the questions').count()) { done = true; }
+    }
+    if (done) break;
+    if (spotTries > 12) throw new Error('spot gate never passed');
+  }
+  await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/spot-ok.png' });
+  await page.click('text=Start the questions');
+  const seen = [];
+  for (let i = 0; i < 6; i++) {
+    await page.waitForSelector('.sr-qtext', {timeout: 5000}).catch(async e => { await page.screenshot({path:'/tmp/claude-0/s/750673217794/scratchpad/fail.png'}); console.log('failed at q', i, (await page.locator('body').innerText()).slice(0,300)); throw e; });
+    const info = await page.evaluate(() => { const d = window.SR_DEBUG(); return { stage: d.qs.stage, title: d.qs.tpl.title, ans: SR.show(d.qs.q), plain: d.qs.q.answer, steps: d.qs.steps.map(s => s.a), type: d.qs.q.type }; });
+    seen.push(info.stage + ':' + info.title);
+    if (i === 0) await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/q1.png' });
+    const wrong = i === 1; // answer one wrong on purpose
+    if (info.stage === 1) {
+      await page.click('text=Show the choices');
+      await page.waitForTimeout(4200);
+      const btns = page.locator('.sr-choice');
+      const idx = await page.evaluate((a) => Array.from(document.querySelectorAll('.sr-choice')).findIndex(b => b.textContent.replace(/\s/g, '') === a.replace(/\s/g, '')), info.ans.replace('−', '-'));
+      await btns.nth(wrong ? (idx + 1) % 4 : (idx >= 0 ? idx : 0)).click();
+    } else {
+      if (info.stage === 2) {
+        const plans = page.locator('.sr-choice');
+        const k = await plans.count();
+        for (let j = 0; j < k; j++) { await plans.nth(j).click(); if (await page.locator('.sr-input').count()) break; }
+      }
+      const inputs = page.locator('.sr-input');
+      const cnt = await inputs.count();
+      if (info.stage === 4 && info.steps.length) for (let j = 0; j < info.steps.length; j++) await inputs.nth(j).fill(String(info.steps[j]));
+      if (await page.locator('.sr-work').count()) await page.fill('.sr-work', 'step one\nstep two');
+      await inputs.nth(cnt - 1).fill(wrong ? '-1' : String(info.plain));
+      await page.click('text=Check');
+      if (await page.locator('text=Mine showed these steps').count()) await page.click('text=Mine showed these steps');
+    }
+    await page.waitForSelector('text=/Correct|Not quite|Time is up/');
+    if (i === 1) await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/feedback.png' });
+    await page.click(i === 5 ? 'text=Finish' : 'text=Next question');
+  }
+  await page.waitForSelector('text=Practice finished', {timeout: 5000}).catch(async e => { await page.screenshot({path:'/tmp/claude-0/s/750673217794/scratchpad/fail2.png'}); console.log('stuck:', seen.join(' | '), (await page.locator('body').innerText()).slice(0,500)); throw e; });
+  await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/summary.png' });
+  await page.click('text=Back to home');
+  await page.waitForSelector('text=Hello');
+  await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/home2.png', fullPage: true });
+  console.log('stages seen:', seen.join(' | '));
+  console.log('attempts saved:', attempts.length, 'correct:', attempts.filter(a => a.correct).length, 'spot tries:', spotTries);
+  console.log('errors:', errors.length ? errors : 'none');
+  await browser.close(); srv.close();
+})().catch(e => { console.error(e); process.exit(1); });

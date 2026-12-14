@@ -1,0 +1,48 @@
+// Run: node tests/generate.test.js  (checks every template over many seeds)
+require('../assets/sr-engine.js');
+require('../assets/sr-templates.js');
+const SR = globalThis.SR;
+let bad = 0, n = 0;
+const fail = (m) => { bad++; console.log('FAIL', m); };
+for (const t of SR.templates) {
+  for (let seed = 1; seed <= 400; seed++) {
+    n++;
+    let q;
+    try { q = SR.makeQuestion(t, seed * 31); } catch (e) { fail(t.id + ' ' + seed + ' ' + e.message); continue; }
+    if (q.kind === 'spot') { if (!q.pieces.some(x => x.rel) || !q.pieces.some(x => !x.rel)) fail(t.id + ' spot pieces'); continue; }
+    if (!SR.check(SR.show(q).replace(/[^0-9:.\/-]/g, ''), q) && q.type !== 'frac' && !q.show) fail(t.id + ' own answer rejected: ' + SR.show(q));
+    if (q.type === 'frac' && !SR.check(q.show, q)) fail(t.id + ' frac rejected ' + q.show);
+    const o = SR.options(q, SR.rng(seed));
+    if (new Set(o.opts).size !== o.opts.length) fail(t.id + ' dup options ' + o.opts);
+    if (o.opts.length !== 4) fail(t.id + ' options ' + o.opts.length + ' seed ' + seed);
+    if (o.opts[o.correct] !== SR.show(q)) fail(t.id + ' correct index');
+    if (t.paper !== 'arith') {
+      const p = SR.planOptions(q, SR.rng(seed));
+      if (p.opts.length !== 4 || new Set(p.opts).size !== 4) fail(t.id + ' plan options');
+    }
+    const txt = JSON.stringify(q.text) + JSON.stringify(q.working);
+    if (/NaN|undefined|Infinity|\[object/.test(txt)) fail(t.id + ' bad text: ' + q.text);
+    (q.steps || []).forEach((s) => { if (!isFinite(s.a)) fail(t.id + ' step NaN'); });
+    if (q.answer < 0 && !/−/.test(q.text)) fail(t.id + ' negative answer');
+    if (!Number.isInteger(q.answer) && !q.money && !q.type && t.id !== 'ar_decimals' && t.id !== 'ar_percent') fail(t.id + ' non-integer answer ' + q.answer + ' :: ' + q.text);
+  }
+}
+console.log(SR.templates.length + ' templates, ' + n + ' questions checked, ' + bad + ' failures');
+
+// scoring model: lucky MC answers should not promote quickly; typed answers should
+const tpl = SR.templates.find(t => t.id === 'money_change');
+const st = SR.newState(tpl, {}, SR.templates);
+let steps = 0, res;
+st.stage = 1;
+while (st.stage === 1 && steps < 20) { res = SR.update(st, tpl, { correct: true, inTime: true, hinted: false, secs: 20 }); steps++; }
+console.log('correct answers needed to leave stage 1:', steps);
+const st3 = SR.newState(tpl, {}, SR.templates); st3.stage = 3; steps = 0;
+while (st3.stage === 3 && steps < 20) { SR.update(st3, tpl, { correct: true, inTime: true, hinted: false, secs: 20 }); steps++; }
+console.log('correct answers needed to leave stage 3:', steps);
+const lucky = SR.newState(tpl, {}, SR.templates); lucky.stage = 1;
+SR.update(lucky, tpl, { correct: true, inTime: true, hinted: false, secs: 20 }); SR.update(lucky, tpl, { correct: false, inTime: true, hinted: false, secs: 20 });
+console.log('after correct then wrong at stage 1: p =', lucky.p.toFixed(2), 'stage', lucky.stage);
+const old = Object.assign({}, st3, { stage: 4, p: 0.95, last: Date.now() - 60 * 86400000 });
+console.log('confidence of a skill unseen for 60 days:', SR.score(old));
+
+process.exit(bad ? 1 : 0);

@@ -1,0 +1,79 @@
+/* SATs Reasoning Practice. Plain, calm, phone first. No animation on answers. */
+.sr-app { --ink:#1d2733; --muted:#5d6b7a; --line:#d9e0e7; --bg:#f6f8fa; --card:#fff; --brand:#2456a6; --good:#1f7a3d; --bad:#b3261e; --amber:#c47a00;
+  max-width: 640px; margin: 0 auto; color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 18px; line-height: 1.45; }
+.sr-app * { box-sizing: border-box; }
+.sr-wrap { padding: 10px 6px 40px; }
+.sr-app h2 { margin: 0; font-size: 1.5rem; }
+.sr-app h3 { margin: 0 0 6px; font-size: 1.1rem; }
+.sr-sub { color: var(--muted); font-size: .9rem; margin: 2px 0 8px; }
+.sr-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 12px 0; }
+.sr-card summary { cursor: pointer; font-weight: 600; }
+.sr-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.sr-meter { width: 90px; height: 10px; background: var(--line); border-radius: 6px; overflow: hidden; }
+.sr-meter div { height: 100%; background: var(--brand); }
+.sr-btn { font: inherit; font-weight: 600; min-height: 48px; padding: 10px 18px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+.sr-btn:hover { border-color: var(--brand); }
+.sr-primary { background: var(--brand); color: #fff; border-color: var(--brand); width: 100%; margin-top: 8px; }
+.sr-row { display: flex; gap: 10px; margin-top: 10px; }
+.sr-row .sr-input { flex: 1; }
+.sr-row .sr-btn.sr-primary { margin-top: 0; }
+.sr-input { font: inherit; font-size: 1.15rem; min-height: 48px; padding: 8px 12px; border: 2px solid var(--line); border-radius: 12px; width: 100%; background: #fff; color: var(--ink); }
+.sr-input:focus, .sr-work:focus { outline: none; border-color: var(--brand); }
+.sr-work { font: inherit; width: 100%; padding: 10px 12px; border: 2px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); resize: vertical; }
+.sr-ans { display: flex; align-items: center; gap: 6px; margin: 4px 0 8px; }
+.sr-aff { font-weight: 600; color: var(--muted); white-space: nowrap; }
+.sr-label { display: block; font-weight: 600; font-size: .95rem; margin: 10px 0 4px; }
+.sr-step { margin: 8px 0; }
+.sr-step label { display: block; font-size: .95rem; }
+.sr-bar { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: .9rem; margin-bottom: 6px; }
+.sr-link { background: none; border: none; color: var(--muted); font: inherit; text-decoration: underline; cursor: pointer; min-height: 40px; }
+.sr-timerow { display: flex; align-items: center; gap: 10px; }
+.sr-timebar { flex: 1; height: 10px; background: var(--line); border-radius: 6px; overflow: hidden; }
+.sr-timefill { height: 100%; width: 100%; background: var(--brand); }
+.sr-timebar.low .sr-timefill { background: var(--amber); }
+.sr-timebar.strict { height: 14px; }
+.sr-timebar.strict.low .sr-timefill { background: var(--bad); }
+.sr-timelabel { font-variant-numeric: tabular-nums; min-width: 86px; text-align: right; font-weight: 600; }
+.sr-chips { margin: 10px 0 0; display: flex; gap: 8px; flex-wrap: wrap; }
+.sr-chip { background: #e8eef7; color: var(--brand); padding: 3px 10px; border-radius: 20px; font-size: .8rem; font-weight: 600; }
+.sr-chip.alt { background: #eef2f0; color: #3a5a48; }
+.sr-qtext p { margin: 0 0 8px; font-size: 1.12rem; }
+.sr-choices { display: grid; gap: 10px; margin-top: 8px; }
+.sr-choice, .sr-piece { font: inherit; text-align: left; padding: 12px 14px; min-height: 52px; border: 2px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); cursor: pointer; }
+.sr-choice:hover:not(:disabled), .sr-piece:hover:not(:disabled) { border-color: var(--brand); }
+.sr-choice.good, .sr-piece.good { border-color: var(--good); background: #e9f6ee; }
+.sr-choice.bad, .sr-piece.bad { border-color: var(--bad); background: #fbebea; }
+.sr-piece.missed { border-color: var(--good); border-style: dashed; }
+.sr-piece.dim { opacity: .55; }
+.sr-pieces { display: grid; gap: 10px; }
+.sr-askline { font-weight: 600; margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line); }
+.sr-fb { margin-top: 12px; }
+.sr-good { color: var(--good); }
+.sr-badt { color: var(--bad); }
+.sr-ok { color: var(--good); font-weight: 600; }
+.sr-hint { background: #fff7e6; border-left: 4px solid var(--amber); padding: 8px 12px; border-radius: 6px; }
+.sr-working { background: var(--bg); border-radius: 10px; padding: 8px 14px; margin: 10px 0; }
+.sr-working p { margin: 3px 0; }
+.sr-msg { min-height: 1.4em; color: var(--muted); margin: 6px 0 0; }
+.sr-canvas { width: 100%; max-width: 280px; aspect-ratio: 1 / 1; image-rendering: pixelated; display: block; margin: 6px auto; border: 1px solid var(--line); border-radius: 8px; }
+.sr-big { font-size: 1.6rem; font-weight: 700; margin: 0 0 4px; }
+.sr-topics { margin-top: 8px; }
+.sr-topic { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.sr-topic.locked { opacity: .5; }
+.sr-tname { flex: 1; }
+.sr-tscore { min-width: 46px; text-align: right; color: var(--muted); font-size: .9rem; }
+.sr-dots i { display: inline-block; width: 10px; height: 10px; margin-left: 3px; border-radius: 50%; background: var(--line); }
+.sr-dots i.on { background: var(--brand); }
+.sr-fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.05; margin: 0 2px; font-size: .9em; }
+.sr-fr span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 3px; }
+.sr-table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 1rem; }
+.sr-table th, .sr-table td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; }
+.sr-table th { background: var(--bg); }
+.sr-barrow { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.sr-barlab { width: 92px; font-size: .9rem; }
+.sr-bar-fill { height: 18px; background: var(--brand); border-radius: 3px; }
+.sr-barval { font-size: .85rem; color: var(--muted); }
+.sr-sym { letter-spacing: 3px; color: var(--brand); font-size: 1.1rem; }
+.sr-res { margin: 4px 0; }
+@media (max-width: 420px) { .sr-app { font-size: 17px; } .sr-barlab { width: 72px; } }
+.srp-notice { padding: 12px 16px; border: 1px solid #d9e0e7; border-radius: 10px; background: #f6f8fa; }

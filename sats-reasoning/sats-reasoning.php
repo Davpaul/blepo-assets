@@ -1,0 +1,525 @@
+<?php
+/**
+ * Plugin Name: SATs Reasoning Practice
+ * Description: Daily Year 6 maths reasoning practice for one learner. Adaptive questions, estimation, spot-the-facts warm-up, ntfy reminders and a parent dashboard. Use the shortcode [sats_reasoning].
+ * Version: 1.0.0
+ * Requires at least: 5.8
+ * Requires PHP: 7.4
+ * License: GPL-2.0-or-later
+ * Text Domain: sats-reasoning
+ */
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+define('SRP_VER', '1.0.0');
+define('SRP_DB_VER', '1');
+define('SRP_DIR', plugin_dir_path(__FILE__));
+define('SRP_URL', plugin_dir_url(__FILE__));
+
+/* ------------------------------------------------------------------ install */
+
+register_activation_hook(__FILE__, 'srp_install');
+register_deactivation_hook(__FILE__, function () {
+    wp_clear_scheduled_hook('srp_tick');
+});
+add_action('plugins_loaded', function () {
+    if (get_option('srp_db_ver') !== SRP_DB_VER) {
+        srp_install();
+    }
+});
+
+/* Tables are created or extended with dbDelta, which never drops data. New
+ * features add columns or rows; nothing here resets what has been learned. */
+function srp_install() {
+    global $wpdb;
+    require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+    $c = $wpdb->get_charset_collate();
+    dbDelta("CREATE TABLE {$wpdb->prefix}srp_attempts (
+        id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+        user_id bigint(20) unsigned NOT NULL,
+        created datetime NOT NULL,
+        tid varchar(64) NOT NULL,
+        topic varchar(64) NOT NULL DEFAULT '',
+        stage tinyint(3) NOT NULL DEFAULT 1,
+        seed bigint(20) NOT NULL DEFAULT 0,
+        correct tinyint(1) NOT NULL DEFAULT 0,
+        in_time tinyint(1) NOT NULL DEFAULT 0,
+        hinted tinyint(1) NOT NULL DEFAULT 0,
+        secs float NOT NULL DEFAULT 0,
+        limit_secs int(11) NOT NULL DEFAULT 0,
+        given varchar(255) NOT NULL DEFAULT '',
+        expected varchar(255) NOT NULL DEFAULT '',
+        working text NULL,
+        PRIMARY KEY  (id),
+        KEY user_time (user_id,created),
+        KEY user_tid (user_id,tid)
+    ) $c;");
+    dbDelta("CREATE TABLE {$wpdb->prefix}srp_mastery (
+        user_id bigint(20) unsigned NOT NULL,
+        tid varchar(64) NOT NULL,
+        data longtext NOT NULL,
+        updated datetime NOT NULL,
+        PRIMARY KEY  (user_id,tid)
+    ) $c;");
+    if (get_option('srp_settings') === false) {
+        add_option('srp_settings', srp_defaults());
+    }
+    update_option('srp_db_ver', SRP_DB_VER);
+    srp_schedule();
+}
+
+/* ----------------------------------------------------------------- settings */
+
+function srp_defaults() {
+    return array(
+        'learner_id'   => 0,
+        'session_len'  => 10,
+        'daily_goal'   => 10,
+        'time_factor'  => 1.0,
+        'strict_stage' => 4,
+        'arith'        => 'auto',
+        'unlock_all'   => false,
+        'disabled'     => array(),
+        'spot_warmup'  => true,
+        'spot_every'   => 1,
+        'review_rate'  => 0.15,
+        'long_login'   => true,
+        'app_url'      => '',
+        'ntfy_on'      => false,
+        'ntfy_server'  => 'https://ntfy.sh',
+        'ntfy_topic'   => '',
+        'ntfy_token'   => '',
+        'ntfy_time'    => '18:30',
+        'ntfy_until'   => '21:30',
+        'ntfy_repeat'  => 30,
+    );
+}
+
+function srp_settings() {
+    $s = get_option('srp_settings', array());
+    return array_merge(srp_defaults(), is_array($s) ? $s : array());
+}
+
+function srp_clean_settings($in) {
+    $d = srp_defaults();
+    $o = srp_settings();
+    $time = function ($v, $fallback) {
+        return (is_string($v) && preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $v)) ? $v : $fallback;
+    };
+    $clean = array(
+        'learner_id'   => isset($in['learner_id']) ? absint($in['learner_id']) : $o['learner_id'],
+        'session_len'  => isset($in['session_len']) ? min(30, max(3, absint($in['session_len']))) : $o['session_len'],
+        'daily_goal'   => isset($in['daily_goal']) ? min(60, max(1, absint($in['daily_goal']))) : $o['daily_goal'],
+        'time_factor'  => isset($in['time_factor']) ? min(3.0, max(0.5, (float) $in['time_factor'])) : $o['time_factor'],
+        'strict_stage' => isset($in['strict_stage']) ? min(6, max(1, absint($in['strict_stage']))) : $o['strict_stage'],
+        'arith'        => (isset($in['arith']) && in_array($in['arith'], array('auto', 'on', 'off'), true)) ? $in['arith'] : $o['arith'],
+        'unlock_all'   => isset($in['unlock_all']) ? (bool) $in['unlock_all'] : $o['unlock_all'],
+        'disabled'     => isset($in['disabled']) && is_array($in['disabled']) ? array_values(array_filter(array_map('sanitize_key', $in['disabled']))) : $o['disabled'],
+        'spot_warmup'  => isset($in['spot_warmup']) ? (bool) $in['spot_warmup'] : $o['spot_warmup'],
+        'spot_every'   => isset($in['spot_every']) ? min(10, max(1, absint($in['spot_every']))) : $o['spot_every'],
+        'review_rate'  => isset($in['review_rate']) ? min(0.6, max(0, (float) $in['review_rate'])) : $o['review_rate'],
+        'long_login'   => isset($in['long_login']) ? (bool) $in['long_login'] : $o['long_login'],
+        'app_url'      => isset($in['app_url']) ? esc_url_raw($in['app_url']) : $o['app_url'],
+        'ntfy_on'      => isset($in['ntfy_on']) ? (bool) $in['ntfy_on'] : $o['ntfy_on'],
+        'ntfy_server'  => isset($in['ntfy_server']) ? esc_url_raw(untrailingslashit($in['ntfy_server'])) : $o['ntfy_server'],
+        'ntfy_topic'   => isset($in['ntfy_topic']) ? preg_replace('/[^A-Za-z0-9_\-]/', '', (string) $in['ntfy_topic']) : $o['ntfy_topic'],
+        'ntfy_token'   => isset($in['ntfy_token']) ? sanitize_text_field($in['ntfy_token']) : $o['ntfy_token'],
+        'ntfy_time'    => isset($in['ntfy_time']) ? $time($in['ntfy_time'], $o['ntfy_time']) : $o['ntfy_time'],
+        'ntfy_until'   => isset($in['ntfy_until']) ? $time($in['ntfy_until'], $o['ntfy_until']) : $o['ntfy_until'],
+        'ntfy_repeat'  => isset($in['ntfy_repeat']) ? min(240, max(5, absint($in['ntfy_repeat']))) : $o['ntfy_repeat'],
+    );
+    return array_merge($d, $clean);
+}
+
+function srp_public_settings() {
+    $s = srp_settings();
+    return array(
+        'session_len'  => (int) $s['session_len'],
+        'daily_goal'   => (int) $s['daily_goal'],
+        'time_factor'  => (float) $s['time_factor'],
+        'strict_stage' => (int) $s['strict_stage'],
+        'arith'        => $s['arith'],
+        'unlock_all'   => (bool) $s['unlock_all'],
+        'disabled'     => $s['disabled'],
+        'spot_warmup'  => (bool) $s['spot_warmup'],
+        'spot_every'   => (int) $s['spot_every'],
+        'review_rate'  => (float) $s['review_rate'],
+    );
+}
+
+/* Keep the learner signed in on the phone for a year. */
+add_filter('auth_cookie_expiration', function ($len, $uid, $remember) {
+    $s = srp_settings();
+    if (!empty($s['long_login']) && (int) $uid === (int) $s['learner_id'] && $uid) {
+        return 365 * DAY_IN_SECONDS;
+    }
+    return $len;
+}, 10, 3);
+
+/* ---------------------------------------------------------------- shortcode */
+
+function srp_register_assets() {
+    $files = array(
+        'sr-engine'    => array('assets/sr-engine.js', array()),
+        'sr-templates' => array('assets/sr-templates.js', array('sr-engine')),
+        'sr-game'      => array('assets/sr-game.js', array('sr-engine')),
+        'sr-custom'    => array('assets/sr-custom.js', array('sr-engine')),
+        'sr-app'       => array('assets/sr-app.js', array('sr-engine', 'sr-templates', 'sr-game', 'sr-custom')),
+        'sr-admin'     => array('assets/sr-admin.js', array('sr-engine', 'sr-templates', 'sr-custom')),
+    );
+    foreach ($files as $h => $f) {
+        wp_register_script($h, SRP_URL . $f[0], $f[1], SRP_VER . '.' . filemtime(SRP_DIR . $f[0]), true);
+    }
+    wp_register_style('sr-css', SRP_URL . 'assets/sr.css', array(), SRP_VER . '.' . filemtime(SRP_DIR . 'assets/sr.css'));
+    wp_register_style('sr-admin-css', SRP_URL . 'assets/sr-admin.css', array(), SRP_VER . '.' . filemtime(SRP_DIR . 'assets/sr-admin.css'));
+}
+add_action('init', 'srp_register_assets');
+
+add_shortcode('sats_reasoning', function () {
+    if (!is_user_logged_in()) {
+        return '<div class="srp-notice">Please <a href="' . esc_url(wp_login_url(get_permalink())) . '">log in</a> to start practice.</div>';
+    }
+    $u = wp_get_current_user();
+    wp_enqueue_style('sr-css');
+    wp_enqueue_script('sr-app');
+    wp_localize_script('sr-app', 'SR_CFG', array(
+        'rest'  => esc_url_raw(rest_url('sats/v1/')),
+        'nonce' => wp_create_nonce('wp_rest'),
+        'user'  => (int) $u->ID,
+        'name'  => $u->first_name ? $u->first_name : $u->display_name,
+    ));
+    return '<div id="sr-app" class="sr-app"></div><noscript><p>This practice page needs JavaScript.</p></noscript>';
+});
+
+/* --------------------------------------------------------------------- REST */
+
+add_action('rest_api_init', function () {
+    $ns = 'sats/v1';
+    $learner = function () { return is_user_logged_in(); };
+    $admin = function () { return current_user_can('manage_options'); };
+    register_rest_route($ns, '/state', array('methods' => 'GET', 'callback' => 'srp_rest_state', 'permission_callback' => $learner));
+    register_rest_route($ns, '/attempt', array('methods' => 'POST', 'callback' => 'srp_rest_attempt', 'permission_callback' => $learner));
+    register_rest_route($ns, '/game', array('methods' => 'POST', 'callback' => 'srp_rest_game', 'permission_callback' => $learner));
+    register_rest_route($ns, '/admin/overview', array('methods' => 'GET', 'callback' => 'srp_rest_overview', 'permission_callback' => $admin));
+    register_rest_route($ns, '/admin/attempts', array('methods' => 'GET', 'callback' => 'srp_rest_attempts', 'permission_callback' => $admin));
+    register_rest_route($ns, '/admin/settings', array('methods' => 'POST', 'callback' => 'srp_rest_settings', 'permission_callback' => $admin));
+    register_rest_route($ns, '/admin/stage', array('methods' => 'POST', 'callback' => 'srp_rest_stage', 'permission_callback' => $admin));
+    register_rest_route($ns, '/admin/reset', array('methods' => 'POST', 'callback' => 'srp_rest_reset', 'permission_callback' => $admin));
+    register_rest_route($ns, '/admin/custom', array('methods' => 'POST', 'callback' => 'srp_rest_custom', 'permission_callback' => $admin));
+    register_rest_route($ns, '/admin/mastery', array('methods' => 'POST', 'callback' => 'srp_rest_mastery', 'permission_callback' => $admin));
+    register_rest_route($ns, '/admin/ntfy-test', array('methods' => 'POST', 'callback' => 'srp_rest_ntfy_test', 'permission_callback' => $admin));
+});
+
+function srp_t($n) { global $wpdb; return $wpdb->prefix . $n; }
+
+function srp_valid_tid($tid) { return is_string($tid) && preg_match('/^[a-z0-9_]{1,64}$/', $tid); }
+
+function srp_load_mastery($uid) {
+    global $wpdb;
+    $rows = $wpdb->get_results($wpdb->prepare('SELECT tid, data FROM ' . srp_t('srp_mastery') . ' WHERE user_id = %d', $uid));
+    $m = array();
+    $game = null;
+    foreach ($rows as $r) {
+        $d = json_decode($r->data, true);
+        if (!is_array($d)) { continue; }
+        if ($r->tid === '__game') { $game = $d; } else { $m[$r->tid] = $d; }
+    }
+    return array($m, $game);
+}
+
+function srp_store($uid, $tid, $data) {
+    global $wpdb;
+    $json = wp_json_encode($data);
+    if (!$json || strlen($json) > 6000) { return false; }
+    $wpdb->replace(srp_t('srp_mastery'), array('user_id' => $uid, 'tid' => $tid, 'data' => $json, 'updated' => current_time('mysql')), array('%d', '%s', '%s', '%s'));
+    return true;
+}
+
+function srp_today_stats($uid) {
+    global $wpdb;
+    $start = wp_date('Y-m-d') . ' 00:00:00';
+    $row = $wpdb->get_row($wpdb->prepare(
+        'SELECT COUNT(*) n, COALESCE(SUM(correct),0) ok FROM ' . srp_t('srp_attempts') . " WHERE user_id = %d AND created >= %s AND given <> 'spot'",
+        $uid, $start
+    ));
+    return array('n' => (int) $row->n, 'ok' => (int) $row->ok);
+}
+
+function srp_streak($uid) {
+    global $wpdb;
+    $days = $wpdb->get_col($wpdb->prepare(
+        'SELECT DISTINCT DATE(created) d FROM ' . srp_t('srp_attempts') . " WHERE user_id = %d AND given <> 'spot' ORDER BY d DESC LIMIT 400",
+        $uid
+    ));
+    if (!$days) { return 0; }
+    $today = wp_date('Y-m-d');
+    $yest = wp_date('Y-m-d', time() - DAY_IN_SECONDS);
+    if ($days[0] !== $today && $days[0] !== $yest) { return 0; }
+    $n = 0;
+    $cursor = strtotime($days[0]);
+    foreach ($days as $d) {
+        if (strtotime($d) === $cursor) { $n++; $cursor = strtotime('-1 day', $cursor); } else { break; }
+    }
+    return $n;
+}
+
+function srp_rest_state() {
+    $uid = get_current_user_id();
+    list($m, $game) = srp_load_mastery($uid);
+    $t = srp_today_stats($uid);
+    $custom = get_option('srp_custom', array());
+    return array(
+        'settings' => srp_public_settings(),
+        'mastery'  => (object) $m,
+        'game'     => $game ? $game : null,
+        'custom'   => is_array($custom) ? $custom : array(),
+        'stats'    => array('today' => $t['n'], 'streak' => srp_streak($uid)),
+        'version'  => SRP_VER,
+    );
+}
+
+function srp_rest_attempt(WP_REST_Request $req) {
+    global $wpdb;
+    $uid = get_current_user_id();
+    $b = $req->get_json_params();
+    $a = isset($b['attempt']) && is_array($b['attempt']) ? $b['attempt'] : null;
+    if (!$a || !srp_valid_tid(isset($a['tid']) ? $a['tid'] : null)) {
+        return new WP_Error('bad_request', 'Bad attempt', array('status' => 400));
+    }
+    $wpdb->insert(srp_t('srp_attempts'), array(
+        'user_id'    => $uid,
+        'created'    => current_time('mysql'),
+        'tid'        => $a['tid'],
+        'topic'      => substr(sanitize_text_field(isset($a['topic']) ? $a['topic'] : ''), 0, 64),
+        'stage'      => min(5, max(1, (int) (isset($a['stage']) ? $a['stage'] : 1))),
+        'seed'       => (int) (isset($a['seed']) ? $a['seed'] : 0),
+        'correct'    => empty($a['correct']) ? 0 : 1,
+        'in_time'    => empty($a['in_time']) ? 0 : 1,
+        'hinted'     => empty($a['hinted']) ? 0 : 1,
+        'secs'       => max(0, min(3600, (float) (isset($a['secs']) ? $a['secs'] : 0))),
+        'limit_secs' => max(0, min(3600, (int) (isset($a['limit_secs']) ? $a['limit_secs'] : 0))),
+        'given'      => substr(sanitize_text_field(isset($a['given']) ? $a['given'] : ''), 0, 255),
+        'expected'   => substr(sanitize_text_field(isset($a['expected']) ? $a['expected'] : ''), 0, 255),
+        'working'    => substr(sanitize_textarea_field(isset($a['working']) ? $a['working'] : ''), 0, 1500),
+    ));
+    if (isset($b['mastery']) && is_array($b['mastery'])) { srp_store($uid, $a['tid'], $b['mastery']); }
+    if (isset($b['game']) && is_array($b['game'])) { srp_store($uid, '__game', $b['game']); }
+    srp_maybe_notify_done($uid);
+    return array('ok' => true);
+}
+
+function srp_rest_game(WP_REST_Request $req) {
+    $b = $req->get_json_params();
+    if (isset($b['game']) && is_array($b['game'])) { srp_store(get_current_user_id(), '__game', $b['game']); }
+    return array('ok' => true);
+}
+
+/* -------------------------------------------------------------- admin REST */
+
+function srp_target_user(WP_REST_Request $req) {
+    $u = absint($req->get_param('user'));
+    if ($u) { return $u; }
+    $s = srp_settings();
+    if ($s['learner_id']) { return (int) $s['learner_id']; }
+    global $wpdb;
+    $first = $wpdb->get_var('SELECT user_id FROM ' . srp_t('srp_attempts') . ' GROUP BY user_id ORDER BY MAX(created) DESC LIMIT 1');
+    return $first ? (int) $first : get_current_user_id();
+}
+
+function srp_rest_overview(WP_REST_Request $req) {
+    global $wpdb;
+    $uid = srp_target_user($req);
+    list($m, $game) = srp_load_mastery($uid);
+    $people = array();
+    foreach (get_users(array('fields' => array('ID', 'display_name', 'user_login'))) as $u) {
+        $people[] = array('id' => (int) $u->ID, 'name' => $u->display_name ? $u->display_name : $u->user_login);
+    }
+    $recent = $wpdb->get_results($wpdb->prepare('SELECT created, tid, topic, stage, correct, in_time, hinted, secs, limit_secs, given, expected, working FROM ' . srp_t('srp_attempts') . ' WHERE user_id = %d ORDER BY id DESC LIMIT 60', $uid));
+    $daily = $wpdb->get_results($wpdb->prepare('SELECT DATE(created) d, COUNT(*) n, SUM(correct) ok FROM ' . srp_t('srp_attempts') . " WHERE user_id = %d AND given <> 'spot' AND created >= %s GROUP BY DATE(created) ORDER BY d DESC", $uid, wp_date('Y-m-d', time() - 30 * DAY_IN_SECONDS) . ' 00:00:00'));
+    $custom = get_option('srp_custom', array());
+    return array(
+        'user'     => $uid,
+        'people'   => $people,
+        'mastery'  => (object) $m,
+        'game'     => $game,
+        'recent'   => $recent,
+        'daily'    => $daily,
+        'streak'   => srp_streak($uid),
+        'settings' => srp_settings(),
+        'custom'   => is_array($custom) ? $custom : array(),
+        'cron'     => array('next' => wp_next_scheduled('srp_tick'), 'now' => time()),
+        'version'  => SRP_VER,
+    );
+}
+
+function srp_rest_attempts(WP_REST_Request $req) {
+    global $wpdb;
+    $uid = srp_target_user($req);
+    $limit = min(20000, max(1, absint($req->get_param('limit') ? $req->get_param('limit') : 5000)));
+    return $wpdb->get_results($wpdb->prepare('SELECT created, tid, topic, stage, correct, in_time, hinted, secs, limit_secs, given, expected, working FROM ' . srp_t('srp_attempts') . ' WHERE user_id = %d ORDER BY id ASC LIMIT %d', $uid, $limit));
+}
+
+function srp_rest_settings(WP_REST_Request $req) {
+    $new = srp_clean_settings((array) $req->get_json_params());
+    update_option('srp_settings', $new);
+    srp_schedule();
+    return srp_settings();
+}
+
+function srp_rest_stage(WP_REST_Request $req) {
+    $b = $req->get_json_params();
+    $uid = absint(isset($b['user']) ? $b['user'] : 0);
+    if (!$uid) { return new WP_Error('bad_request', 'No user', array('status' => 400)); }
+    $tid = isset($b['tid']) ? $b['tid'] : '';
+    if (!srp_valid_tid($tid)) { return new WP_Error('bad_request', 'Bad id', array('status' => 400)); }
+    list($m) = srp_load_mastery($uid);
+    $st = isset($m[$tid]) ? $m[$tid] : array('stage' => 1, 'p' => 0.2, 'stAtt' => 0, 'att' => 0, 'ok' => 0, 'recent' => array(), 'avg' => 0, 'last' => 0, 'mastered' => 0, 'v' => 2);
+    $st['stage'] = min(5, max(1, (int) $b['stage']));
+    $st['p'] = 0.5;
+    $st['stAtt'] = 0;
+    srp_store($uid, $tid, $st);
+    return array('ok' => true);
+}
+
+function srp_rest_reset(WP_REST_Request $req) {
+    global $wpdb;
+    $b = $req->get_json_params();
+    $uid = absint(isset($b['user']) ? $b['user'] : 0);
+    if (!$uid) { return new WP_Error('bad_request', 'No user', array('status' => 400)); }
+    if (!empty($b['tid'])) {
+        if (!srp_valid_tid($b['tid'])) { return new WP_Error('bad_request', 'Bad id', array('status' => 400)); }
+        $wpdb->delete(srp_t('srp_mastery'), array('user_id' => $uid, 'tid' => $b['tid']));
+    } elseif (!empty($b['everything'])) {
+        $wpdb->delete(srp_t('srp_mastery'), array('user_id' => $uid));
+    } else {
+        return new WP_Error('bad_request', 'Nothing to reset', array('status' => 400));
+    }
+    return array('ok' => true);
+}
+
+function srp_rest_mastery(WP_REST_Request $req) {
+    $b = $req->get_json_params();
+    $uid = absint(isset($b['user']) ? $b['user'] : 0);
+    if (!$uid || empty($b['mastery']) || !is_array($b['mastery'])) { return new WP_Error('bad_request', 'Bad request', array('status' => 400)); }
+    $n = 0;
+    foreach ($b['mastery'] as $tid => $data) {
+        if (srp_valid_tid($tid) && is_array($data) && srp_store($uid, $tid, $data)) { $n++; }
+    }
+    return array('ok' => true, 'updated' => $n);
+}
+
+function srp_rest_custom(WP_REST_Request $req) {
+    $b = $req->get_json_params();
+    $list = isset($b['custom']) && is_array($b['custom']) ? $b['custom'] : array();
+    $text = array('id', 'title', 'topic', 'text', 'vars', 'answer', 'require', 'plan', 'wrongPlans', 'wrong', 'steps', 'working', 'prefix', 'suffix');
+    $out = array();
+    foreach (array_slice($list, 0, 200) as $d) {
+        if (!is_array($d)) { continue; }
+        $c = array();
+        foreach ($text as $k) { $c[$k] = isset($d[$k]) ? substr(sanitize_textarea_field((string) $d[$k]), 0, 3000) : ''; }
+        $c['id'] = preg_replace('/[^a-z0-9_]/', '', strtolower($c['id']));
+        if ($c['id'] === '' || $c['text'] === '' || $c['answer'] === '') { continue; }
+        $c['tier'] = min(5, max(1, (int) (isset($d['tier']) ? $d['tier'] : 2)));
+        $c['money'] = !empty($d['money']);
+        $out[] = $c;
+    }
+    update_option('srp_custom', $out, false);
+    return array('ok' => true, 'count' => count($out));
+}
+
+/* ----------------------------------------------------- ntfy reminders */
+
+add_filter('cron_schedules', function ($s) {
+    $s['srp_five'] = array('interval' => 300, 'display' => 'Every five minutes');
+    return $s;
+});
+add_action('srp_tick', 'srp_tick');
+
+function srp_schedule() {
+    $s = srp_settings();
+    $next = wp_next_scheduled('srp_tick');
+    if (!empty($s['ntfy_on'])) {
+        if (!$next) { wp_schedule_event(time() + 60, 'srp_five', 'srp_tick'); }
+    } elseif ($next) {
+        wp_clear_scheduled_hook('srp_tick');
+    }
+}
+add_action('init', 'srp_schedule');
+
+function srp_ntfy($message, $title, $priority = 3, $tags = '') {
+    $s = srp_settings();
+    if (empty($s['ntfy_topic']) || empty($s['ntfy_server'])) { return new WP_Error('no_topic', 'No ntfy topic set'); }
+    $headers = array('Title' => $title, 'Priority' => (string) $priority, 'Content-Type' => 'text/plain; charset=utf-8');
+    if ($tags) { $headers['Tags'] = $tags; }
+    if (!empty($s['app_url'])) { $headers['Click'] = $s['app_url']; }
+    if (!empty($s['ntfy_token'])) { $headers['Authorization'] = 'Bearer ' . $s['ntfy_token']; }
+    $res = wp_remote_post(trailingslashit($s['ntfy_server']) . rawurlencode($s['ntfy_topic']), array('body' => $message, 'headers' => $headers, 'timeout' => 10));
+    if (is_wp_error($res)) { return $res; }
+    $code = wp_remote_retrieve_response_code($res);
+    return ($code >= 200 && $code < 300) ? true : new WP_Error('ntfy_http', 'ntfy answered with HTTP ' . $code);
+}
+
+/* Runs every five minutes. From the chosen time it sends a reminder every N
+ * minutes until the day's goal has been met, or the cut-off time passes. */
+function srp_tick() {
+    $s = srp_settings();
+    if (empty($s['ntfy_on']) || empty($s['ntfy_topic']) || empty($s['learner_id'])) { return; }
+    $now = wp_date('H:i');
+    if ($now < $s['ntfy_time'] || $now > $s['ntfy_until']) { return; }
+    $uid = (int) $s['learner_id'];
+    $t = srp_today_stats($uid);
+    if ($t['n'] >= (int) $s['daily_goal']) { return; }
+    $state = get_option('srp_ntfy_state', array());
+    $today = wp_date('Y-m-d');
+    if (!is_array($state) || ($state['date'] ?? '') !== $today) { $state = array('date' => $today, 'n' => 0, 'last' => 0); }
+    if (time() - (int) $state['last'] < (int) $s['ntfy_repeat'] * 60) { return; }
+    $state['n']++;
+    $state['last'] = time();
+    update_option('srp_ntfy_state', $state, false);
+    $left = max(0, (int) $s['daily_goal'] - $t['n']);
+    if ($state['n'] === 1) {
+        srp_ntfy("Maths reasoning practice is ready. $left questions to go, about " . max(5, (int) round($left * 1)) . ' minutes.', 'Time for maths practice', 3, 'books');
+    } else {
+        srp_ntfy("Still waiting: today's maths practice ($left questions left). Reminder " . $state['n'] . '.', 'Maths practice not done yet', $state['n'] >= 4 ? 4 : 3, 'alarm_clock');
+    }
+}
+
+function srp_maybe_notify_done($uid) {
+    $s = srp_settings();
+    if (empty($s['ntfy_on']) || empty($s['ntfy_topic']) || (int) $s['learner_id'] !== (int) $uid) { return; }
+    $t = srp_today_stats($uid);
+    $state = get_option('srp_ntfy_state', array());
+    $today = wp_date('Y-m-d');
+    if ($t['n'] >= (int) $s['daily_goal'] && (!is_array($state) || ($state['done'] ?? '') !== $today)) {
+        $state = is_array($state) ? $state : array();
+        $state['done'] = $today;
+        update_option('srp_ntfy_state', $state, false);
+        srp_ntfy('Done for today: ' . $t['ok'] . ' of ' . $t['n'] . ' correct.', 'Maths practice done', 2, 'white_check_mark');
+    }
+}
+
+function srp_rest_ntfy_test() {
+    $r = srp_ntfy('This is a test reminder from the SATs practice plugin.', 'Test reminder', 3, 'bell');
+    if (is_wp_error($r)) { return new WP_Error('ntfy_failed', $r->get_error_message(), array('status' => 502)); }
+    return array('ok' => true);
+}
+
+/* ------------------------------------------------------------------- admin */
+
+add_action('admin_menu', function () {
+    add_menu_page('SATs Reasoning', 'SATs Reasoning', 'manage_options', 'srp-admin', function () {
+        echo '<div class="wrap"><h1>SATs Reasoning Practice</h1><div id="srp-admin">Loading...</div></div>';
+    }, 'dashicons-welcome-learn-more', 58);
+});
+add_action('admin_enqueue_scripts', function ($hook) {
+    if ($hook !== 'toplevel_page_srp-admin') { return; }
+    wp_enqueue_style('sr-admin-css');
+    wp_enqueue_script('sr-admin');
+    wp_localize_script('sr-admin', 'SRP_ADMIN', array(
+        'rest'  => esc_url_raw(rest_url('sats/v1/')),
+        'nonce' => wp_create_nonce('wp_rest'),
+        'page'  => get_permalink(get_option('page_on_front')) ?: home_url('/'),
+    ));
+});

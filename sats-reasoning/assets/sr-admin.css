@@ -1,0 +1,19 @@
+#srp-admin { max-width: 1100px; }
+#srp-admin .srp-tabs { display: flex; gap: 6px; margin: 14px 0; flex-wrap: wrap; }
+#srp-admin .srp-tabs button { padding: 8px 14px; border: 1px solid #c3c4c7; background: #fff; border-radius: 4px; cursor: pointer; }
+#srp-admin .srp-tabs button.on { background: #2271b1; color: #fff; border-color: #2271b1; }
+#srp-admin .srp-cards { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+#srp-admin .srp-card { background: #fff; border: 1px solid #c3c4c7; border-radius: 6px; padding: 12px 16px; min-width: 150px; }
+#srp-admin .srp-card b { display: block; font-size: 24px; }
+#srp-admin table { border-collapse: collapse; width: 100%; background: #fff; margin-bottom: 18px; }
+#srp-admin th, #srp-admin td { border: 1px solid #dcdcde; padding: 6px 8px; text-align: left; vertical-align: top; font-size: 13px; }
+#srp-admin th { background: #f6f7f7; }
+#srp-admin .srp-bar { display: inline-block; height: 8px; background: #2271b1; border-radius: 4px; vertical-align: middle; }
+#srp-admin .srp-form label { display: block; margin: 10px 0 2px; font-weight: 600; }
+#srp-admin .srp-form input[type=text], #srp-admin .srp-form input[type=number], #srp-admin .srp-form input[type=time], #srp-admin .srp-form select, #srp-admin .srp-form textarea { width: 100%; max-width: 520px; }
+#srp-admin .srp-form textarea { min-height: 70px; font-family: monospace; }
+#srp-admin .srp-help { color: #50575e; font-size: 12px; margin: 2px 0 0; max-width: 620px; }
+#srp-admin .srp-msg { margin: 10px 0; padding: 8px 12px; background: #f0f6fc; border-left: 4px solid #2271b1; }
+#srp-admin .srp-bad { color: #b32d2e; }
+#srp-admin .srp-good { color: #1a7f37; }
+#srp-admin .srp-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
