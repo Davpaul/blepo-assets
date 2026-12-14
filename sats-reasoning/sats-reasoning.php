@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SATs Reasoning Practice
  * Description: Daily Year 6 maths reasoning practice for one learner. Adaptive questions, estimation, spot-the-facts warm-up, ntfy reminders and a parent dashboard. Use the shortcode [sats_reasoning].
- * Version: 1.5.3
+ * Version: 1.5.4
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('SRP_VER', '1.5.3');
+define('SRP_VER', '1.5.4');
 define('SRP_DB_VER', '2');
 define('SRP_DIR', plugin_dir_path(__FILE__));
 define('SRP_URL', plugin_dir_url(__FILE__));
@@ -224,11 +224,15 @@ add_action('init', 'srp_register_assets');
  * Use [sats_reasoning fullscreen="0"] to place it inside the normal page layout instead. */
 add_shortcode('sats_reasoning', function ($atts) {
     $atts = shortcode_atts(array('fullscreen' => '1'), $atts, 'sats_reasoning');
-    $full = $atts['fullscreen'] !== '0';
+    return srp_app_markup($atts['fullscreen'] !== '0', get_permalink());
+});
+
+/* The markup for the app, or the login form when nobody is signed in. Used by the shortcode and by the fixed /sats address. */
+function srp_app_markup($full, $redirect) {
     wp_enqueue_style('sr-css');
     $cls = 'sr-app' . ($full ? ' sr-full' : '');
     if (!is_user_logged_in()) {
-        $form = wp_login_form(array('echo' => false, 'redirect' => get_permalink(), 'remember' => true, 'value_remember' => true, 'label_log_in' => 'Start'));
+        $form = wp_login_form(array('echo' => false, 'redirect' => $redirect, 'remember' => true, 'value_remember' => true, 'label_log_in' => 'Start'));
         return '<div id="sr-app" class="' . esc_attr($cls) . '"><div class="srp-login"><h2>Maths practice</h2><p>Log in to start.</p>' . $form . '</div></div>'
             . ($full ? '<script>document.documentElement.classList.add("sr-lock")</script>' : '');
     }
@@ -242,12 +246,29 @@ add_shortcode('sats_reasoning', function ($atts) {
     ));
     return '<div id="sr-app" class="' . esc_attr($cls) . '"></div><noscript><p>This practice page needs JavaScript.</p></noscript>'
         . ($full ? '<script>document.documentElement.classList.add("sr-lock")</script>' : '');
-});
+}
 
-/* Lets him put the page on the phone's home screen as an app: own icon, no browser bar. */
-add_action('wp_head', function () {
-    $post = get_post();
-    if (!$post || !has_shortcode($post->post_content, 'sats_reasoning')) { return; }
+/* The fixed address: yoursite.com/sats. It needs no page and no shortcode, and it does not use the theme at all, so
+ * nothing else on the site can get in its way. It runs before WordPress decides the address is a 404. */
+function srp_sats_url() { return home_url('/sats/'); }
+add_action('template_redirect', function () {
+    $req = rtrim((string) wp_parse_url(isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '', PHP_URL_PATH), '/');
+    $base = rtrim((string) wp_parse_url(home_url('/sats'), PHP_URL_PATH), '/');
+    if ($req === '' || strcasecmp($req, $base) !== 0) { return; }
+    status_header(200);
+    nocache_headers();
+    header('Content-Type: text/html; charset=utf-8');
+    $body = srp_app_markup(true, srp_sats_url());
+    echo '<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>Maths practice</title>' . "\n";
+    srp_app_meta(srp_sats_url(), rest_url('sats/v1/manifest') . '?u=sats');
+    wp_print_styles();
+    echo '</head><body class="srp-sats">' . $body;
+    wp_print_footer_scripts();
+    echo '</body></html>';
+    exit;
+}, 0);
+
+function srp_app_meta($url, $manifest) {
     echo '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' . "\n";
     echo '<meta name="theme-color" content="#000000">' . "\n";
     echo '<meta name="mobile-web-app-capable" content="yes">' . "\n";
@@ -255,7 +276,15 @@ add_action('wp_head', function () {
     echo '<meta name="apple-mobile-web-app-title" content="Maths">' . "\n";
     echo '<meta name="apple-mobile-web-app-status-bar-style" content="black">' . "\n";
     echo '<link rel="apple-touch-icon" href="' . esc_url(SRP_URL . 'assets/icon-180.png') . '">' . "\n";
-    echo '<link rel="manifest" href="' . esc_url(rest_url('sats/v1/manifest') . '?p=' . (int) $post->ID) . '">' . "\n";
+    echo '<link rel="manifest" href="' . esc_url($manifest) . '">' . "\n";
+    echo '<style>html,body{background:#000;margin:0}</style>' . "\n";
+}
+
+/* Lets him put the page on the phone's home screen as an app: own icon, no browser bar. */
+add_action('wp_head', function () {
+    $post = get_post();
+    if (!$post || !has_shortcode($post->post_content, 'sats_reasoning')) { return; }
+    srp_app_meta(get_permalink($post), rest_url('sats/v1/manifest') . '?p=' . (int) $post->ID);
 }, 99);
 
 /* --------------------------------------------------------------------- REST */
@@ -293,7 +322,7 @@ add_action('rest_api_init', function () {
 
 function srp_rest_manifest(WP_REST_Request $req) {
     $post = get_post(absint($req->get_param('p')));
-    $url = ($post && $post->post_status === 'publish' && has_shortcode($post->post_content, 'sats_reasoning')) ? get_permalink($post) : home_url('/');
+    $url = $req->get_param('u') === 'sats' ? srp_sats_url() : (($post && $post->post_status === 'publish' && has_shortcode($post->post_content, 'sats_reasoning')) ? get_permalink($post) : srp_sats_url());
     return rest_ensure_response(array(
         'name'             => 'Maths practice',
         'short_name'       => 'Maths',
@@ -895,6 +924,6 @@ add_action('admin_enqueue_scripts', function ($hook) {
     wp_localize_script('sr-admin', 'SRP_ADMIN', array(
         'rest'  => esc_url_raw(rest_url('sats/v1/')),
         'nonce' => wp_create_nonce('wp_rest'),
-        'page'  => get_permalink(get_option('page_on_front')) ?: home_url('/'),
+        'page'  => srp_sats_url(),
     ));
 });
