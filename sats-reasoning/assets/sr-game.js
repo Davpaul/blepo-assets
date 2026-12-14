@@ -7,30 +7,32 @@
   var G = typeof globalThis !== 'undefined' ? globalThis : window;
   var SR = G.SR = G.SR || {};
 
-  var PAL = {
-    r: '#ff5d5d', g: '#4be3a0', b: '#9a6b3a', w: '#f4f6ff', y: '#ffd166', c: '#5ad1ff', d: '#6b3e1f',
-    o: '#ff9f43', k: '#4a5280', p: '#ff8fd0', s: '#c3cce6', v: '#9b7bff', n: '#27346b'
-  };
-  var BG = '#0a1030';
+  /* White squares with crimson detail on black. Each figure is a shape he should be able to name in the paper. */
+  var PAL = { w: '#f2f2f2', r: '#e10600' };
+  var BG = '#000000';
   var IMAGES = [
-    { id: 'rocket', bg: BG, accept: ['rocket', 'spaceship', 'space ship', 'space rocket'], rows: [
-      '.....rr.....', '....rrrr....', '....wwww....', '...wwwwww...', '...wwccww...', '...wwccww...',
-      '...wwwwww...', '..rwwwwwwr..', '.rrwwwwwwrr.', '.rr.wwww.rr.', '.....oo.....', '.....yy.....'] },
-    { id: 'saturn', bg: BG, accept: ['saturn', 'planet', 'ringed planet', 'a planet'], rows: [
-      '....oooo....', '..oooooooo..', '.oooooooooo.', 'oooooooooooo', 'wwwwwwwwwwww', 'wwwwwwwwwwww',
-      'oooooooooooo', '.oooooooooo.', '..oooooooo..', '....oooo....'] },
-    { id: 'ufo', bg: BG, accept: ['ufo', 'flying saucer', 'saucer', 'alien ship', 'spaceship ufo'], rows: [
-      '....cccc....', '...cccccc...', '...cccccc...', '..ssssssss..', 'ssssssssssss', 'syysyysyysyy',
-      '.ssssssssss.', '..y......y..', '.y........y.'] },
-    { id: 'astronaut', bg: BG, accept: ['astronaut', 'spaceman', 'space man', 'cosmonaut'], rows: [
-      '...wwwwww...', '..wwwwwwww..', '..wcccccww..', '..wcccccww..', '..wwwwwwww..', '...wwwwww...',
-      '.wwwwrrwwww.', 'wwwwwrrwwwww', 'ww.wwwwwwwww'.slice(0, 12), 'ww.wwwwww.ww', '...ww....ww.'.slice(0, 12), '...ww....ww.'] },
-    { id: 'moon', bg: BG, accept: ['moon', 'the moon', 'full moon'], rows: [
-      '...ssssss...', '.sssssssssss', 'ssskkssssssss'.slice(0, 12), 'sssskksssskk', 'ssssssssskks', 'ssksssssssss',
-      'sskkssskkssk', 'sssssssskkss', '.sssksssssss', '...ssssss...'] },
-    { id: 'comet', bg: BG, accept: ['comet', 'shooting star', 'asteroid'], rows: [
-      'v...........', '.vv.........', '..vvv.......', '...vvvvwww..', '....vvwwwwww', '.....vwwwwww',
-      '....vvwwwwww', '...vvvvwww..', '..vvv.......', '.vv.........', 'v...........'] }
+    { id: 'triangle', bg: BG, accept: ['triangle', 'isosceles triangle', 'isosceles'], rows: [
+      '.....rr.....', '....wwww....', '....wwww....', '...wwwwww...', '...wwwwww...', '..wwwwwwww..',
+      '..wwwwwwww..', '.wwwwwwwwww.', '.wwwwwwwwww.', 'wwwwwwwwwwww'] },
+    { id: 'arrow', bg: BG, accept: ['arrow', 'an arrow', 'right arrow'], rows: [
+      '......r.....', '......rr....', '......rrr...', 'wwwwwwrrrr..', 'wwwwwwrrrrr.', 'wwwwwwrrrrr.',
+      'wwwwwwrrrr..', '......rrr...', '......rr....', '......r.....'] },
+    { id: 'trapezium', bg: BG, accept: ['trapezium', 'trapezoid'], rows: [
+      '...rrrrrr...', '..wwwwwwww..', '..wwwwwwww..', '.wwwwwwwwww.', '.wwwwwwwwww.', 'wwwwwwwwwwww'] },
+    { id: 'parallelogram', bg: BG, accept: ['parallelogram'], rows: [
+      '.....wwwwwwr', '....wwwwwww.', '...wwwwwww..', '..wwwwwww...', '.wwwwwww....', 'rwwwwww.....'] },
+    { id: 'kite', bg: BG, accept: ['kite'], rows: [
+      '.....ww.....', '....wwww....', '...wwwwww...', '..wwwwwwww..', '...wwwwww...', '....wwww....',
+      '....wwww....', '.....ww.....', '.....ww.....', '.....rr.....'] },
+    { id: 'cross', bg: BG, accept: ['cross', 'plus', 'plus sign', 'a cross'], rows: [
+      '....wwww....', '....wwww....', '....wwww....', 'wwwwrrrrwwww', 'wwwwrrrrwwww', 'wwwwrrrrwwww',
+      '....wwww....', '....wwww....', '....wwww....'] },
+    { id: 'right-angled triangle', bg: BG, accept: ['rightangled triangle', 'right angled triangle', 'right triangle', 'right angle triangle', 'rightangle triangle', 'triangle'], rows: [
+      'r...........', 'ww..........', 'www.........', 'wwww........', 'wwwww.......', 'wwwwww......',
+      'wwwwwww.....', 'wwwwwwww....', 'wwwwwwwww...', 'rrwwwwwwww..'] },
+    { id: 'octagon', bg: BG, accept: ['octagon', 'circle'], rows: [
+      '...wwwwww...', '..wwwwwwww..', '.wwwwwwwwww.', 'wwwwwwwwwwww', 'wwwwrrrrwwww', 'wwwwrrrrwwww',
+      'wwwwwwwwwwww', '.wwwwwwwwww.', '..wwwwwwww..', '...wwwwww...'] }
   ];
   SR.IMAGES = IMAGES;
 
@@ -56,7 +58,7 @@
     /* move on to the next picture (after it has been named or fully revealed) */
     next: function (g) { g.solved.push(SR.game.current(g).id); g.img++; g.n = 0; if (g.img % IMAGES.length === 0) g.laps++; },
     guess: function (g, text) {
-      var t = String(text || '').toLowerCase().replace(/[^a-z ]/g, '').trim();
+      var t = String(text || '').toLowerCase().replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim().replace(/^(a|an|the|its a|it is a|it is an|its an) /, '');
       return SR.game.current(g).accept.indexOf(t) >= 0;
     },
     /* fromN: how many pixels were showing last time. Newly earned ones fade in one after another. */

@@ -3,7 +3,7 @@
   'use strict';
   var SR = window.SR, cfg = window.SRP_ADMIN || {}, root = document.getElementById('srp-admin');
   if (!root) return;
-  var D = null, tab = 'progress', msg = '', templates = SR.templates.slice();
+  var D = null, tab = 'progress', msg = '', templates = SR.templates.filter(function (t) { return !(SR.retired && SR.retired[t.id]); });
 
   function h(tag, attrs) {
     var e = document.createElement(tag), i, c;
@@ -29,7 +29,7 @@
   function refresh(user) {
     return api('admin/overview' + (user ? '?user=' + user : '')).then(function (d) {
       D = d;
-      templates = SR.templates.concat((d.custom || []).filter(function (c) { return !SR.testCustom(c); }).map(SR.customTemplate));
+      templates = SR.templates.filter(function (t) { return !(SR.retired && SR.retired[t.id]); }).concat((d.custom || []).filter(function (c) { return !SR.testCustom(c); }).map(SR.customTemplate));
       draw();
     }).catch(function (e) { root.textContent = 'Could not load: ' + e.message; });
   }
@@ -54,17 +54,27 @@
 
   /* ---- progress ---- */
   function tProgress() {
-    if (D.stuck) {
+    if (D.help && D.help.length) {
       root.appendChild(h('div', { class: 'srp-stuck' },
-        h('p', null, h('strong', null, 'He is stuck: '), D.stuck.title + ' (' + D.stuck.wrong + ' wrong in one lesson, ' + D.stuck.at + '). Practice is paused until you clear this.'),
-        h('p', { class: 'srp-help' }, 'Sit with him and work one through first. Clearing sends that skill back to stage 1 so it rebuilds with support.'),
-        h('button', { class: 'button button-primary', onclick: function () { api('admin/stuck-clear', 'POST', { user: D.user }).then(function () { say('Cleared. Practice is open again.'); return refresh(D.user); }); } }, 'I have helped him, clear it')));
+        h('p', null, h('strong', null, 'Saved for you: '), D.help.length + ' question' + (D.help.length === 1 ? '' : 's') + ' he tapped “I genuinely don’t know how to do this” on. He sees them with the working at the end of his lesson. Go through them with him, then enter your code on his phone, or clear them here.'),
+        D.help.map(function (i) {
+          return h('details', null, h('summary', null, i.at + '  ' + i.title),
+            h('p', { style: 'white-space:pre-line' }, i.text), h('p', null, h('strong', null, 'Answer: '), i.show),
+            h('ol', null, (i.working || []).map(function (l) { return h('li', null, l); })));
+        }),
+        h('p', { class: 'srp-help' }, 'Clearing makes each of these kinds owed: he needs three clean right answers on each before his lesson can finish.'),
+        h('button', { class: 'button button-primary', onclick: function () { api('admin/help-clear', 'POST', { user: D.user }).then(function () { say('Cleared. Each kind is now on his list to prove.'); return refresh(D.user); }); } }, 'We have been through them, clear')));
+    }
+    var hl = ((D.game && D.game.helpLog) || []).slice(-8).reverse();
+    if (hl.length) {
+      root.appendChild(h('div', { class: 'srp-card srp-wide' }, h('strong', null, 'Worked examples shown after ' + (D.settings.help_after || 4) + ' wrong'),
+        h('ul', null, hl.map(function (x) { return h('li', null, new Date(x.at).toLocaleString() + '  ' + x.title); }))));
     }
     var g = D.game || SR.game.fresh(), lv = SR.levelFor(g.xp || 0), days = D.daily || [], n = 0, ok = 0;
     days.forEach(function (d) { n += +d.n; ok += +d.ok; });
     root.appendChild(h('div', { class: 'srp-cards' },
-      stat('Streak (days)', D.streak), stat('Level', lv.level + ' ' + lv.title), stat('Questions, last 30 days', n), stat('Accuracy, last 30 days', pct(ok, n)),
-      stat('Picture', (g.n || 0) + '/' + SR.game.total(g) + ' pixels')));
+      stat('Streak (days)', D.streak), stat('Level', lv.level), stat('Questions, last 30 days', n), stat('Accuracy, last 30 days', pct(ok, n)),
+      stat('Picture', (g.n || 0) + '/' + SR.game.total(g) + ' squares')));
     var rows = days.slice(0, 14).map(function (d) { return h('tr', null, h('td', null, d.d), h('td', null, d.n), h('td', null, d.ok), h('td', null, pct(+d.ok, +d.n)), h('td', null, h('span', { class: 'srp-bar', style: 'width:' + Math.round(100 * d.ok / d.n) + 'px' }))); });
     if (D.settings.money_on) moneyPanel();
     calibration();
@@ -162,45 +172,41 @@
     } catch (e) { return { text: 'Could not generate: ' + e.message, ans: '' }; }
   }
   function tCatalogue() {
-    var meta = SR.meta || {}, cov = SR.coverage || [];
-    var byCode = {};
-    templates.forEach(function (t) { ((meta[t.id] || {}).codes || []).forEach(function (c) { (byCode[c] = byCode[c] || []).push(t); }); });
-    var yes = cov.filter(function (c) { return c[2] === 'yes'; }).length, part = cov.filter(function (c) { return c[2] === 'part'; }).length, no = cov.filter(function (c) { return c[2] === 'no'; }).length;
-    var items = SR.paperItems || [], withFam = items.filter(function (i) { return i.family; }).length, fmt = {};
-    items.forEach(function (i) { fmt[i.format] = (fmt[i.format] || 0) + 1; });
-    var fmtNo = ['tick', 'match', 'draw', 'explain', 'order'].reduce(function (a, k) { return a + (fmt[k] || 0); }, 0);
+    var items = SR.paperItems || [], byType = {}, fams = {}, fmt = {};
+    items.forEach(function (i) { (byType[i.type] = byType[i.type] || []).push(i); fmt[i.format] = (fmt[i.format] || 0) + 1; });
+    templates.forEach(function (t) { var ty = SR.familyType[t.id] || (t.paper === 'spot' ? '_spot' : (t.paper === 'arith' ? '_arith' : '_other')); (fams[ty] = fams[ty] || []).push(t); });
     root.appendChild(h('div', { class: 'srp-note' },
-      h('p', null, h('strong', null, templates.length + ' question types'), ' (families). Each makes endless questions by changing names, objects, numbers and settings.'),
-      h('p', null, h('strong', null, 'Source: '), 'I downloaded the official 2024, 2025 and 2026 Key stage 2 maths Paper 2 and Paper 3 (reasoning) from gov.uk and read all ' + items.length + ' items that I could read. Gov.uk only keeps three years online, so earlier papers were not read. ' + withFam + ' items have a family that practises the same thinking. ' + (items.length - withFam) + ' have none yet, mostly because of how they are answered: ' + fmtNo + ' use ticking, matching, drawing, writing an explanation or putting things in order, which this app cannot take yet.'),
-      h('p', null, 'The ' + cov.length + ' Year 6 content codes come from the DfE Key stage 2 maths test framework. The papers also draw heavily on Year 3 to 5 content, not just Year 6.')));
-    root.appendChild(h('h3', null, 'Coverage checklist'));
-    var rows = cov.map(function (c) {
-      var fam = byCode[c[0]] || [];
-      return h('tr', { class: c[2] === 'yes' ? '' : 'srp-flag' }, h('td', null, c[0]), h('td', null, c[1]), h('td', null, c[2] === 'yes' ? 'Covered' : (c[2] === 'part' ? 'Partly' : 'Not possible')), h('td', null, fam.map(function (t) { return t.title; }).join('; ') || '-'));
+      h('p', null, h('strong', null, 'Source. '), 'Every item in the 14 official Key stage 2 maths reasoning papers (Paper 2 and Paper 3) from 2016, 2017, 2018, 2019, 2024, 2025 and 2026: ' + items.length + ' items. 2024 to 2026 come from gov.uk; 2016 to 2019 are the Standards and Testing Agency originals kept by the Department for Education archive (DERA). There were no tests in 2020 or 2021, and the 2022 and 2023 papers are no longer published officially, so they were not used.'),
+      h('p', null, h('strong', null, SR.types.length + ' kinds of question. '), 'These were built by sorting the real items, not from a curriculum list. The app picks kinds roughly as often as the papers set them. No question text is copied: every question is generated with new numbers and settings, and a test checks no run of eight words matches a paper.'),
+      h('p', null, h('strong', null, 'How the papers are answered: '), Object.keys(fmt).sort(function (a, b) { return fmt[b] - fmt[a]; }).map(function (k) { return k + ' ' + fmt[k]; }).join(', ') + '. The app takes every one of these: typed numbers, several blanks, ticking, matching, ordering, sorting into a table, drawing on a grid or scale, and written explanations.'),
+      SR.retired ? h('p', null, h('strong', null, 'Taken out: '), Object.keys(SR.retired).map(function (k) { return k + ' (' + SR.retired[k] + ')'; }).join(' ')) : null));
+    var groups = [], seenG = {};
+    SR.types.forEach(function (ty) { if (!seenG[ty.group]) { seenG[ty.group] = []; groups.push(ty.group); } seenG[ty.group].push(ty); });
+    groups.forEach(function (g) {
+      root.appendChild(h('h3', null, g));
+      seenG[g].slice().sort(function (a, b) { return (byType[b.id] || []).length - (byType[a.id] || []).length; }).forEach(function (ty) {
+        var its = byType[ty.id] || [], fs = fams[ty.id] || [];
+        root.appendChild(h('details', { class: 'srp-type' },
+          h('summary', null, h('strong', null, ty.name), '  set ' + its.length + ' time' + (its.length === 1 ? '' : 's') + ' · ' + fs.length + ' question famil' + (fs.length === 1 ? 'y' : 'ies')),
+          h('p', { class: 'srp-help' }, ty.looks),
+          h('p', null, h('strong', null, 'In the papers: '), its.map(function (i) { return i.year + ' P' + i.paper + ' Q' + i.q + ' (' + i.format + ', ' + i.codes + '): ' + i.text; }).join('; ') || '-'),
+          familyTable(fs)));
+      });
     });
-    root.appendChild(h('table', null, h('thead', null, h('tr', null, ['Code', 'What it asks for', 'Status', 'Question types'].map(function (x) { return h('th', null, x); }))), h('tbody', rows)));
-    if (SR.notPossible) root.appendChild(h('ul', null, SR.notPossible.map(function (x) { return h('li', null, x); })));
-    root.appendChild(h('h3', null, 'What the real papers ask'));
-    root.appendChild(h('p', { class: 'srp-help' }, 'One row per item in the 2024, 2025 and 2026 reasoning papers. "Practised by" is the closest question type here, which may be only part of the item. A dash means there is none yet.'));
-    root.appendChild(h('table', null, h('thead', null, h('tr', null, ['Paper', 'Q', 'Codes', 'Answered by', 'What it asks', 'Practised by'].map(function (x) { return h('th', null, x); }))),
-      h('tbody', items.map(function (i) {
-        var t = i.family && templates.filter(function (x) { return x.id === i.family; })[0];
-        return h('tr', { class: i.family ? '' : 'srp-flag' }, h('td', null, i.year + ' P' + i.paper), h('td', null, i.q), h('td', null, i.codes), h('td', null, i.format), h('td', null, i.text), h('td', null, t ? t.title : '-'));
-      }))));
-    root.appendChild(h('h3', null, 'Every question type'));
-    var order = templates.slice().sort(function (a, b) { var A = (meta[a.id] || {}).strand || 'zz', B = (meta[b.id] || {}).strand || 'zz'; return A < B ? -1 : A > B ? 1 : (a.tier || 0) - (b.tier || 0); });
-    var body = order.map(function (t) {
-      var m = meta[t.id] || {}, tr = SR.tricks && SR.tricks[t.id], smp = sample(t);
-      var txt = h('td', { class: 'srp-sample' }), a = h('div', { class: 'srp-ans' });
-      function show() { var x = sample(t); txt.firstChild.nodeValue = x.text; a.textContent = 'Answer: ' + x.ans; }
-      txt.appendChild(document.createTextNode(smp.text)); txt.appendChild(a); a.textContent = 'Answer: ' + smp.ans;
-      txt.appendChild(h('button', { class: 'button-link', onclick: show }, 'new sample'));
-      return h('tr', null, h('td', null, h('strong', null, t.title), h('br'), h('small', null, t.id + (t.custom ? ' (custom)' : ''))),
-        h('td', null, m.strand || (t.custom ? 'Custom' : '-')), h('td', null, (m.codes || []).join(', ') || '-'),
-        h('td', null, t.paper === 'spot' ? 'warm-up' : (t.paper === 'arith' ? 'arithmetic ' : '') + 'tier ' + t.tier + (t.minStage ? ', from stage ' + t.minStage : '')),
-        txt, h('td', null, tr ? tr.tag : '-'), h('td', null, items.filter(function (i) { return i.family === t.id; }).map(function (i) { return i.year + ' P' + i.paper + ' Q' + i.q; }).join(', ') || 'not matched to an item'));
+    [['_arith', 'Arithmetic (Paper 1 skills used inside reasoning)'], ['_spot', 'Warm-up: spot the facts'], ['_other', 'Custom']].forEach(function (x) {
+      if (fams[x[0]] && fams[x[0]].length) { root.appendChild(h('h3', null, x[1])); root.appendChild(familyTable(fams[x[0]])); }
     });
-    root.appendChild(h('table', null, h('thead', null, h('tr', null, ['Type', 'Strand', 'Codes', 'Level', 'Live sample', 'The trick', 'Seen in real papers'].map(function (x) { return h('th', null, x); }))), h('tbody', body)));
+  }
+  function familyTable(fs) {
+    return h('table', null, h('thead', null, h('tr', null, ['Family', 'Answered by', 'Live sample', 'The trick'].map(function (x) { return h('th', null, x); }))),
+      h('tbody', null, fs.map(function (t) {
+        var tr = SR.tricks && SR.tricks[t.id], smp = sample(t), txt = h('td', { class: 'srp-sample' }), a = h('div', { class: 'srp-ans' }), body = h('div', { style: 'white-space:pre-line' }, smp.text);
+        txt.appendChild(body); txt.appendChild(a); a.textContent = 'Answer: ' + smp.ans;
+        txt.appendChild(h('button', { class: 'button-link', onclick: function () { var x = sample(t); body.textContent = x.text; a.textContent = 'Answer: ' + x.ans; } }, 'new sample'));
+        var fmtName = '';
+        try { fmtName = SR.makeQuestion(t, 7).fmt || 'number'; } catch (e) { fmtName = '-'; }
+        return h('tr', null, h('td', null, h('strong', null, t.title), h('br'), h('small', null, t.id + ' · tier ' + t.tier)), h('td', null, fmtName), txt, h('td', null, tr ? tr.tag : '-'));
+      })));
   }
 
   /* ---- settings ---- */
@@ -214,10 +220,9 @@
     var form = h('div', { class: 'srp-form' },
       field('Learner account', learner, 'Reminders and the default view use this account. Create a normal WordPress user for him and log in once on his phone.'),
       field('Clean right answers to finish a practice', num('session_len', 1, 3, 30), 'There is no question limit. A clean answer is right first time, unaided, and not marked as a guess. Any kind of question he gets wrong, needs help with, or guesses stays on his list until he gets that same kind right three times cleanly, even across several practices.'),
-      field('Wrong answers on one kind before he is stuck', num('stuck_after', 1, 2, 12), 'At this point practice pauses, you get a notification, and only a grown-up can clear it.'),
-      field('Grown-up code', f.grownup_pin = h('input', { type: 'password', autocomplete: 'new-password', placeholder: s.has_pin ? 'Set (type to change)' : 'Not set' }), 'Four or more digits. He types nothing here. You use it on his phone to clear a stuck question. Without a code you clear it from this dashboard.'),
+      field('Wrong answers on one kind before a worked example', num('help_after', 1, 2, 12), 'At this point the app walks him through a fresh example of that kind, step by step, with the trick. Then he needs three clean right answers on it. You are not needed.'),
+      field('Grown-up code', f.grownup_pin = h('input', { type: 'password', autocomplete: 'new-password', placeholder: s.has_pin ? 'Set (type to change)' : 'Not set' }), 'Four or more digits. He types nothing here. You enter it on his phone after going through the questions he saved with “I don’t know how to do this”. Without a code you clear them from this dashboard.'),
       field('Daily goal (right answers)', num('daily_goal', 1, 1, 60), 'The day counts toward his streak and reminders stop once he has banked this many right answers today.'),
-      field('Look', f.theme = h('select', null, [['space', 'Space'], ['paper', 'Paper']].map(function (o) { return h('option', { value: o[0], selected: s.theme === o[0] ? 'selected' : false }, o[1]); })), 'Reload his phone page after changing this.'),
       field('Time multiplier', num('time_factor', 0.1, 0.5, 3), '1.0 is the standard allowance. Raise it for more time, lower it for less. Time already shrinks as a skill improves.'),
       field('Strict countdown from stage', num('strict_stage', 1, 1, 6), 'From this stage up the clock is hard and the answer is taken when time runs out. 6 turns it off.'),
       field('Arithmetic paper', arith),
@@ -230,7 +235,7 @@
       field('Pence for each right answer', num('money_per', 1, 0, 100), 'Only for answers right first time without help, and not for rushed multiple choice.'),
       field('Daily cap (pence, 0 for none)', num('money_cap', 1, 0, 2000), 'For scale: 30p a day for 21 weeks of daily practice is at most about \u00a344, and usually far less.'),
       field('Level-up bonus (pence)', num('money_levelup', 1, 0, 2000), 'Added each time he reaches a new level. Not counted in the daily cap.'),
-      h('div', { class: 'srp-actions' }, h('button', { class: 'button button-primary', onclick: function () { saveSettings(f, ['learner_id', 'session_len', 'daily_goal', 'time_factor', 'strict_stage', 'arith', 'unlock_all', 'spot_warmup', 'spot_every', 'review_rate', 'long_login', 'money_on', 'money_per', 'money_cap', 'money_levelup', 'theme', 'stuck_after', 'grownup_pin']); } }, 'Save settings')));
+      h('div', { class: 'srp-actions' }, h('button', { class: 'button button-primary', onclick: function () { saveSettings(f, ['learner_id', 'session_len', 'daily_goal', 'time_factor', 'strict_stage', 'arith', 'unlock_all', 'spot_warmup', 'spot_every', 'review_rate', 'long_login', 'money_on', 'money_per', 'money_cap', 'money_levelup', 'help_after', 'grownup_pin']); } }, 'Save settings')));
     root.appendChild(form);
   }
   function saveSettings(f, keys) {

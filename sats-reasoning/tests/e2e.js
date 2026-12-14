@@ -2,6 +2,7 @@
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
+const solveFmt = require('./fmt-helper');
 const srv = http.createServer((req, res) => {
   let f = req.url === '/' ? '/tests/harness.html' : req.url.split('?')[0];
   const p = path.join(root, f);
@@ -24,7 +25,7 @@ const srv = http.createServer((req, res) => {
     return route.fulfill({ json: { ok: true } });
   });
   await page.goto('http://localhost:8765/');
-  await page.waitForSelector('text=mission');
+  await page.waitForSelector('text=Paper readiness');
   await page.waitForTimeout(1100); await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/home.png' });
   await page.click('.sr-launch');
   // spot warm-up: click pieces until a clean round
@@ -45,12 +46,22 @@ const srv = http.createServer((req, res) => {
   await page.click('text=Start the questions');
   const seen = [];
   for (let i = 0; i < 40; i++) {
-    if (await page.locator('text=Lesson complete').count() ) break;
+    await page.waitForTimeout(700); if (await page.locator('h2[aria-label^="Lesson"]').count()) break;
     await page.waitForSelector('.sr-qtext', {timeout: 5000}).catch(async e => { await page.waitForTimeout(1100); await page.screenshot({path:'/tmp/claude-0/s/750673217794/scratchpad/fail.png'}); console.log('failed at q', i, (await page.locator('body').innerText()).slice(0,300)); throw e; });
-    const info = await page.evaluate(() => { const d = window.SR_DEBUG(); return { stage: d.qs.stage, title: d.qs.tpl.title, ans: SR.show(d.qs.q), plain: d.qs.q.answer, steps: d.qs.steps.map(s => s.a), type: d.qs.q.type }; });
+    const info = await page.evaluate(() => { const d = window.SR_DEBUG(); return { fmt: d.qs.q.fmt, stage: d.qs.stage, title: d.qs.tpl.title, ans: SR.show(d.qs.q), plain: d.qs.q.answer, steps: d.qs.steps.map(s => s.a), type: d.qs.q.type }; });
     seen.push(info.stage + ':' + info.title);
     if (i === 0) await page.waitForTimeout(1100); await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/q1.png' });
     const wrong = i === 1; // answer one wrong on purpose
+    if (info.fmt) {
+      seen[seen.length - 1] += ' [' + info.fmt + ']';
+      await page.click('button:text-is("Certain")');
+      if (await page.locator('.sr-planbox').count()) { const k = await page.evaluate(() => { const q = window.SR_DEBUG().qs.q; return Array.from(document.querySelectorAll('.sr-planbox .sr-choice')).findIndex(x => x.textContent === q.plan); }); await page.locator('.sr-planbox .sr-choice').nth(k).click(); }
+      await solveFmt(page, true);
+      if (await page.locator('text=Mine showed these steps').count()) await page.click('text=Mine showed these steps');
+      await page.waitForSelector('.sr-fb h3');
+      await page.click('button:text-matches("Next question|Finish the lesson")');
+      continue;
+    }
     if (i === 0) { // answering without saying how sure must be blocked
       await page.click('text=Show the choices').catch(() => {}); await page.locator('.sr-choice').first().click().catch(() => {});
       if (!(await page.locator('text=First say how sure you are.').count())) throw new Error('confidence gate missing');
@@ -80,9 +91,9 @@ const srv = http.createServer((req, res) => {
     if (i === 1) await page.waitForTimeout(1100); await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/feedback.png' });
     await page.click('button:text-matches("Next question|Finish the lesson")');
   }
-  await page.waitForSelector('text=Lesson complete', {timeout: 5000}).catch(async e => { await page.waitForTimeout(1100); await page.screenshot({path:'/tmp/claude-0/s/750673217794/scratchpad/fail2.png'}); console.log('stuck:', seen.join(' | '), (await page.locator('body').innerText()).slice(0,500)); throw e; });
+  await page.waitForSelector('h2[aria-label^="Lesson"]', {timeout: 5000}).catch(async e => { await page.waitForTimeout(1100); await page.screenshot({path:'/tmp/claude-0/s/750673217794/scratchpad/fail2.png'}); console.log('stuck:', seen.join(' | '), (await page.locator('body').innerText()).slice(0,500)); throw e; });
   await page.waitForTimeout(1100); await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/summary.png' });
-  await page.click('text=Back to mission control');
+  await page.click('button:text-is("Home")');
   await page.waitForSelector('text=Hello');
   await page.waitForTimeout(1100); await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/home2.png', fullPage: true });
   console.log('questions asked:', seen.length);

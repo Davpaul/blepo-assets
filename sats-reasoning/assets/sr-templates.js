@@ -104,7 +104,7 @@
       var cost = a * p1 + b * p2, note = [1000, 2000, 5000].filter(function (n) { return n > cost; })[0];
       var c1 = a * p1, c2 = b * p2;
       return {
-        text: who + ' buys ' + a + ' ' + i1.p + ' at ' + gbp(p1) + ' each and ' + b + ' ' + i2.p + ' at ' + gbp(p2) + ' each. ' + who + ' pays with a £' + note / 100 + ' note. How much change does ' + who + ' get?',
+        text: who + ' buys ' + a + ' ' + i1.p + ' at ' + gbp(p1) + ' each and ' + b + ' ' + i2.p + ' at ' + gbp(p2) + ' each. ' + who + ' ' + r.pick(['hands over', 'uses']) + ' a £' + note / 100 + ' note. ' + r.pick(['How much change is given back?', 'How much money should ' + who + ' get back?', 'What change is due?']),
         answer: mny(note - cost), money: true, prefix: '£',
         plan: 'Work out both costs, add them, then take the total away from £' + note / 100,
         wrongPlans: ['Add the two prices, then take the total away from £' + note / 100, 'Work out both costs and subtract one from the other', 'Work out both costs and add £' + note / 100],
@@ -156,7 +156,7 @@
       var thing = r.pick(['film', 'concert', 'football match', 'swimming lesson', 'school play']);
       var toHour = 60 - sm;
       return {
-        text: 'A ' + thing + ' starts at ' + h12(s) + ' and finishes at ' + h12(e) + '. How many minutes does it last?',
+        text: U.A(thing) + ' ' + thing + ' starts at ' + h12(s) + ' and finishes at ' + h12(e) + '. How many minutes does it last?',
         answer: dur, suffix: ' minutes',
         plan: 'Count on to the next hour, then add the whole hours and the remaining minutes',
         wrongPlans: ['Subtract the hours and the minutes separately and do not carry', 'Work out the hours difference and write that number as minutes', 'Add the start time to the finish time'],
@@ -173,7 +173,7 @@
       var h = r.int(8, 17), m = r.step(5, 55, 5), jh = r.int(1, 3), jm = r.step(10, 55, 5), dep = h * 60 + m, arr = dep + jh * 60 + jm;
       var v = r.pick(['train', 'coach', 'ferry']);
       return {
-        text: 'A ' + v + ' leaves at ' + hhmm(dep) + '. The journey takes ' + jh + ' hour' + (jh > 1 ? 's' : '') + ' and ' + jm + ' minutes. At what time does it arrive? Write the answer in 24-hour time, like 16:25.',
+        text: U.A(v) + ' ' + v + ' leaves at ' + hhmm(dep) + '. The journey takes ' + jh + ' hour' + (jh > 1 ? 's' : '') + ' and ' + jm + ' minutes. At what time does it arrive? Write the answer in 24-hour time, like 16:25.',
         answer: arr, type: 'time',
         plan: 'Add the hours first, then add the minutes and carry over if the minutes pass 60',
         wrongPlans: ['Add ' + (jh * 100 + jm) + ' to ' + hhmm(dep).replace(':', ''), 'Subtract the journey time from the departure time', 'Add the minutes only'],
@@ -225,9 +225,9 @@
       var kg = r.pick([1, 1.5, 2, 2.5, 3]), g = r.pick([150, 200, 250, 300, 120]), n = r.int(3, 7), who = r.name();
       var used = g * n, total = kg * 1000;
       if (used >= total - 100) { n = 3; used = g * n; }
-      var food = r.pick(['flour', 'sugar', 'rice']), ob = r.pick(['cakes', 'loaves', 'batches of biscuits']);
+      var food = r.pick(['flour', 'sugar', 'rice']), ob = r.pick([['cake', 'cakes'], ['loaf', 'loaves'], ['batch of biscuits', 'batches of biscuits']]);
       return {
-        text: who + ' has a ' + kg + ' kg bag of ' + food + '. Each of the ' + ob.replace(/s$/, '') + (ob.indexOf('batches') === 0 ? '' : '') + ' uses ' + g + ' g. ' + who + ' makes ' + n + ' ' + ob + '. How many grams of ' + food + ' are left?',
+        text: who + ' has a bag holding ' + kg + ' kg of ' + food + '. Each ' + ob[0] + ' needs ' + g + ' g. ' + who + ' makes ' + n + ' ' + ob[1] + '. How many grams of ' + food + ' are left?',
         answer: total - used, suffix: ' g',
         plan: 'Change kg to g, work out ' + n + ' × ' + g + ', then subtract',
         wrongPlans: ['Work out ' + n + ' × ' + g + ' and subtract it from ' + kg + ' without changing units', 'Work out ' + kg + ' × ' + n + ', then subtract ' + g, 'Add ' + kg + ' kg and ' + g + ' g'],
@@ -245,7 +245,7 @@
       if (n * c >= m * 100) n = Math.floor((m * 100) / c) - 2;
       var left = m * 100 - n * c, what = r.pick(['ribbon', 'rope', 'string']);
       return {
-        text: who + ' has a ' + m + ' m length of ' + what + '. ' + who + ' cuts off ' + n + ' pieces that are ' + c + ' cm long. How many centimetres of ' + what + ' are left?',
+        text: who + ' has ' + U.a(m) + ' ' + m + ' m length of ' + what + '. ' + who + ' cuts off ' + n + ' pieces that are ' + c + ' cm long. How many centimetres of ' + what + ' are left?',
         answer: left, suffix: ' cm',
         plan: 'Change ' + m + ' m to cm, work out ' + n + ' × ' + c + ', then subtract',
         wrongPlans: ['Work out ' + n + ' × ' + c + ' and subtract it from ' + m, 'Work out ' + m + ' × ' + n + ', then subtract ' + c, 'Add ' + n + ' and ' + c + ', then subtract from ' + m + ' m'],
@@ -263,7 +263,7 @@
       var L = r.int(8, 25), W = r.int(3, L - 1), P = 2 * (L + W), what = r.pick(['rectangle', 'rectangular garden', 'rectangular playground']);
       var unit = what === 'rectangle' ? 'cm' : 'm';
       return {
-        text: 'A ' + what + ' has a perimeter of ' + P + ' ' + unit + '. Its length is ' + L + ' ' + unit + '. What is its width?',
+        text: U.A(what) + ' ' + what + ' has a perimeter of ' + P + ' ' + unit + '. Its length is ' + L + ' ' + unit + '. What is its width?',
         answer: W, suffix: ' ' + unit,
         plan: 'Halve the perimeter, then subtract the length',
         wrongPlans: ['Subtract the length from the perimeter', 'Divide the perimeter by ' + L, 'Subtract ' + L + ' twice from the perimeter and stop'],
@@ -508,7 +508,7 @@
       var svc = r.pick([['taxi', 'mile', 'miles', 'journey'], ['hire company', 'day', 'days', 'hire'], ['plumber', 'hour', 'hours', 'job']]);
       if (!rev) {
         return {
-          text: 'A ' + svc[0] + ' charges ' + gbp(f) + ' plus ' + gbp(rate) + ' for every ' + svc[1] + '. How much does a ' + m + ' ' + svc[1] + ' ' + svc[3] + ' cost?',
+          text: U.A(svc[0]) + ' ' + svc[0] + ' charges ' + gbp(f) + ' plus ' + gbp(rate) + ' for every ' + svc[1] + '. How much does ' + U.a(m) + ' ' + m + ' ' + svc[1] + ' ' + svc[3] + ' cost?',
           answer: mny(cost), money: true, prefix: '£',
           plan: 'Multiply ' + gbp(rate) + ' by ' + m + ', then add the fixed charge',
           wrongPlans: ['Multiply ' + gbp(f) + ' by ' + m + ', then add ' + gbp(rate), 'Add ' + gbp(f) + ' and ' + gbp(rate) + ', then multiply by ' + m, 'Multiply ' + gbp(rate) + ' by ' + m + ' and stop'],
@@ -518,7 +518,7 @@
         };
       }
       return {
-        text: 'A ' + svc[0] + ' charges ' + gbp(f) + ' plus ' + gbp(rate) + ' for every ' + svc[1] + '. ' + who + ' pays ' + gbp(cost) + '. How many ' + svc[2] + ' was the ' + svc[3] + '?',
+        text: U.A(svc[0]) + ' ' + svc[0] + ' charges ' + gbp(f) + ' plus ' + gbp(rate) + ' for every ' + svc[1] + '. ' + who + ' pays ' + gbp(cost) + '. How many ' + svc[2] + ' was the ' + svc[3] + '?',
         answer: m,
         plan: 'Subtract the fixed charge from ' + gbp(cost) + ', then divide by ' + gbp(rate),
         wrongPlans: ['Divide ' + gbp(cost) + ' by ' + gbp(rate) + ' and stop', 'Subtract ' + gbp(rate) + ' from ' + gbp(cost), 'Add ' + gbp(f) + ' to ' + gbp(cost) + ', then divide by ' + gbp(rate)],
@@ -717,7 +717,7 @@
       if (a === b || a % b === 0 || b % a === 0) { a = 6; b = 8; L = 24; }
       var v = r.pick([['Bus A', 'Bus B', 'leaves the station'], ['Light A', 'Light B', 'flashes'], ['Alarm A', 'Alarm B', 'rings']]);
       return {
-        text: v[0] + ' ' + v[2].replace(/s$/, '') + (v[2] === 'leaves the station' ? ' every ' : ' every ') + a + ' minutes. ' + v[1] + ' ' + v[2] + ' every ' + b + ' minutes. They both start at the same time. After how many minutes will they next do it together?',
+        text: v[0] + ' ' + v[2] + ' every ' + a + ' minutes. ' + v[1] + ' ' + v[2] + ' every ' + b + ' minutes. They both start at the same time. After how many minutes will they next do it together?',
         answer: L, suffix: ' minutes',
         plan: 'List the multiples of ' + a + ' and ' + b + ' and find the first one they share',
         wrongPlans: ['Add ' + a + ' and ' + b, 'Work out the biggest number that divides into both ' + a + ' and ' + b, 'Subtract ' + Math.min(a, b) + ' from ' + Math.max(a, b)],

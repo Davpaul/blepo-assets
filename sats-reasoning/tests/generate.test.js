@@ -1,19 +1,14 @@
 // Run: node tests/generate.test.js  (checks every template over many seeds)
-require('../assets/sr-engine.js');
-require('../assets/sr-templates.js');
-require('../assets/sr-templates2.js');
-require('../assets/sr-templates3.js');
-require('../assets/sr-papers.js');
-require('../assets/sr-tricks.js');
-require('../assets/sr-meta.js');
+['engine', 'papers', 'types', 'templates', 'templates2', 'templates3', 'templates4', 'templates5', 'tricks'].forEach((f) => require('../assets/sr-' + f + '.js'));
 const SR = globalThis.SR;
-let bad = 0, n = 0;
+let bad = 0, n = 0, fmtN = 0;
 const fail = (m) => { bad++; console.log('FAIL', m); };
 for (const t of SR.templates) {
   for (let seed = 1; seed <= 400; seed++) {
     n++;
     let q;
     try { q = SR.makeQuestion(t, seed * 31); } catch (e) { fail(t.id + ' ' + seed + ' ' + e.message); continue; }
+    if (q.fmt) { checkFmt(t, q, seed); continue; }
     if (q.kind === 'spot') { if (!q.pieces.some(x => x.rel) || !q.pieces.some(x => !x.rel)) fail(t.id + ' spot pieces'); continue; }
     if (!SR.check(SR.show(q).replace(/[^0-9:.\/\-−]/g, ''), q) && q.type !== 'frac' && !q.show) fail(t.id + ' own answer rejected: ' + SR.show(q));
     if (q.type === 'frac' && !SR.check(q.show, q)) fail(t.id + ' frac rejected ' + q.show);
@@ -31,6 +26,35 @@ for (const t of SR.templates) {
     if (q.answer < 0 && !q.neg && !/−/.test(q.text)) fail(t.id + ' negative answer');
     if (!Number.isInteger(q.answer) && !q.money && !q.type && !q.dec && t.id !== 'ar_decimals' && t.id !== 'ar_percent') fail(t.id + ' non-integer answer ' + q.answer + ' :: ' + q.text);
   }
+}
+/* the key for each answer format must be accepted, and an obviously wrong response refused */
+function keyResp(q) {
+  const f = q.fmt, d = q.draw || {};
+  if (f === 'tick') return q.right.slice();
+  if (f === 'match' || f === 'order') return q.key.slice();
+  if (f === 'sort') return q.key.map((r) => r.slice());
+  if (f === 'fill') return q.accept ? q.example.map(String) : q.blanks.map((b) => b.type === 'sym' ? b.answer : (b.show || String(b.answer)));
+  if (f === 'explain') return { reason: q.rightReason, text: (q.keys || []).map((k) => k[0]).join(' ') + ' because of the numbers here' };
+  if (f === 'draw') {
+    if (d.mode === 'cells' || d.mode === 'points') return d.example ? d.example.map((c) => Array.isArray(c) ? c[0] + ',' + c[1] : c) : (d.key ? d.key.map((c) => c[0] + ',' + c[1]) : null);
+    if (d.mode === 'bars') return d.key.slice();
+    if (d.mode === 'mark' || d.mode === 'ray') return d.key;
+    if (d.mode === 'sectors') return Array.from({ length: d.count }, (_, i) => i);
+  }
+  return null;
+}
+
+function checkFmt(t, q, seed) {
+  fmtN++;
+  const txt = JSON.stringify(q.text) + JSON.stringify(q.working) + JSON.stringify(q.show);
+  if (/NaN|undefined|Infinity|\[object/.test(txt)) fail(t.id + ' bad text: ' + q.text);
+  const k = keyResp(q);
+  if (k === null) return;
+  if (!SR.checkFmt(q, k)) fail(t.id + ' seed ' + seed + ' key refused: ' + JSON.stringify(k) + ' :: ' + q.text.slice(0, 80));
+  if (q.fmt === 'explain' && q.keys && !SR.explainHas(q, k.text)) fail(t.id + ' explain keys');
+  if (q.fmt === 'tick' && SR.checkFmt(q, [])) fail(t.id + ' empty tick accepted');
+  if (q.wrongPlans && q.wrongPlans.length) { const p = SR.planOptions(q, SR.rng(seed)); if (new Set(p.opts).size !== p.opts.length) fail(t.id + ' plan options'); }
+  if (!SR.familyType[t.id]) fail(t.id + ' has no paper type');
 }
 console.log(SR.templates.length + ' templates, ' + n + ' questions checked, ' + bad + ' failures');
 
@@ -61,25 +85,13 @@ SR.update(c, tpl, { correct: true, inTime: true, hinted: false, conf: 1, secs: 1
 SR.update(d, tpl, { correct: true, inTime: true, hinted: false, conf: 3, secs: 10 });
 console.log('wrong+certain p=' + a.p.toFixed(2) + ' vs wrong+think so p=' + b.p.toFixed(2) + ' | right+guess p=' + c.p.toFixed(2) + ' vs right+certain p=' + d.p.toFixed(2));
 if (!(a.p < b.p && c.p < d.p)) { bad++; console.log('FAIL confidence weighting'); }
-/* real paper items */
+/* every type from the papers has practice, and every reasoning family has a type */
 {
   const ids = new Set(SR.templates.map((t) => t.id));
-  SR.paperItems.forEach((i) => { if (i.family && !ids.has(i.family)) fail('paper item ' + i.year + ' P' + i.paper + ' Q' + i.q + ' points at unknown family ' + i.family); });
-  console.log('paper items: ' + SR.paperItems.length + ', with a family: ' + SR.paperItems.filter((i) => i.family).length);
-}
-/* coverage map */
-{
-  const codes = new Set(SR.coverage.map((c) => c[0]));
-  SR.templates.forEach((t) => {
-    const m = SR.meta[t.id];
-    if (!m) { fail('no meta for ' + t.id); return; }
-    m.codes.forEach((c) => { if (!codes.has(c)) fail(t.id + ' uses unknown code ' + c); });
-  });
-  SR.coverage.forEach((c) => {
-    const n = SR.templates.filter((t) => SR.meta[t.id] && SR.meta[t.id].codes.indexOf(c[0]) >= 0).length;
-    if (c[2] !== 'no' && n === 0) fail('code ' + c[0] + ' marked covered but no family');
-    if (c[2] === 'no' && n > 0) fail('code ' + c[0] + ' marked not possible but has family');
-  });
-  console.log('coverage: ' + SR.coverage.filter((c) => c[2] === 'yes').length + ' yes, ' + SR.coverage.filter((c) => c[2] === 'part').length + ' part, ' + SR.coverage.filter((c) => c[2] === 'no').length + ' not possible, of ' + SR.coverage.length);
+  SR.types.forEach((ty) => { if (!SR.templates.some((t) => SR.familyType[t.id] === ty.id && !SR.retired[t.id])) fail('type ' + ty.id + ' has no family'); });
+  SR.templates.forEach((t) => { if (t.paper !== 'spot' && t.paper !== 'arith' && !SR.retired[t.id] && !SR.familyType[t.id]) fail(t.id + ' has no type'); });
+  Object.keys(SR.familyType).forEach((id) => { if (!ids.has(id)) fail('type map names unknown family ' + id); });
+  SR.paperItems.forEach((i) => { if (!SR.typeById[i.type]) fail('paper item ' + i.year + ' P' + i.paper + ' Q' + i.q + ' has unknown type ' + i.type); });
+  console.log('paper items: ' + SR.paperItems.length + ', types: ' + SR.types.length + ', answer-format questions checked: ' + fmtN);
 }
 process.exit(bad ? 1 : 0);

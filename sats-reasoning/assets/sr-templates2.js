@@ -368,7 +368,7 @@
       if (Math.abs(inc * 100 - Math.round(inc * 100)) > 1e-9) return this.gen(r);
       var ans = base + inc;
       return {
-        text: 'A ' + item + ' costs £' + base + '. The price goes up by ' + pc + '%. What is the new price?', answer: ans, money: true, prefix: '£',
+        text: U.A(item) + ' ' + item + ' costs £' + base + '. The price goes up by ' + pc + '%. What is the new price?', answer: ans, money: true, prefix: '£',
         plan: 'Find ' + pc + '% of £' + base + ', then add it on',
         wrongPlans: ['Find ' + pc + '% of £' + base + ' and stop', 'Subtract ' + pc + '% from £' + base, 'Add ' + pc + ' to ' + base],
         wrong: [inc, base - inc, base + pc], steps: [{ q: 'What is ' + pc + '% of £' + base + '?', a: inc, prefix: '£', money: true }],
@@ -650,11 +650,11 @@
       var v = { prism: { faces: n + 2, edges: 3 * n, vertices: 2 * n }, pyramid: { faces: n + 1, edges: 2 * n, vertices: n + 1 } }[kind][prop];
       var name = base + ' ' + kind;
       return {
-        text: 'A ' + name + ' has a base with ' + n + ' sides. How many ' + prop + ' does it have?', answer: v,
+        text: U.A(name) + ' ' + name + ' has a base with ' + n + ' sides. How many ' + prop + ' does it have?', answer: v,
         plan: kind === 'prism' ? 'A prism has two matching ends joined by ' + n + ' rectangles. Count them' : 'A pyramid has one base and ' + n + ' triangles meeting at the top. Count them',
         wrongPlans: ['Just use the number of sides on the base', 'Double the number of sides on the base', 'Add 1 to the number of sides on the base'],
         wrong: uniq([n, 2 * n, n + 1, 3 * n, n + 2], v), steps: [{ q: 'How many sides does the base have?', a: n }],
-        working: ['Base has ' + n + ' sides', 'A ' + name + ' has ' + v + ' ' + prop]
+        working: ['Base has ' + n + ' sides', U.A(name) + ' ' + name + ' has ' + v + ' ' + prop]
       };
     }
   });
@@ -703,7 +703,7 @@
       if (Math.abs(tot * 100 - Math.round(tot * 100)) > 1e-9) return this.gen(r);
       var ans = cents / 100;
       return {
-        text: 'A ' + item + ' costs £' + tot.toFixed(2) + ' and ' + who + ' shares the cost equally between ' + k + ' friends. How much does each friend pay?', answer: ans, money: true, prefix: '£',
+        text: U.A(item) + ' ' + item + ' costs £' + tot.toFixed(2) + ' and ' + who + ' shares the cost equally between ' + k + ' friends. How much does each friend pay?', answer: ans, money: true, prefix: '£',
         plan: 'Divide £' + tot.toFixed(2) + ' by ' + k,
         wrongPlans: ['Multiply £' + tot.toFixed(2) + ' by ' + k, 'Subtract ' + k + ' from £' + tot.toFixed(2), 'Divide ' + k + ' by £' + tot.toFixed(2)],
         wrong: [Math.round(ans * 10) / 100, Math.round(ans * 100 * 10) / 100, tot - k], steps: [{ q: 'What is ' + Math.round(tot * 100) + ' pence divided by ' + k + '?', a: cents }],
@@ -719,20 +719,20 @@
       if (form === 0) {
         var sh = r.pick([['parallelogram', 2], ['rectangle', 2], ['rhombus', 2], ['trapezium', 1], ['kite', 0], ['square', 2]]);
         return {
-          text: 'How many pairs of parallel sides does a ' + sh[0] + ' have?', answer: sh[1],
+          text: 'How many pairs of parallel sides does ' + U.a(sh[0]) + ' ' + sh[0] + ' have?', answer: sh[1],
           plan: 'Picture the ' + sh[0] + ' and count the pairs of sides that never meet',
           wrongPlans: ['Count the number of sides', 'Count the number of right angles', 'Count the number of corners and halve it'],
-          wrong: uniq([4, 1, 3, 0, 2], sh[1]), steps: [{ q: 'How many sides does a ' + sh[0] + ' have?', a: 4 }],
-          working: ['A ' + sh[0] + ' has ' + sh[1] + ' pair' + (sh[1] === 1 ? '' : 's') + ' of parallel sides']
+          wrong: uniq([4, 1, 3, 0, 2], sh[1]), steps: [{ q: 'How many sides does ' + U.a(sh[0]) + ' ' + sh[0] + ' have?', a: 4 }],
+          working: [U.A(sh[0]) + ' ' + sh[0] + ' has ' + sh[1] + ' pair' + (sh[1] === 1 ? '' : 's') + ' of parallel sides']
         };
       }
       var n = r.int(3, 8), names = ['', '', '', 'equilateral triangle', 'square', 'regular pentagon', 'regular hexagon', 'regular heptagon', 'regular octagon'];
       return {
-        text: 'How many lines of symmetry does a ' + names[n] + ' have?', answer: n,
+        text: 'How many lines of symmetry does ' + U.a(names[n]) + ' ' + names[n] + ' have?', answer: n,
         plan: 'A regular shape has as many lines of symmetry as it has sides',
         wrongPlans: ['Half the number of sides', 'Always 2', 'The number of sides plus 1'],
-        wrong: uniq([n - 1, n + 1, 2 * n, Math.max(1, Math.floor(n / 2))], n), steps: [{ q: 'How many sides does a ' + names[n] + ' have?', a: n }],
-        working: ['A ' + names[n] + ' has ' + n + ' sides', 'It has ' + n + ' lines of symmetry']
+        wrong: uniq([n - 1, n + 1, 2 * n, Math.max(1, Math.floor(n / 2))], n), steps: [{ q: 'How many sides does ' + U.a(names[n]) + ' ' + names[n] + ' have?', a: n }],
+        working: [U.A(names[n]) + ' ' + names[n] + ' has ' + n + ' sides', 'It has ' + n + ' lines of symmetry']
       };
     }
   });
@@ -824,7 +824,7 @@
   def({
     id: 'time_24h_timetable', topic: 'Time', tier: 3, title: '24-hour clock and timetables',
     gen: function (r) {
-      var dep = r.int(13, 20) * 60 + r.pick([5, 10, 20, 35, 40, 50]), dur = r.int(65, 215), arr = dep + dur, who = r.name();
+      var dep = r.int(13, 20) * 60 + r.pick([5, 10, 20, 35, 40, 50]), dur = r.int(13, 43) * 5, arr = dep + dur, who = r.name();
       return {
         text: who + ' catches a train that leaves at ' + U.hhmm(dep) + '. The journey takes ' + Math.floor(dur / 60) + ' hour' + (Math.floor(dur / 60) > 1 ? 's' : '') + ' and ' + (dur % 60) + ' minutes. At what time does it arrive? Use the 24-hour clock.', answer: arr % 1440, type: 'time',
         plan: 'Add the hours, then the minutes, to the departure time',

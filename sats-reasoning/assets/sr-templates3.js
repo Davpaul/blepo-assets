@@ -49,7 +49,7 @@
       if ((perKg * g) % 1000) return this.gen(r);
       var ans = R2(perKg * g / 1000 / 100);
       return {
-        text: 'A ' + kg + ' kilogram bag of rice costs ' + gbp(total / 100) + '. What is the cost of ' + g + ' grams of the rice?', answer: ans, money: true, prefix: '£',
+        text: U.A(kg) + ' ' + kg + ' kilogram bag of rice costs ' + gbp(total / 100) + '. How much would ' + g + ' g of the rice cost?', answer: ans, money: true, prefix: '£',
         plan: 'Find the cost of 1 kilogram, then find the cost of ' + g + ' grams as a fraction of a kilogram',
         wrongPlans: ['Multiply ' + gbp(total / 100) + ' by ' + g, 'Divide ' + gbp(total / 100) + ' by ' + g, 'Subtract ' + g + ' from ' + total],
         wrong: [R2(perKg / 100), R2(total / 100 / 10), R2(total / 100 * g / 1000), R2(ans * 2)], steps: [{ q: 'How many pence does 1 kilogram cost?', a: perKg }],
@@ -113,7 +113,7 @@
       var per = r.pick([12, 8, 10, 16, 20]), full = r.int(20, 80), rem = r.int(1, per - 1), N = per * full + rem, sh = U.frac(rem, per), who = r.name();
       var thing = r.pick(['seeds', 'bulbs', 'eggs', 'cards']), box = r.pick(['tray', 'box', 'packet']);
       return {
-        text: who + ' has ' + N + ' ' + thing + ' to put into ' + pl(box) + '. Each ' + box + ' holds ' + per + '. The last ' + box + ' is not full. What fraction of the last ' + box + ' is filled? Give your answer in its simplest form.', answer: rem / per, type: 'frac', show: sh,
+        text: who + ' has ' + N + ' ' + thing + ' to put into ' + pl(box) + '. Each ' + box + ' holds ' + per + '. Every ' + box + ' is filled in turn until there is nothing left. The final ' + box + ' is only partly used. What fraction of that ' + box + ' has ' + thing + ' in it? Give the fraction in its simplest form.', answer: rem / per, type: 'frac', show: sh,
         plan: 'Divide ' + N + ' by ' + per + ' to find the remainder, then write the remainder as a fraction of ' + per,
         wrong: uniq([U.frac(per - rem, per), U.frac(rem, N), rem + '/' + (per + 1), U.frac(rem, per * 2)], sh).slice(0, 3),
         wrongPlans: ['Divide ' + per + ' by ' + N, 'Write the answer to ' + N + ' ÷ ' + per + ' as a decimal', 'Subtract ' + per + ' from ' + N],
@@ -130,7 +130,7 @@
       if (total % box) return this.gen(r);
       var item = r.pick(['loaves', 'pencils', 'toys', 'biscuits']);
       return {
-        text: 'A machine makes ' + U.num(a) + ' ' + item + ' every hour and runs for ' + hrs + ' hours in a day. The ' + item + ' are packed in boxes of ' + box + '. How many boxes are filled in one day?', answer: total / box,
+        text: 'A machine makes ' + U.num(a) + ' ' + item + ' every hour and runs for ' + hrs + ' hours in a day. The ' + item + ' are packed in boxes of ' + box + '. How many full boxes come off the line each day?', answer: total / box,
         plan: 'Multiply to find the total made in a day, then divide by ' + box,
         wrongPlans: ['Divide ' + U.num(a) + ' by ' + box + ' and stop', 'Multiply ' + U.num(a) + ' by ' + box, 'Add ' + hrs + ' to ' + U.num(a)],
         wrong: [a / box, total * box, total / box + hrs, total / box / 10], steps: [{ q: 'How many ' + item + ' are made in one day?', a: total }],
@@ -160,12 +160,12 @@
     gen: function (r) {
       var T = r.pick([200, 400, 500, 680, 800, 600]), pc = r.pick([10, 20, 25, 35, 40, 15]);
       var has = T * pc / 100; if (has !== Math.round(has)) return this.gen(r);
-      var boys = r.int(Math.floor(has / 4), Math.floor(has / 2)), who = r.pick(['a pet dog', 'a bike', 'a library card']);
+      var boys = r.int(Math.floor(has / 4), Math.floor(has / 2)), c = r.pick([['members of a sports club', 'swim', 'swimmers', 'adults', 'children'], ['people at a fair', 'bought a raffle ticket', 'ticket buyers', 'adults', 'children'], ['children at a holiday camp', 'chose archery', 'archers', 'girls', 'boys'], ['runners in a race', 'wore a costume', 'runners in costume', 'adults', 'children']]);
       return {
-        text: pc + '% of the ' + T + ' pupils at a school have ' + who + '. ' + boys + ' of the pupils who have ' + who + ' are boys. How many of the pupils who have ' + who + ' are girls?', answer: has - boys,
-        plan: 'Find ' + pc + '% of ' + T + ', then take away the boys',
+        text: 'There are ' + T + ' ' + c[0] + '. ' + pc + '% of them ' + c[1] + '. Of the ' + c[2] + ', ' + boys + ' are ' + c[3] + '. How many of the ' + c[2] + ' are ' + c[4] + '?', answer: has - boys,
+        plan: 'Find ' + pc + '% of ' + T + ', then take away the ' + c[3],
         wrongPlans: ['Subtract ' + boys + ' from ' + T, 'Find ' + pc + '% of ' + boys, 'Find ' + pc + '% of ' + T + ' and stop'],
-        wrong: [has, T - boys, T - has - boys, boys], steps: [{ q: 'How many pupils have ' + who + '?', a: has }],
+        wrong: [has, T - boys, T - has - boys, boys], steps: [{ q: 'How many ' + c[2] + ' are there?', a: has }],
         working: [pc + '% of ' + T + ' = ' + has, has + ' − ' + boys + ' = ' + (has - boys)]
       };
     }
@@ -177,7 +177,7 @@
       var price = r.pick([12, 15, 18, 24, 27]), n = r.int(200, 700), cost = r.int(8, 40) * 100, share = r.pick([2, 3, 4, 5]);
       var rem = price * n - cost; if (rem <= 0 || rem % share) return this.gen(r);
       return {
-        text: 'A band holds a concert for charity. Tickets cost £' + price + ' each and ' + n + ' tickets are sold. The band pays £' + U.num(cost) + ' to use the hall. They give one-' + ['', '', 'half', 'third', 'quarter', 'fifth'][share] + ' of the money that is left to charity. How much do they give to charity?', answer: rem / share, money: true, prefix: '£',
+        text: 'A band plays a charity concert and sells ' + n + ' tickets at £' + price + ' each. Hiring the venue costs £' + U.num(cost) + '. One-' + ['', '', 'half', 'third', 'quarter', 'fifth'][share] + ' of the money that is left to charity. How much do they give to charity?', answer: rem / share, money: true, prefix: '£',
         plan: 'Work out the takings, take away the hall cost, then find the fraction of what remains',
         wrongPlans: ['Find the fraction of the takings, then take away the hall cost', 'Add the hall cost to the takings', 'Divide the takings by ' + share + ' only'],
         wrong: [rem, price * n / share, price * n / share - cost, rem / share + cost], steps: [{ q: 'How much money do ticket sales make?', a: price * n, money: true, prefix: '£' }, { q: 'How much is left after paying for the hall?', a: rem, money: true, prefix: '£' }],
@@ -207,7 +207,7 @@
     gen: function (r) {
       var a = r.int(2, 8) * 10, b = -r.int(2, 14) * 10, who = r.name(); if ((a + b) % 2) return this.gen(r);
       return {
-        text: 'What number is halfway between ' + a + ' and −' + (-b) + '?', answer: (a + b) / 2, neg: true,
+        text: 'On a number line, which number lies exactly in the middle of ' + a + ' and −' + (-b) + '?', answer: (a + b) / 2, neg: true,
         plan: 'Find the distance between the two numbers, halve it, and count that far from the lower number',
         wrongPlans: ['Halve ' + a + ' and ' + (-b) + ' separately and add', 'Subtract ' + (-b) + ' from ' + a + ' and stop', 'Halve the larger number'],
         wrong: uniq([(a - b) / 2, a - (a - b) / 2 + 10, Math.abs(a + b) / 2 + 10, a / 2], (a + b) / 2), steps: [{ q: 'How far apart are the two numbers?', a: a - b }],
@@ -219,9 +219,9 @@
   def({
     id: 'alg_times_as_heavy', topic: 'Algebra', tier: 4, title: 'Total and "times as much"',
     gen: function (r) {
-      var k = r.pick([2, 3, 4, 5]), a = r.int(2, 20) * 10, T = a * (k + 1), who = r.name(), unit = r.pick(['grams', 'pounds', 'litres']);
+      var k = r.pick([2, 3, 4, 5]), a = r.int(2, 20) * 10, T = a * (k + 1), who = r.name(), unit = r.pick(['grams', 'kilograms']), pair = r.pick([['parcel', 'a big parcel', 'a small parcel'], ['bag', 'a bag of potatoes', 'a bag of carrots'], ['suitcase', 'the red suitcase', 'the blue suitcase']]);
       return {
-        text: 'Box B is ' + k + ' times as heavy as Box A. The total mass of both boxes is ' + U.num(T) + ' ' + unit + '. What is the mass of Box A?', answer: a, suffix: ' ' + unit,
+        text: pair[1][0].toUpperCase() + pair[1].slice(1) + ' weighs ' + k + ' times as much as ' + pair[2] + '. Together they weigh ' + U.num(T) + ' ' + unit + '. How heavy is ' + pair[2] + '?', answer: a, suffix: ' ' + unit,
         plan: 'Box A is 1 share and Box B is ' + k + ' shares, so divide the total by ' + (k + 1),
         wrongPlans: ['Divide the total by ' + k, 'Divide the total by 2', 'Subtract ' + k + ' from the total'],
         wrong: [T / k, T / 2, a * k, T - k], steps: [{ q: 'How many equal shares are there in total?', a: k + 1 }],
@@ -302,10 +302,10 @@
   def({
     id: 'num_place_add', topic: 'Number and place value', tier: 2, title: 'More or less by a place value',
     gen: function (r) {
-      var n = r.int(1200000, 8999999), unit = r.pick([[1000, 'thousand'], [10000, 'ten thousand'], [100000, 'hundred thousand'], [100, 'hundred']]), k = r.int(1, 9), more = r.chance(0.5);
+      var n = r.int(1200000, 8800000), unit = r.pick([[1000, 'thousand'], [10000, 'ten thousand'], [100000, 'hundred thousand'], [100, 'hundred']]), k = r.int(1, 9), more = r.chance(0.5);
       var ans = n + (more ? 1 : -1) * k * unit[0], word = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][k];
       return {
-        text: 'What is ' + word + ' ' + unit[1] + ' ' + (more ? 'more' : 'less') + ' than ' + U.num(n) + '?', answer: ans,
+        text: 'What is ' + U.num(k * unit[0]) + ' ' + (more ? 'more' : 'less') + ' than ' + U.num(n) + '?', answer: ans,
         plan: (more ? 'Add ' : 'Take away ') + U.num(k * unit[0]) + ', changing only the digit in the ' + unit[1] + ' column and any digits it carries into',
         wrongPlans: ['Change the last digit only', 'Change the digit in the next column along', 'Multiply by ' + k],
         wrong: [n + (more ? 1 : -1) * k * unit[0] * 10, n + (more ? 1 : -1) * k * unit[0] / 10, n + (more ? 1 : -1) * k, n - (more ? 1 : -1) * k * unit[0]], steps: [{ q: 'How much is ' + word + ' ' + unit[1] + ' in figures?', a: k * unit[0] }],
@@ -320,7 +320,7 @@
       var m1 = r.int(280, 410) / 100, m2 = r.int(55, 80) / 10, v = r.pick([1, 10]);
       var a = Math.round(100 * m1 * 100) / 100, b = Math.round(10 * m2 * 100) / 100, ans = Math.round(Math.abs(a - b) * 100) / 100;
       return {
-        text: 'The mass of a 1p coin is ' + m1 + ' g. The mass of a 10p coin is ' + m2 + ' g. What is the difference in mass between £1 in 1p coins and £1 in 10p coins?', answer: ans, dec: true, suffix: ' g',
+        text: 'One 1p coin weighs ' + m1 + ' g and one 10p coin weighs ' + m2 + ' g. ' + r.name() + ' has £1 made only of 1p coins. ' + r.name() + ' has £1 made only of 10p coins. How much heavier is the pile of 1p coins?', answer: ans, dec: true, suffix: ' g',
         plan: 'Work out how many of each coin make £1, find each mass, then subtract',
         wrongPlans: ['Subtract the two coin masses', 'Multiply both coin masses by 100', 'Add the two masses'],
         wrong: [Math.round(Math.abs(m1 - m2) * 100) / 100, Math.round(a + b), Math.round(Math.abs(100 * m1 - 100 * m2) * 100) / 100, a], steps: [{ q: 'How many 1p coins make £1?', a: 100 }, { q: 'How many 10p coins make £1?', a: 10 }],
@@ -348,7 +348,7 @@
     gen: function (r) {
       var a = r.int(3, 6), b = r.int(2, 4), pa = r.int(20, 60), pb = r.int(45, 150), total = a * pa + b * pb, it = r.pick([['oranges', 'pineapples'], ['pens', 'rulers'], ['buns', 'pies']]);
       return {
-        text: a + ' ' + it[0] + ' and ' + b + ' ' + it[1] + ' cost ' + gbp(total / 100) + ' altogether. ' + it[0][0].toUpperCase() + it[0].slice(1) + ' cost ' + pa + 'p each. What is the cost of one of the ' + it[1] + '?', answer: pb / 100, money: true, prefix: '£',
+        text: a + ' ' + it[0] + ' and ' + b + ' ' + it[1] + ' cost ' + gbp(total / 100) + ' altogether. ' + it[0][0].toUpperCase() + it[0].slice(1) + ' are ' + pa + 'p each. How much is one of the ' + it[1] + '?', answer: pb / 100, money: true, prefix: '£',
         plan: 'Work out what the ' + it[0] + ' cost, take that from the total, then divide by ' + b,
         wrongPlans: ['Divide the total by ' + (a + b), 'Subtract ' + pa + ' from the total', 'Multiply the total by ' + b],
         wrong: [R2((total - pa) / 100 / b), R2(total / 100 / (a + b)), R2((total - a * pa) / 100), R2(total / 100 / b)], steps: [{ q: 'How many pence do the ' + it[0] + ' cost altogether?', a: a * pa }, { q: 'How many pence are left for the ' + it[1] + '?', a: total - a * pa }],
@@ -362,7 +362,7 @@
     gen: function (r) {
       var n = r.pick([10, 12, 15, 20, 24]), t = r.int(20, 55), f = r.int(8, 22), hot = r.int(30, 90), total = n * (t + f + hot);
       return {
-        text: 'The total cost of a school trip for ' + n + ' pupils is £' + U.num(total) + '. The total includes travel, food and a hotel. For one pupil the travel cost is £' + t + ' and the food cost is £' + f + '. How much is the hotel cost for one pupil?', answer: hot, money: true, prefix: '£',
+        text: 'A school trip for ' + n + ' pupils costs £' + U.num(total) + '. The total includes travel, food and a hotel. Per pupil, travel is £' + t + ' and food is £' + f + '. What does the hotel come to per pupil?', answer: hot, money: true, prefix: '£',
         plan: 'Divide the total by ' + n + ' to get the cost for one pupil, then subtract the travel and food',
         wrongPlans: ['Subtract £' + t + ' and £' + f + ' from £' + U.num(total) + ' and stop', 'Multiply the travel and food by ' + n, 'Add £' + t + ' and £' + f],
         wrong: [total - t - f, t + f, total / n, (total - t - f) / 2], steps: [{ q: 'How much does the whole trip cost for one pupil?', a: total / n, money: true, prefix: '£' }],
@@ -420,9 +420,9 @@
   def({
     id: 'ops_between_readings', topic: 'Four operations', tier: 3, title: 'Change between two readings',
     gen: function (r) {
-      var cap = r.pick([1000, 1250, 1500, 2000]), at1 = r.int(5, 9) * 100 + r.int(0, 8) * 10, empty = r.int(2, 8) * 10, at2 = cap - empty; if (at2 <= at1) return this.gen(r);
+      var ctx = r.pick([['A car park has ', 'spaces'], ['A cinema has ', 'seats'], ['A stadium stand has ', 'seats'], ['A campsite has ', 'pitches']]), t1 = r.pick(['9 am', '10 am', '6 pm']), t2 = t1 === '9 am' ? '11 am' : (t1 === '10 am' ? 'noon' : '7:30 pm'), cap = r.pick([1000, 1250, 1500, 2000]), at1 = r.int(5, 9) * 100 + r.int(0, 8) * 10, empty = r.int(2, 8) * 10, at2 = cap - empty; if (at2 <= at1) return this.gen(r);
       return {
-        text: 'A hall has ' + U.num(cap) + ' seats. At 7 pm, ' + at1 + ' seats are filled. At 8 pm there are ' + empty + ' empty seats. How many more seats were filled between 7 pm and 8 pm?', answer: at2 - at1,
+        text: ctx[0] + U.num(cap) + ' ' + ctx[1] + '. At ' + t1 + ', ' + at1 + ' are taken. By ' + t2 + ' only ' + empty + ' are free. How many more ' + ctx[1] + ' were taken between ' + t1 + ' and ' + t2 + '?', answer: at2 - at1,
         plan: 'Turn the empty seats at 8 pm into filled seats, then subtract the 7 pm number',
         wrongPlans: ['Subtract ' + empty + ' from ' + at1, 'Subtract ' + at1 + ' from ' + U.num(cap), 'Add ' + at1 + ' and ' + empty],
         wrong: [cap - at1, at1 + empty, at2, at1 - empty], steps: [{ q: 'How many seats are filled at 8 pm?', a: at2 }],
@@ -453,7 +453,7 @@
     gen: function (r) {
       var d = r.pick([4, 5, 6, 8]), n = r.int(1, d - 2), rest = d - n, per = r.int(2, 9), left = rest * per, whole = d * per, who = r.names(2);
       return {
-        text: 'A class votes for a captain. ' + n + '/' + d + ' of the class vote for ' + who[0] + '. The remaining ' + left + ' pupils vote for ' + who[1] + '. How many pupils are in the class?', answer: whole,
+        text: r.pick(['In a school council election', 'In a vote for a team captain', 'In a vote for a class name']) + ', ' + n + '/' + d + ' of the children choose ' + who[0] + '. Everybody else, ' + left + ' children, choose ' + who[1] + '. How many children voted?', answer: whole,
         plan: 'Work out what fraction is left, find the value of one part, then multiply by ' + d,
         wrongPlans: ['Add ' + left + ' and ' + n, 'Multiply ' + left + ' by ' + n + '/' + d, 'Divide ' + left + ' by ' + d],
         wrong: [left + n, left * d, left / d, whole - per], steps: [{ q: 'How many ' + d + 'ths are left for ' + who[1] + '?', a: rest }, { q: 'How many pupils is one ' + d + 'th?', a: per }],

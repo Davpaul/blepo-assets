@@ -49,7 +49,10 @@
       return n + (s[(v - 20) % 10] || s[v] || s[0]);
     },
     frac: function (n, d) { var g = gcd(n, d); return (n / g) + '/' + (d / g); },
-    round2: function (x) { return Math.round(x * 100) / 100; }
+    round2: function (x) { return Math.round(x * 100) / 100; },
+    /* 'a' or 'an' for the word or number that follows */
+    a: function (w) { w = String(w).trim(); return (/^(8|11|18|8\d)(\D|$)|^[aeiou]/i.test(w) && !/^(one|uni|use|eu)/i.test(w)) ? 'an' : 'a'; },
+    A: function (w) { var x = SR.util.a(w); return x[0].toUpperCase() + x.slice(1); }
   };
 
   /* ---------- seeded random ---------- */
@@ -123,7 +126,7 @@
     if (item.money) s = v.toFixed(2);
     else s = String(Math.round(v * 1e6) / 1e6);
     s = s.replace(/^-/, '−');
-    if (!item.money && Math.abs(v) >= 10000) s = SR.util.num(v);
+    if (!item.money && Math.abs(v) >= 1000 && !item.plain) s = SR.util.num(v).replace(/^-/, '−');
     return (item.prefix || '') + s + (item.suffix || '');
   };
 
@@ -167,8 +170,63 @@
   };
 
   /* ---------- question generation ---------- */
+  /* ---------- answer formats beyond a single number ----------
+   * q.fmt: tick | match | order | fill | sort | draw | explain. Each format carries its own key.
+   * resp is what the screen collected; see SR.checkFmt. */
+  function sameSet(a, b) {
+    if (a.length !== b.length) return false;
+    var s = {}; a.forEach(function (x) { s[String(x)] = 1; });
+    return b.every(function (x) { return s[String(x)]; });
+  }
+  SR.sameSet = sameSet;
+  SR.checkFmt = function (q, resp) {
+    if (resp === null || resp === undefined) return false;
+    var f = q.fmt;
+    if (f === 'tick') return sameSet(resp, q.right);
+    if (f === 'match') return q.key.every(function (k, i) { return resp[i] === k; });
+    if (f === 'order') return q.key.length === resp.length && q.key.every(function (k, i) { return resp[i] === k; });
+    if (f === 'sort') return q.key.every(function (row, i) { return row.every(function (v, j) { return !!(resp[i] && resp[i][j]) === !!v; }); });
+    if (f === 'fill') {
+      if (resp.some(function (v) { return String(v).trim() === ''; })) return false;
+      if (q.accept) { var nums = resp.map(function (v, i) { return q.blanks[i].type === 'sym' ? String(v).trim() : SR.parseNumber(v); }); return nums.indexOf(null) < 0 && !!q.accept(nums); }
+      return q.blanks.every(function (b, i) { return b.type === 'sym' ? normSym(resp[i]) === normSym(b.answer) : SR.check(resp[i], b); });
+    }
+    if (f === 'draw') {
+      var d = q.draw;
+      if (d.mode === 'cells' || d.mode === 'points') {
+        if (d.accept) return !!d.accept(resp);
+        if (d.count !== undefined) return resp.length === d.count;
+        return sameSet(resp, d.key.map(function (c) { return c[0] + ',' + c[1]; }));
+      }
+      if (d.mode === 'bars') return d.key.every(function (v, i) { return Math.abs((resp[i] || 0) - v) < 1e-9; });
+      if (d.mode === 'mark' || d.mode === 'ray') return typeof resp === 'number' && Math.abs(resp - d.key) <= (d.tol || 0) + 1e-9;
+      if (d.mode === 'sectors') return resp.length === d.count;
+      return false;
+    }
+    if (f === 'explain') return resp.reason === q.rightReason;
+    return false;
+  };
+  function normSym(s) { return String(s).replace(/\s+/g, '').replace('≤', '<=').replace('≥', '>='); }
+  /* Does a written explanation mention what a good answer must mention? keys: [[alternatives], ...] */
+  SR.explainHas = function (q, text) {
+    var t = ' ' + String(text || '').toLowerCase().replace(/,/g, '') + ' ';
+    return (q.keys || []).every(function (alts) { return alts.some(function (a) { return t.indexOf(String(a).toLowerCase()) >= 0; }); });
+  };
+  function validFmt(q) {
+    var f = q.fmt;
+    if (typeof q.show !== 'string' || !q.show) return false;
+    if (f === 'tick') return Array.isArray(q.opts) && q.opts.length >= 2 && Array.isArray(q.right) && q.right.length >= 1 && q.right.every(function (i) { return i >= 0 && i < q.opts.length; });
+    if (f === 'match') return Array.isArray(q.left) && Array.isArray(q.rightOpts) && q.key.length === q.left.length && q.key.every(function (k) { return k >= 0 && k < q.rightOpts.length; });
+    if (f === 'order') return Array.isArray(q.opts) && q.key.length === q.opts.length && sameSet(q.key, q.opts.map(function (x, i) { return i; }));
+    if (f === 'sort') return Array.isArray(q.opts) && Array.isArray(q.cats) && q.key.length === q.opts.length;
+    if (f === 'fill') return Array.isArray(q.blanks) && q.blanks.length >= 1 && (q.accept ? typeof q.example === 'object' && q.accept(q.example) : q.blanks.every(function (b) { return b.type === 'sym' ? !!b.answer : typeof b.answer === 'number' && isFinite(b.answer); }));
+    if (f === 'draw') return !!q.draw && !!q.draw.mode;
+    if (f === 'explain') return Array.isArray(q.reasons) && q.reasons.length >= 2 && q.rightReason >= 0 && q.rightReason < q.reasons.length && typeof q.model === 'string';
+    return false;
+  }
   SR.valid = function (q) {
     if (!q || typeof q.text !== 'string' || typeof q.plan !== 'string') return false;
+    if (q.fmt) return validFmt(q) && Array.isArray(q.working);
     if (q.type === 'frac') return typeof q.show === 'string' && typeof q.answer === 'number' && isFinite(q.answer);
     if (typeof q.answer !== 'number' || !isFinite(q.answer)) return false;
     return (q.steps || []).every(function (s) { return typeof s.a === 'number' && isFinite(s.a); });
@@ -242,7 +300,8 @@
   /* res: {correct, inTime, hinted, secs} ; returns 'up' | 'down' | 'master' | null */
   SR.update = function (st, tpl, res, now) {
     now = now || Date.now();
-    var prior = SR.effectiveP(st, now), g = GUESS[st.stage] || 0.02, post, changed = null;
+    var prior = SR.effectiveP(st, now), g = tpl.guess !== undefined ? tpl.guess : (GUESS[st.stage] || 0.02), post, changed = null;
+    if (tpl.guess !== undefined && st.stage === 1) g = Math.max(g, 0.02);
     post = res.correct
       ? prior * (1 - SLIP) / (prior * (1 - SLIP) + (1 - prior) * g)
       : prior * SLIP / (prior * SLIP + (1 - prior) * (1 - g));
@@ -311,6 +370,7 @@
     var disabled = settings.disabled || [];
     return templates.filter(function (t) {
       if (disabled.indexOf(t.id) >= 0) return false;
+      if (SR.retired && SR.retired[t.id]) return false;
       if (t.paper === 'spot') return false;
       if (t.paper === 'arith') return arith;
       return t.tier <= maxTier;
@@ -341,7 +401,13 @@
         if (st.mastered) w *= 0.4;
       }
       w *= 1 + 0.15 * t.tier;
-      if (t.id === ctx.lastTid) w *= 0.05;
+      /* weight by how often this type of question has been set in real papers, shared between the
+         families that practise it so a type with many families is not over-served */
+      if (SR.familyType && SR.typeWeight && t.paper !== 'arith') {
+        var ty = SR.familyType[t.id];
+        if (ty) w *= SR.typeWeight(ty) * 3 / Math.max(3, (SR.typeSize && SR.typeSize[ty]) || 3);
+      }
+      if (t.id === ctx.lastTid) w *= avail.length > 1 ? 0 : 1;
       else if (t.topic === ctx.lastTopic) w *= 0.4;
       return w;
     });
@@ -363,12 +429,11 @@
   };
 
   /* ---------- levels ---------- */
-  SR.LEVELS = ['Cadet', 'Navigator', 'Pilot', 'Flight Lead', 'Astronaut', 'Mission Specialist',
-    'Commander', 'Captain', 'Fleet Admiral', 'Galactic Legend'];
+  SR.LEVELS = [];
   SR.levelFor = function (xp) {
     var lvl = 1, need = 15, floor = 0;
     while (xp >= floor + need && lvl < 30) { floor += need; lvl++; need = 15 + 5 * (lvl - 1); }
-    return { level: lvl, title: SR.LEVELS[Math.min(lvl - 1, SR.LEVELS.length - 1)], into: xp - floor, need: need };
+    return { level: lvl, title: 'Level ' + lvl, into: xp - floor, need: need };
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = SR;
