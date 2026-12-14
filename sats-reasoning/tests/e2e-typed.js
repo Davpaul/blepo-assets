@@ -10,14 +10,14 @@ const srv = http.createServer((req, res) => { let f = req.url === '/' ? '/tests/
   const money = { earned: 0, paid: 0, today: 0, cap: 30 };
   await page.route('**/wp-json/sats/v1/**', r => {
     const u = r.request().url();
-    if (u.endsWith('/state')) return r.fulfill({ json: { settings: { money_on: true, session_len: 3, daily_goal: 3, spot_warmup: false, strict_stage: 6, unlock_all: true }, mastery: {}, game: null, custom: [], stats: { today: 0 }, money } });
+    if (u.endsWith('/state')) return r.fulfill({ json: { settings: { money_on: true, session_len: 2, daily_goal: 3, spot_warmup: false, strict_stage: 6, unlock_all: true }, mastery: {}, game: null, custom: [], stats: { today: 0 }, money } });
     if (u.endsWith('/attempt')) { const d = r.request().postDataJSON(); saved.push(d.attempt); if (d.attempt.correct && !d.attempt.hinted) { money.earned++; money.today++; } return r.fulfill({ json: { ok: true, money } }); }
     return r.fulfill({ json: { ok: true } });
   });
-  await page.goto('http://localhost:8768/'); await page.waitForSelector('text=Start today');
+  await page.goto('http://localhost:8768/'); await page.waitForSelector('.sr-launch');
   // put every skill at stage 3 so answers are typed
   await page.evaluate(() => { const S = window.SR_DEBUG().S; S.templates.forEach(t => { S.mastery[t.id] = SR.newState(t, {}, []); S.mastery[t.id].stage = Math.max(3, SR.minStage(t)); S.mastery[t.id].att = 5; }); });
-  await page.click('text=Start today');
+  await page.click('.sr-launch');
   // Q1: wrong, then right on second go
   await page.waitForSelector('.sr-qtext');
   const q1 = await page.evaluate(() => { const d = window.SR_DEBUG(); return { ans: d.qs.q.answer, est: !!d.qs.q.estimate, title: d.qs.tpl.title }; });
@@ -41,7 +41,7 @@ const srv = http.createServer((req, res) => { let f = req.url === '/' ? '/tests/
   await page.waitForSelector('.sr-qtext');
   const q3 = await page.evaluate(() => window.SR_DEBUG().qs.q.answer);
   await page.click('button:text-is("Guessing")'); await page.fill('.sr-input', String(q3)); await page.click('text=Check');
-  await page.waitForSelector('text=you were guessing'); await page.click('text=Finish');
+  await page.waitForSelector('text=you were guessing'); await page.click('button:text-matches("Next question|Finish the lesson")');
   await page.waitForSelector('text=Saved up');
   console.log('first title:', q1.title, '| estimation:', q1.est, '| trick tag shown:', trick > 0);
   console.log('attempts:', saved.map(a => `conf${a.conf}/${a.correct ? 'right' : 'wrong'}/${a.hinted ? 'helped' : 'clean'}`).join(', '));

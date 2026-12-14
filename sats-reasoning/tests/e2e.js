@@ -19,14 +19,14 @@ const srv = http.createServer((req, res) => {
   const mastery = {}; const money = { earned: 0, paid: 0, today: 0, cap: 30 };
   await page.route('**/wp-json/sats/v1/**', async route => {
     const u = route.request().url();
-    if (u.endsWith('/state')) return route.fulfill({ json: { settings: { money_on: true, session_len: 6, daily_goal: 6, time_factor: 1, strict_stage: 4, arith: 'auto', disabled: [], spot_warmup: true, spot_every: 1, review_rate: 0.15 }, mastery, game: null, custom: [], stats: { today: 0, streak: 0 }, money: { earned: 0, paid: 0, today: 0, cap: 30 } } });
+    if (u.endsWith('/state')) return route.fulfill({ json: { settings: { money_on: true, session_len: 6, daily_goal: 6, time_factor: 1, strict_stage: 4, arith: 'auto', disabled: [], spot_warmup: true, spot_every: 1, review_rate: 0.15 }, mastery, game: null, custom: [], stats: { today: 0, ok: 0, streak: 3, history: Array.from({length:14},(_,i)=>({d:new Date(Date.now()-(13-i)*864e5).toISOString().slice(0,10),n:i%3?8:0,ok:i%3?(i%5)+4:0,met:i%3&&((i%5)+4)>=6})) }, money: { earned: 0, paid: 0, today: 0, cap: 30 } } });
     if (u.endsWith('/attempt')) { const b = route.request().postDataJSON(); attempts.push(b.attempt); mastery[b.tid] = b.mastery; money.earned += b.attempt.correct && !b.attempt.hinted ? 1 : 0; money.today = money.earned; return route.fulfill({ json: { ok: true, money } }); }
     return route.fulfill({ json: { ok: true } });
   });
   await page.goto('http://localhost:8765/');
-  await page.waitForSelector('text=Start today');
+  await page.waitForSelector('text=mission');
   await page.waitForTimeout(1100); await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/home.png' });
-  await page.click('text=Start today');
+  await page.click('.sr-launch');
   // spot warm-up: click pieces until a clean round
   let spotTries = 0;
   for (;;) {
@@ -44,7 +44,8 @@ const srv = http.createServer((req, res) => {
   await page.waitForTimeout(1100); await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/spot-ok.png' });
   await page.click('text=Start the questions');
   const seen = [];
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 40; i++) {
+    if (await page.locator('text=Mission complete').count() || await page.locator('text=Mission ended').count()) break;
     await page.waitForSelector('.sr-qtext', {timeout: 5000}).catch(async e => { await page.waitForTimeout(1100); await page.screenshot({path:'/tmp/claude-0/s/750673217794/scratchpad/fail.png'}); console.log('failed at q', i, (await page.locator('body').innerText()).slice(0,300)); throw e; });
     const info = await page.evaluate(() => { const d = window.SR_DEBUG(); return { stage: d.qs.stage, title: d.qs.tpl.title, ans: SR.show(d.qs.q), plain: d.qs.q.answer, steps: d.qs.steps.map(s => s.a), type: d.qs.q.type }; });
     seen.push(info.stage + ':' + info.title);
@@ -77,13 +78,14 @@ const srv = http.createServer((req, res) => {
     }
     await page.waitForSelector('text=/Correct|Not quite|Time is up/');
     if (i === 1) await page.waitForTimeout(1100); await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/feedback.png' });
-    await page.click(i === 5 ? 'text=Finish' : 'text=Next question');
+    await page.click('button:text-matches("Next question|Finish the lesson")');
   }
-  await page.waitForSelector('text=Practice finished', {timeout: 5000}).catch(async e => { await page.waitForTimeout(1100); await page.screenshot({path:'/tmp/claude-0/s/750673217794/scratchpad/fail2.png'}); console.log('stuck:', seen.join(' | '), (await page.locator('body').innerText()).slice(0,500)); throw e; });
+  await page.waitForSelector('text=/Mission (complete|ended)/', {timeout: 5000}).catch(async e => { await page.waitForTimeout(1100); await page.screenshot({path:'/tmp/claude-0/s/750673217794/scratchpad/fail2.png'}); console.log('stuck:', seen.join(' | '), (await page.locator('body').innerText()).slice(0,500)); throw e; });
   await page.waitForTimeout(1100); await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/summary.png' });
-  await page.click('text=Back to home');
+  await page.click('text=Back to mission control');
   await page.waitForSelector('text=Hello');
   await page.waitForTimeout(1100); await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/home2.png', fullPage: true });
+  console.log('questions asked:', seen.length);
   console.log('stages seen:', seen.join(' | '));
   console.log('attempts saved:', attempts.length, 'correct:', attempts.filter(a => a.correct).length, 'spot tries:', spotTries);
   console.log('errors:', errors.length ? errors : 'none');

@@ -8,21 +8,29 @@
   var SR = G.SR = G.SR || {};
 
   var PAL = {
-    r: '#d62828', g: '#2a9d3c', b: '#7a4a21', w: '#f5f5f5', y: '#f4c430', c: '#4cc9f0', d: '#6b3e1f',
-    o: '#e9852b', k: '#111111', p: '#f48fb1'
+    r: '#ff5d5d', g: '#4be3a0', b: '#9a6b3a', w: '#f4f6ff', y: '#ffd166', c: '#5ad1ff', d: '#6b3e1f',
+    o: '#ff9f43', k: '#4a5280', p: '#ff8fd0', s: '#c3cce6', v: '#9b7bff', n: '#27346b'
   };
+  var BG = '#0a1030';
   var IMAGES = [
-    { id: 'apple', bg: '#e8f1f8', accept: ['apple'], rows: [
-      '....b...', '...bgg..', '.rrrrrr.', 'rwrrrrrr', 'rrrrrrrr', 'rrrrrrrr', '.rrrrrr.', '..r..r..'] },
-    { id: 'house', bg: '#cfeaf7', accept: ['house', 'home', 'cottage'], rows: [
-      '....rr....', '...rrrr...', '..rrrrrr..', '.rrrrrrrr.', 'rrrrrrrrrr',
-      '.yyyyyyyy.', '.yccyyccy.', '.yccyyccy.', '.yyyddyyy.', '.yyyddyyy.'] },
-    { id: 'rocket', bg: '#0b1d3a', accept: ['rocket', 'spaceship', 'space ship', 'space rocket'], rows: [
+    { id: 'rocket', bg: BG, accept: ['rocket', 'spaceship', 'space ship', 'space rocket'], rows: [
       '.....rr.....', '....rrrr....', '....wwww....', '...wwwwww...', '...wwccww...', '...wwccww...',
       '...wwwwww...', '..rwwwwwwr..', '.rrwwwwwwrr.', '.rr.wwww.rr.', '.....oo.....', '.....yy.....'] },
-    { id: 'cat', bg: '#f1ead9', accept: ['cat', 'kitten', 'kitty'], rows: [
-      '.o........o.', '.oo......oo.', '.ooo....ooo.', '.oooooooooo.', 'oooooooooooo', 'ooggooooggoo',
-      'ookkoooookkoo'.slice(0, 12), 'oooooppooooo', 'oooooooooooo', '.oooooooooo.', '..oooooooo..', '...oooooo...'] }
+    { id: 'saturn', bg: BG, accept: ['saturn', 'planet', 'ringed planet', 'a planet'], rows: [
+      '....oooo....', '..oooooooo..', '.oooooooooo.', 'oooooooooooo', 'wwwwwwwwwwww', 'wwwwwwwwwwww',
+      'oooooooooooo', '.oooooooooo.', '..oooooooo..', '....oooo....'] },
+    { id: 'ufo', bg: BG, accept: ['ufo', 'flying saucer', 'saucer', 'alien ship', 'spaceship ufo'], rows: [
+      '....cccc....', '...cccccc...', '...cccccc...', '..ssssssss..', 'ssssssssssss', 'syysyysyysyy',
+      '.ssssssssss.', '..y......y..', '.y........y.'] },
+    { id: 'astronaut', bg: BG, accept: ['astronaut', 'spaceman', 'space man', 'cosmonaut'], rows: [
+      '...wwwwww...', '..wwwwwwww..', '..wcccccww..', '..wcccccww..', '..wwwwwwww..', '...wwwwww...',
+      '.wwwwrrwwww.', 'wwwwwrrwwwww', 'ww.wwwwwwwww'.slice(0, 12), 'ww.wwwwww.ww', '...ww....ww.'.slice(0, 12), '...ww....ww.'] },
+    { id: 'moon', bg: BG, accept: ['moon', 'the moon', 'full moon'], rows: [
+      '...ssssss...', '.sssssssssss', 'ssskkssssssss'.slice(0, 12), 'sssskksssskk', 'ssssssssskks', 'ssksssssssss',
+      'sskkssskkssk', 'sssssssskkss', '.sssksssssss', '...ssssss...'] },
+    { id: 'comet', bg: BG, accept: ['comet', 'shooting star', 'asteroid'], rows: [
+      'v...........', '.vv.........', '..vvv.......', '...vvvvwww..', '....vvwwwwww', '.....vwwwwww',
+      '....vvwwwwww', '...vvvvwww..', '..vvv.......', '.vv.........', 'v...........'] }
   ];
   SR.IMAGES = IMAGES;
 

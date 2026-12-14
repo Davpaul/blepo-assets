@@ -363,8 +363,8 @@
   };
 
   /* ---------- levels ---------- */
-  SR.LEVELS = ['Beginner', 'Number Spotter', 'Problem Solver', 'Pattern Finder', 'Puzzle Cracker', 'Reasoning Ranger',
-    'Logic Leader', 'Maths Detective', 'Sharp Thinker', 'SATs Champion'];
+  SR.LEVELS = ['Cadet', 'Navigator', 'Pilot', 'Flight Lead', 'Astronaut', 'Mission Specialist',
+    'Commander', 'Captain', 'Fleet Admiral', 'Galactic Legend'];
   SR.levelFor = function (xp) {
     var lvl = 1, need = 15, floor = 0;
     while (xp >= floor + need && lvl < 30) { floor += need; lvl++; need = 15 + 5 * (lvl - 1); }

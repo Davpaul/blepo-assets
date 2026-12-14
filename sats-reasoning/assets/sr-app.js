@@ -58,7 +58,7 @@
       })(performance.now());
     });
   }
-  function ring(frac, label) {
+  function ring(frac, label, title) {
     var NS = 'http://www.w3.org/2000/svg', r = 27, c = 2 * Math.PI * r;
     var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 62 62');
     var t = document.createElementNS(NS, 'circle'), v = document.createElementNS(NS, 'circle');
@@ -67,7 +67,7 @@
     v.style.strokeDasharray = c; v.style.strokeDashoffset = c;
     svg.appendChild(t); svg.appendChild(v);
     setTimeout(function () { v.style.strokeDashoffset = c * (1 - Math.max(0.03, Math.min(1, frac))); }, 30);
-    return h('div', { class: 'sr-ring', title: 'Progress to the next level' }, svg, h('b', null, label));
+    return h('div', { class: 'sr-ring', title: title || 'Progress' }, svg, h('b', null, label));
   }
   function seenKey(n) { return 'sr_seen_' + (cfg.user || 0) + '_' + n; }
   function remember(k, v) { try { localStorage.setItem(seenKey(k), String(v)); } catch (e) { /* ignore */ } }
@@ -102,10 +102,105 @@
     S.templates = SR.templates.concat(custom);
   }
 
+  /* ---------- space visuals ---------- */
+  var NS = 'http://www.w3.org/2000/svg', gid = 0;
+  function svg(tag, attrs) {
+    var e = document.createElementNS(NS, tag);
+    Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    for (var i = 2; i < arguments.length; i++) if (arguments[i]) e.appendChild(arguments[i]);
+    return e;
+  }
+  var PLANET = {
+    N: ['#7fd4ff', '#2a6fb0'], C: ['#ffb36b', '#c4521f'], F: ['#ff8fd0', '#9b2f86'], R: ['#8df2c1', '#1f8a62'], A: ['#c3a6ff', '#5a38b8'],
+    M: ['#ffe27a', '#c58a14'], G: ['#9fb6ff', '#3550b5'], P: ['#ff9d9d', '#b02f3b'], S: ['#7ff0f0', '#14808c'], X: ['#d0d5e8', '#6a7396']
+  };
+  function planetSvg(key, frac, stageAvg, state) {
+    var id = 'srg' + (++gid), col = PLANET[key] || PLANET.X, R = 33, c = 2 * Math.PI * R;
+    var arc = svg('circle', { cx: 40, cy: 40, r: R, class: 'arc' });
+    arc.style.strokeDasharray = c; arc.style.strokeDashoffset = c;
+    setTimeout(function () { arc.style.strokeDashoffset = c * (1 - Math.max(0, Math.min(1, frac))); }, 60);
+    var moons = [];
+    for (var i = 0; i < 5; i++) {
+      var a = (-90 + i * 20 - 40) * Math.PI / 180;
+      moons.push(svg('circle', { cx: 40 + 38 * Math.cos(a + Math.PI), cy: 40 + 38 * Math.sin(a + Math.PI), r: 2.2, class: i < Math.round(stageAvg) ? 'moon on' : 'moon' }));
+    }
+    return svg.apply(null, ['svg', { viewBox: '0 0 80 80', class: 'sr-planet-svg' },
+      svg('defs', {}, svg('radialGradient', { id: id, cx: '35%', cy: '30%', r: '75%' },
+        svg('stop', { offset: '0%', 'stop-color': col[0] }), svg('stop', { offset: '100%', 'stop-color': col[1] }))),
+      svg('circle', { cx: 40, cy: 40, r: R, class: 'orbit' }), arc,
+      svg('circle', { cx: 40, cy: 40, r: 21, fill: 'url(#' + id + ')', class: 'body' }),
+      state === 'new' ? svg('circle', { cx: 40, cy: 40, r: 21, class: 'mist' }) : null].concat(moons));
+  }
+  function strandStats() {
+    var by = {};
+    var avail = {}; SR.available(S.templates, S.mastery, S.settings).forEach(function (t) { avail[t.id] = 1; });
+    S.templates.forEach(function (t) {
+      var m = SR.meta && SR.meta[t.id], k = m ? m.strandKey : 'X';
+      var o = by[k] = by[k] || { key: k, name: k === 'X' ? 'Your own questions' : SR.strands[k], total: 0, seen: 0, score: 0, stage: 0, open: false };
+      o.total++;
+      var st = S.mastery[t.id];
+      if (st && st.att > 0) { o.seen++; o.score += SR.score(st); o.stage += st.stage; }
+      if (avail[t.id] || t.paper === 'spot') o.open = true;
+    });
+    return Object.keys(by).map(function (k) { var o = by[k]; o.avgScore = o.seen ? o.score / o.seen : 0; o.avgStage = o.seen ? o.stage / o.seen : 0; return o; });
+  }
+  function weekStrip() {
+    var hist = (S.stats && S.stats.history) || [], days = hist.slice(-7), goal = S.settings.daily_goal || 10;
+    var L = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+    var strip = h('div', { class: 'sr-week' });
+    days.forEach(function (d, i) {
+      var dt = new Date(d.d + 'T12:00:00'), today = i === days.length - 1, frac = Math.min(1, d.ok / goal);
+      strip.appendChild(h('div', { class: 'sr-day' + (d.met ? ' met' : '') + (today ? ' today' : '') },
+        h('span', { class: 'sr-dot', style: '--f:' + Math.round(frac * 100) + '%' }, d.met ? '✦' : ''),
+        h('small', null, L[dt.getDay()])));
+    });
+    return strip;
+  }
+  function flightLog() {
+    var hist = (S.stats && S.stats.history) || [], goal = S.settings.daily_goal || 10, W = 300, H = 90, pad = 4;
+    var mx = Math.max(goal, Math.max.apply(null, hist.map(function (d) { return d.ok; }).concat([1]))) * 1.1, bw = W / Math.max(1, hist.length);
+    var node = svg('svg', { viewBox: '0 0 ' + W + ' ' + (H + 16), class: 'sr-log', role: 'img', 'aria-label': 'Right answers per day over the last two weeks' });
+    var gy = H - (goal / mx) * H;
+    node.appendChild(svg('line', { x1: 0, x2: W, y1: gy, y2: gy, class: 'goalline' }));
+    hist.forEach(function (d, i) {
+      var bh = Math.max(d.ok ? 3 : 1, (d.ok / mx) * H), x = i * bw + pad / 2, r = svg('rect', { x: x, width: bw - pad, rx: 3, class: 'bar' + (d.met ? ' met' : '') });
+      r.setAttribute('y', H); r.setAttribute('height', 0);
+      setTimeout(function () { r.setAttribute('y', H - bh); r.setAttribute('height', bh); }, 40 + i * 35);
+      node.appendChild(r);
+      var t = svg('text', { x: x + (bw - pad) / 2, y: H + 12, 'text-anchor': 'middle', class: 'lbl' }); t.textContent = d.d.slice(8);
+      node.appendChild(t);
+    });
+    return node;
+  }
+
+  /* ---------- badges ---------- */
+  var BADGES = [
+    { id: 'launch', name: 'First launch', desc: 'Finish a lesson', test: function (c) { return c.lessons >= 1; } },
+    { id: 'clean', name: 'Clean flight', desc: 'A lesson with no wrong answers', test: function (c) { return c.perfect; } },
+    { id: 'streak3', name: 'Three in orbit', desc: 'Three days in a row', test: function (c) { return c.streak >= 3; } },
+    { id: 'streak7', name: 'Week in orbit', desc: 'Seven days in a row', test: function (c) { return c.streak >= 7; } },
+    { id: 'streak14', name: 'Deep space', desc: 'Fourteen days in a row', test: function (c) { return c.streak >= 14; } },
+    { id: 'ok100', name: '100 right', desc: '100 correct answers', test: function (c) { return c.okTotal >= 100; } },
+    { id: 'ok500', name: '500 right', desc: '500 correct answers', test: function (c) { return c.okTotal >= 500; } },
+    { id: 'seen25', name: 'Explorer', desc: 'Try 25 question types', test: function (c) { return c.seen >= 25; } },
+    { id: 'seen60', name: 'Cartographer', desc: 'Try 60 question types', test: function (c) { return c.seen >= 60; } },
+    { id: 'master', name: 'Locked in', desc: 'Secure any question type at the top stage', test: function (c) { return c.mastered >= 1; } }
+  ];
+  function badgeCtx(extra) {
+    var seen = 0, mastered = 0;
+    Object.keys(S.mastery).forEach(function (k) { var m = S.mastery[k]; if (m && m.att > 0 && k.indexOf('__') !== 0) { seen++; if (m.stage >= 5 && (m.mastered || 0) >= 1) mastered++; } });
+    return Object.assign({ lessons: S.game.lessons || 0, okTotal: S.game.okTotal || 0, streak: (S.stats && S.stats.streak) || 0, seen: seen, mastered: mastered, perfect: false }, extra || {});
+  }
+  function awardBadges(extra) {
+    var have = S.game.badges = S.game.badges || [], ctx = badgeCtx(extra), fresh = [];
+    BADGES.forEach(function (b) { if (have.indexOf(b.id) < 0 && b.test(ctx)) { have.push(b.id); fresh.push(b); } });
+    return fresh;
+  }
+
   /* ---------- home ---------- */
   function home() {
     clearInterval(timer); sess = null; qs = null;
-    var lv = SR.levelFor(S.game.xp), g = S.game, goal = S.settings.daily_goal || 10, today = (S.stats && S.stats.today) || 0;
+    var lv = SR.levelFor(S.game.xp), g = S.game, goal = S.settings.daily_goal || 10, okToday = (S.stats && S.stats.ok) || 0, streak = (S.stats && S.stats.streak) || 0;
     var total = SR.game.total(g), canvas = h('canvas', { width: 240, height: 240, class: 'sr-canvas', 'aria-label': 'Hidden picture' });
     var complete = g.n >= total;
     var msg = h('p', { class: 'sr-msg', 'aria-live': 'polite' });
@@ -121,7 +216,8 @@
         setTimeout(function () { home(); }, 1800);
       } else { msg.textContent = 'Not yet. Keep earning pixels and look again.'; }
     }
-    var startBtn = h('button', { class: 'sr-btn sr-primary', onclick: startSession }, today >= goal ? 'Do some extra practice' : 'Start today\'s practice');
+    var met = okToday >= goal;
+    var startBtn = h('button', { class: 'sr-btn sr-primary sr-launch', onclick: startSession }, met ? 'Fly an extra mission' : 'Start today\'s mission');
 
     var topics = {};
     S.templates.forEach(function (t) { (topics[t.topic] = topics[t.topic] || []).push(t); });
@@ -139,24 +235,47 @@
         h('span', { class: 'sr-tscore' }, open ? (seen.length ? score + '%' : 'new') : 'soon')));
     });
 
+    var map = h('div', { class: 'sr-map' });
+    var strands = strandStats(), explored = 0, totalFam = 0;
+    strands.forEach(function (o) {
+      explored += o.seen; totalFam += o.total;
+      var state = !o.open ? 'locked' : (o.seen ? 'seen' : 'new');
+      map.appendChild(h('div', { class: 'sr-planet ' + state },
+        planetSvg(o.key, o.avgScore / 100, o.avgStage, state),
+        h('b', null, o.name), h('small', null, o.open ? (o.seen ? Math.round(o.avgScore) + '% sure · ' + o.seen + '/' + o.total : 'unexplored · ' + o.total + ' types') : 'locked')));
+    });
+    var badges = g.badges || [];
+    var badgeRow = h('div', { class: 'sr-badges' }, BADGES.map(function (b) { return h('div', { class: 'sr-badge' + (badges.indexOf(b.id) >= 0 ? ' got' : ''), title: b.desc }, h('i', null, badges.indexOf(b.id) >= 0 ? '✦' : '·'), h('span', null, b.name), h('small', null, b.desc)); }));
+
     var node = h('div', { class: 'sr-wrap' },
       h('header', { class: 'sr-top' },
-        h('div', null, h('h2', null, 'Hello ' + (cfg.name || '')), h('p', { class: 'sr-sub' }, 'Level ' + lv.level + ' · ' + lv.title)),
+        h('div', null, h('h2', null, 'Hello ' + (cfg.name || '')), h('p', { class: 'sr-sub' }, 'Rank ' + lv.level + ' · ' + lv.title + ' · ' + g.xp + ' XP')),
         ring(lv.into / lv.need, String(lv.level))),
+      h('section', { class: 'sr-card sr-mission' },
+        h('h3', null, 'Today\'s mission'),
+        h('div', { class: 'sr-goalrow' },
+          ring(okToday / goal, okToday + '/' + goal),
+          h('div', null,
+            h('p', { class: 'sr-bigline' }, met ? 'Mission complete' : (goal - okToday) + ' right answer' + (goal - okToday === 1 ? '' : 's') + ' to go'),
+            h('p', { class: 'sr-sub' }, streak ? '✦ ' + streak + ' day' + (streak === 1 ? '' : 's') + ' in orbit' : 'Meet the goal to start a streak'))),
+        weekStrip(), moneyLine(), startBtn),
       h('section', { class: 'sr-card' },
-        h('h3', null, 'Today'),
-        h('p', null, today + ' question' + (today === 1 ? '' : 's') + ' done' + (S.stats.streak > 1 ? ' · ' + S.stats.streak + ' days in a row' : '')),
-        today >= goal ? h('p', { class: 'sr-ok' }, 'Today\'s practice is complete.') : null,
-        moneyLine(),
-        startBtn),
+        h('h3', null, 'Star map'),
+        h('p', { class: 'sr-sub' }, explored + ' of ' + totalFam + ' question types explored. Each planet shows how sure the app is that you can do that kind of question. The small moons show the stage reached.'),
+        map),
       h('section', { class: 'sr-card' },
-        h('h3', null, 'The hidden picture'),
-        h('p', { class: 'sr-sub' }, g.n + ' of ' + total + ' pixels. Each correct answer adds one.'),
+        h('h3', null, 'Flight log'),
+        h('p', { class: 'sr-sub' }, 'Right answers per day, last 14 days. The dashed line is the daily goal.'),
+        flightLog()),
+      h('section', { class: 'sr-card' },
+        h('h3', null, 'Mystery object'),
+        h('p', { class: 'sr-sub' }, g.n + ' of ' + total + ' pixels. Each right answer reveals one.'),
         h('div', { class: 'sr-plate' }, canvas),
         complete ? h('p', { class: 'sr-ok' }, 'The picture is complete. Name it to unlock the next one.') : null,
         h('div', { class: 'sr-row' }, guess, h('button', { class: 'sr-btn', onclick: doGuess }, 'Guess')),
         msg),
-      h('details', { class: 'sr-card' }, h('summary', null, 'My skills'), list));
+      h('section', { class: 'sr-card' }, h('h3', null, 'Badges'), badgeRow),
+      h('details', { class: 'sr-card' }, h('summary', null, 'All skills'), list));
     mount(node);
     var lastImg = recall('img'), lastN = recall('n');
     SR.game.draw(canvas, g, false, lastImg === g.img && lastN !== null ? lastN : g.n);
@@ -175,7 +294,8 @@
 
   /* ---------- session ---------- */
   function startSession() {
-    sess = { i: 0, n: S.settings.session_len || 10, results: [], used: {}, retry: [], changes: [], pix: 0, lastTid: null, lastTopic: null, spotFails: 0 };
+    var target = S.settings.session_len || 10;
+    sess = { i: 0, ok: 0, wrong: 0, n: target, cap: Math.max(target + 4, Math.ceil(target * 1.7)), results: [], used: {}, retry: [], changes: [], pix: 0, lastTid: null, lastTopic: null, spotFails: 0, startXp: S.game.xp, startOk: (S.stats && S.stats.ok) || 0 };
     var every = Math.max(1, S.settings.spot_every || 1), count = S.game.sessions || 0;
     S.game.sessions = count + 1;
     var warm = S.settings.spot_warmup !== false && count % every === 0 && SR.chooseSpot(S.templates, S.mastery, null, Math.random, Date.now());
@@ -186,7 +306,7 @@
   function stateFor(tpl) { return S.mastery[tpl.id] || SR.newState(tpl, S.mastery, S.templates); }
 
   function nextQ() {
-    if (sess.i >= sess.n) return summary();
+    if (sess.ok >= sess.n || sess.i >= sess.cap) return summary();
     var tpl = null, k;
     for (k = 0; k < sess.retry.length; k++) if (sess.retry[k].due <= sess.i) { tpl = sess.retry.splice(k, 1)[0].tpl; break; }
     if (!tpl) tpl = SR.choose({ templates: S.templates, mastery: S.mastery, settings: S.settings, used: sess.used, lastTid: sess.lastTid, lastTopic: sess.lastTopic, now: Date.now(), rand: Math.random });
@@ -226,6 +346,32 @@
       });
       out.push(bars);
     }
+    if (q.pie) {
+      var cols = ['#5ad1ff', '#ffd166', '#ff8fd0', '#8df2c1'], acc = 0, pie = svg('svg', { viewBox: '-1.1 -1.1 2.2 2.2', class: 'sr-pie', role: 'img', 'aria-label': q.pie.title });
+      q.pie.shares.forEach(function (sh, i) {
+        var a0 = acc / 100 * 2 * Math.PI - Math.PI / 2; acc += sh; var a1 = acc / 100 * 2 * Math.PI - Math.PI / 2;
+        var big = sh > 50 ? 1 : 0;
+        pie.appendChild(svg('path', { d: 'M0 0 L' + Math.cos(a0) + ' ' + Math.sin(a0) + ' A1 1 0 ' + big + ' 1 ' + Math.cos(a1) + ' ' + Math.sin(a1) + ' Z', fill: cols[i], class: 'slice' }));
+      });
+      var key = h('div', { class: 'sr-key' }, q.pie.labels.map(function (l, i) { return h('span', null, h('i', { style: 'background:' + cols[i] }), l + ' ' + q.pie.shares[i] + '%'); }));
+      out.push(h('div', { class: 'sr-piewrap' }, h('p', { class: 'sr-sub' }, q.pie.title), pie, key));
+    }
+    if (q.line) {
+      var L = q.line, W = 300, H = 130, ml = 26, mb = 20, pw = W - ml - 24, ph = H - mb - 8, step = pw / (L.ys.length - 1);
+      var ln = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'sr-linegraph', role: 'img', 'aria-label': L.title });
+      for (var gy = 0; gy <= L.max; gy += L.max / 4) {
+        var y = 8 + ph - gy / L.max * ph;
+        ln.appendChild(svg('line', { x1: ml, x2: ml + pw, y1: y, y2: y, class: 'grid' }));
+        var lt = svg('text', { x: ml - 4, y: y + 3, 'text-anchor': 'end', class: 'lbl' }); lt.textContent = Math.round(gy * 10) / 10; ln.appendChild(lt);
+      }
+      var pts = L.ys.map(function (v, i) { return [ml + i * step, 8 + ph - v / L.max * ph]; });
+      ln.appendChild(svg('polyline', { points: pts.map(function (p) { return p[0] + ',' + p[1]; }).join(' '), class: 'ln' }));
+      pts.forEach(function (p, i) {
+        ln.appendChild(svg('circle', { cx: p[0], cy: p[1], r: 3, class: 'pt' }));
+        var xt = svg('text', { x: p[0], y: H - 5, 'text-anchor': 'middle', class: 'lbl' }); xt.textContent = L.xs[i]; ln.appendChild(xt);
+      });
+      out.push(h('div', { class: 'sr-linewrap' }, h('p', { class: 'sr-sub' }, L.title), ln));
+    }
     if (q.pict) {
       var p = h('div', { class: 'sr-pict' }, h('p', { class: 'sr-sub' }, q.pict.title + ' (each ● = ' + q.pict.key + ')'));
       q.pict.rows.forEach(function (r) {
@@ -259,8 +405,8 @@
     var tl = h('span', { class: 'sr-timelabel' });
     qs.bar = bar.firstChild; qs.tl = tl;
     var node = h('div', { class: 'sr-wrap sr-q' },
-      header('Question ' + (sess.i + 1) + ' of ' + sess.n),
-      ticks(sess.i, sess.n),
+      header('Lesson: ' + sess.ok + ' of ' + sess.n + ' right answers banked'),
+      ticks(sess.ok, sess.n),
       h('div', { class: 'sr-timerow' }, bar, tl),
       h('div', { class: 'sr-chips' }, h('span', { class: 'sr-chip' }, qs.tpl.topic), h('span', { class: 'sr-chip alt' }, SR.STAGES[stage])),
       h('section', { class: 'sr-card sr-qtext' }, h('p', null, rich(q.text)), dataBlock(q)),
@@ -441,9 +587,14 @@
       if (!had) S.mastery[qs.tpl.id] = st;
       var change = SR.update(st, qs.tpl, res, Date.now());
       var rewarded = false;
-      if (res.correct && !(qs.stage === 1 && qs.rushed)) { rewarded = true; SR.game.reward(S.game); sess.pix++; }
+      if (res.correct && !(qs.stage === 1 && qs.rushed)) { rewarded = true; SR.game.reward(S.game); sess.pix++; sess.ok++; S.stats.ok = (S.stats.ok || 0) + 1; S.game.okTotal = (S.game.okTotal || 0) + 1; }
+      else sess.wrong++;
       if (change) sess.changes.push({ title: qs.tpl.title, change: change, stage: st.stage });
       S.stats.today = (S.stats.today || 0) + 1;
+      (function () {
+        var hs = S.stats.history, t = hs && hs[hs.length - 1], goal = S.settings.daily_goal || 10;
+        if (t) { t.n++; if (rewarded) t.ok++; t.met = t.ok >= goal; }
+      })();
       sess.results.push({ title: qs.tpl.title, correct: res.correct, inTime: res.inTime, secs: secs });
       if (!res.correct && !qs.retried && sess.retry.length < 3) { qs.retried = true; sess.retry.push({ tpl: qs.tpl, due: sess.i + 3 }); }
       saveAttempt({
@@ -452,7 +603,7 @@
           hinted: res.hinted ? 1 : 0, secs: secs, limit_secs: qs.limit, given: String(res.given).slice(0, 200), expected: SR.show(q), conf: res.conf || 0, working: ((qs.firstGiven ? '[first try: ' + qs.firstGiven + '] ' : '') + (qs.workText || '')).slice(0, 1500) }
       });
       void before; void rewarded;
-      var next = h('button', { class: 'sr-btn sr-primary', onclick: function () { sess.i++; nextQ(); } }, sess.i + 1 >= sess.n ? 'Finish' : 'Next question');
+      var next = h('button', { class: 'sr-btn sr-primary', onclick: function () { sess.i++; nextQ(); } }, (sess.ok >= sess.n || sess.i + 1 >= sess.cap) ? 'Finish the lesson' : 'Next question');
       fb.appendChild(next); next.focus();
     }
     if (res.needsRating) {
@@ -516,22 +667,34 @@
   /* ---------- summary ---------- */
   function summary() {
     clearInterval(timer);
-    var r = sess.results, ok = r.filter(function (x) { return x.correct; }).length, fast = r.filter(function (x) { return x.correct && x.inTime; }).length;
+    var r = sess.results, ok = sess.ok, goal = S.settings.daily_goal || 10, complete = ok >= sess.n;
+    var fast = r.filter(function (x) { return x.correct && x.inTime; }).length;
     var avg = r.length ? Math.round(r.reduce(function (a, x) { return a + x.secs; }, 0) / r.length) : 0;
+    var perfect = complete && sess.wrong === 0 && sess.n >= 8;
+    if (complete) S.game.lessons = (S.game.lessons || 0) + 1;
+    if (perfect) S.game.xp += 2;
+    var crossed = (sess.startOk || 0) < goal && ((S.stats && S.stats.ok) || 0) >= goal;
+    if (crossed) S.stats.streak = ((S.stats.streak) || 0) + 1;
+    var fresh = awardBadges({ perfect: perfect });
+    var xpGain = S.game.xp - sess.startXp;
     var ups = sess.changes.filter(function (c) { return c.change === 'up' || c.change === 'master'; }), downs = sess.changes.filter(function (c) { return c.change === 'down'; });
     var done = SR.game.total(S.game) <= S.game.n;
     var node = h('div', { class: 'sr-wrap' },
-      h('h2', null, 'Practice finished'),
-      h('section', { class: 'sr-card' },
-        h('p', { class: 'sr-big' }, h('span', { class: 'sr-count', 'data-to': ok, 'data-from': 0, 'data-fmt': 'n' }, String(ok)), ' of ' + r.length + ' correct'),
-        h('p', null, fast + ' correct and on time. Average ' + avg + ' seconds a question.'),
+      h('h2', null, complete ? 'Mission complete' : 'Mission ended'),
+      h('section', { class: 'sr-card sr-mission' },
+        h('p', { class: 'sr-big' }, h('span', { class: 'sr-count', 'data-to': ok, 'data-from': 0, 'data-fmt': 'n' }, String(ok)), ' right answers banked'),
+        h('p', null, r.length + ' question' + (r.length === 1 ? '' : 's') + ' asked' + (sess.wrong ? ', ' + sess.wrong + ' wrong' : ', none wrong') + '. ' + fast + ' right and on time. Average ' + avg + ' seconds.'),
+        !complete ? h('p', { class: 'sr-sub' }, 'The lesson stopped at ' + sess.cap + ' questions, so it never goes on forever. Tomorrow starts fresh.') : null,
+        h('p', { class: 'sr-xp' }, '+' + xpGain + ' XP' + (perfect ? ' (includes the clean-flight bonus)' : '')),
+        crossed ? h('p', { class: 'sr-ok' }, 'Daily goal met. ' + (S.stats.streak > 1 ? S.stats.streak + ' days in orbit.' : 'Streak started.')) : (((S.stats && S.stats.ok) || 0) >= goal ? null : h('p', { class: 'sr-sub' }, (goal - ((S.stats && S.stats.ok) || 0)) + ' more right answers to meet today\'s goal.')),
         h('p', null, sess.pix + ' pixel' + (sess.pix === 1 ? '' : 's') + ' added to the picture.' + (done ? ' The picture is complete. Name it on the home screen.' : '')),
         moneyLine()),
+      fresh.length ? h('section', { class: 'sr-card' }, h('h3', null, 'New badge' + (fresh.length > 1 ? 's' : '')), fresh.map(function (b) { return h('p', { class: 'sr-newbadge' }, h('b', null, '\u2726 ' + b.name), ' ' + b.desc); })) : null,
       ups.length ? h('section', { class: 'sr-card' }, h('h3', null, 'Moving up'), ups.map(function (c) { return h('p', null, c.title + (c.change === 'master' ? ': secure at the top stage' : ': now at ' + SR.STAGES[c.stage])); })) : null,
       downs.length ? h('section', { class: 'sr-card' }, h('h3', null, 'Needs another go'), downs.map(function (c) { return h('p', null, c.title + ': back to ' + SR.STAGES[c.stage]); })) : null,
       h('section', { class: 'sr-card' }, h('h3', null, 'Questions'),
         r.map(function (x) { return h('p', { class: 'sr-res' }, h('span', { class: x.correct ? 'sr-good' : 'sr-badt' }, x.correct ? 'Right' : 'Wrong'), ' ' + x.title); })),
-      h('button', { class: 'sr-btn sr-primary', onclick: home }, 'Back to home'));
+      h('button', { class: 'sr-btn sr-primary', onclick: home }, 'Back to mission control'));
     mount(node);
     saveGame();
   }

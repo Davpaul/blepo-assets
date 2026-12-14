@@ -42,12 +42,12 @@
     var who = h('select', { onchange: function () { refresh(this.value); } }, D.people.map(function (p) { return h('option', { value: p.id, selected: p.id === D.user ? 'selected' : false }, p.name); }));
     root.appendChild(h('p', null, 'Learner: ', who, '  Version ' + D.version));
     var tabs = h('div', { class: 'srp-tabs' });
-    [['progress', 'Progress'], ['skills', 'Skills'], ['settings', 'Settings'], ['reminders', 'Reminders'], ['custom', 'Custom questions'], ['help', 'Help']].forEach(function (t) {
+    [['progress', 'Progress'], ['skills', 'Skills'], ['catalogue', 'All question types'], ['settings', 'Settings'], ['reminders', 'Reminders'], ['custom', 'Custom questions'], ['help', 'Help']].forEach(function (t) {
       tabs.appendChild(h('button', { class: tab === t[0] ? 'on' : '', onclick: function () { tab = t[0]; msg = ''; draw(); } }, t[1]));
     });
     root.appendChild(tabs);
     if (msg) root.appendChild(h('div', { class: 'srp-msg' + (msg.bad ? ' srp-bad' : '') }, msg.t));
-    ({ progress: tProgress, skills: tSkills, settings: tSettings, reminders: tReminders, custom: tCustom, help: tHelp })[tab]();
+    ({ progress: tProgress, skills: tSkills, catalogue: tCatalogue, settings: tSettings, reminders: tReminders, custom: tCustom, help: tHelp })[tab]();
   }
 
   function stat(label, val) { return h('div', { class: 'srp-card' }, h('b', null, val), label); }
@@ -147,6 +147,45 @@
     root.appendChild(h('table', null, h('thead', null, h('tr', null, head.map(function (x) { return h('th', null, x); }))), h('tbody', null, body)));
   }
 
+  /* ---- every question type, with live samples and a coverage checklist ---- */
+  function sample(t) {
+    try {
+      var q = SR.makeQuestion(t, Math.floor(Math.random() * 2e9) + 1);
+      if (q.kind === 'spot') return { text: q.ask + ' (facts: ' + q.pieces.map(function (x) { return (x.rel ? '[' : '') + x.t + (x.rel ? ']' : ''); }).join(' ') + ')', ans: 'tap only the [bracketed] facts' };
+      return { text: q.text, ans: SR.show(q) };
+    } catch (e) { return { text: 'Could not generate: ' + e.message, ans: '' }; }
+  }
+  function tCatalogue() {
+    var meta = SR.meta || {}, cov = SR.coverage || [];
+    var byCode = {};
+    templates.forEach(function (t) { ((meta[t.id] || {}).codes || []).forEach(function (c) { (byCode[c] = byCode[c] || []).push(t); }); });
+    var yes = cov.filter(function (c) { return c[2] === 'yes'; }).length, part = cov.filter(function (c) { return c[2] === 'part'; }).length, no = cov.filter(function (c) { return c[2] === 'no'; }).length;
+    root.appendChild(h('div', { class: 'srp-note' },
+      h('p', null, h('strong', null, templates.length + ' question types'), ' (families). Each one makes endless questions by changing names, objects, numbers and settings. Checked against the ' + cov.length + ' Year 6 content domain codes of the DfE Key stage 2 maths test framework: ' + yes + ' fully covered, ' + part + ' partly, ' + no + ' not possible on a phone.'),
+      h('p', null, 'I could not read the past papers themselves (the site would not serve them to the tool that built this), so coverage is measured against the official framework, not against a list of past questions. If a real paper has a question that fits none of these, add it under Custom questions and it joins the pool.')));
+    root.appendChild(h('h3', null, 'Coverage checklist'));
+    var rows = cov.map(function (c) {
+      var fam = byCode[c[0]] || [];
+      return h('tr', { class: c[2] === 'yes' ? '' : 'srp-flag' }, h('td', null, c[0]), h('td', null, c[1]), h('td', null, c[2] === 'yes' ? 'Covered' : (c[2] === 'part' ? 'Partly' : 'Not possible')), h('td', null, fam.map(function (t) { return t.title; }).join('; ') || '-'));
+    });
+    root.appendChild(h('table', null, h('thead', null, h('tr', null, ['Code', 'What it asks for', 'Status', 'Question types'].map(function (x) { return h('th', null, x); }))), h('tbody', rows)));
+    if (SR.notPossible) root.appendChild(h('ul', null, SR.notPossible.map(function (x) { return h('li', null, x); })));
+    root.appendChild(h('h3', null, 'Every question type'));
+    var order = templates.slice().sort(function (a, b) { var A = (meta[a.id] || {}).strand || 'zz', B = (meta[b.id] || {}).strand || 'zz'; return A < B ? -1 : A > B ? 1 : (a.tier || 0) - (b.tier || 0); });
+    var body = order.map(function (t) {
+      var m = meta[t.id] || {}, tr = SR.tricks && SR.tricks[t.id], smp = sample(t);
+      var txt = h('td', { class: 'srp-sample' }), a = h('div', { class: 'srp-ans' });
+      function show() { var x = sample(t); txt.firstChild.nodeValue = x.text; a.textContent = 'Answer: ' + x.ans; }
+      txt.appendChild(document.createTextNode(smp.text)); txt.appendChild(a); a.textContent = 'Answer: ' + smp.ans;
+      txt.appendChild(h('button', { class: 'button-link', onclick: show }, 'new sample'));
+      return h('tr', null, h('td', null, h('strong', null, t.title), h('br'), h('small', null, t.id + (t.custom ? ' (custom)' : ''))),
+        h('td', null, m.strand || (t.custom ? 'Custom' : '-')), h('td', null, (m.codes || []).join(', ') || '-'),
+        h('td', null, t.paper === 'spot' ? 'warm-up' : (t.paper === 'arith' ? 'arithmetic ' : '') + 'tier ' + t.tier + (t.minStage ? ', from stage ' + t.minStage : '')),
+        txt, h('td', null, tr ? tr.tag : '-'));
+    });
+    root.appendChild(h('table', null, h('thead', null, h('tr', null, ['Type', 'Strand', 'Codes', 'Level', 'Live sample', 'The trick'].map(function (x) { return h('th', null, x); }))), h('tbody', body)));
+  }
+
   /* ---- settings ---- */
   function field(label, input, help) { return [h('label', null, label), input, help ? h('p', { class: 'srp-help' }, help) : null]; }
   function tSettings() {
@@ -157,8 +196,9 @@
     var arith = f.arith = h('select', null, [['auto', 'Opens automatically when reasoning is strong'], ['on', 'Always on'], ['off', 'Off']].map(function (o) { return h('option', { value: o[0], selected: s.arith === o[0] ? 'selected' : false }, o[1]); }));
     var form = h('div', { class: 'srp-form' },
       field('Learner account', learner, 'Reminders and the default view use this account. Create a normal WordPress user for him and log in once on his phone.'),
-      field('Questions per practice', num('session_len', 1, 3, 30)),
-      field('Daily goal (questions)', num('daily_goal', 1, 1, 60), 'Reminders stop once this many questions are done today.'),
+      field('Right answers needed to finish a practice', num('session_len', 1, 3, 30), 'A practice ends when he has banked this many right answers. Wrong answers come back later and do not count. It stops at about 1.7 times this many questions so he is never stuck.'),
+      field('Daily goal (right answers)', num('daily_goal', 1, 1, 60), 'The day counts toward his streak and reminders stop once he has banked this many right answers today.'),
+      field('Look', f.theme = h('select', null, [['space', 'Space'], ['paper', 'Paper']].map(function (o) { return h('option', { value: o[0], selected: s.theme === o[0] ? 'selected' : false }, o[1]); })), 'Reload his phone page after changing this.'),
       field('Time multiplier', num('time_factor', 0.1, 0.5, 3), '1.0 is the standard allowance. Raise it for more time, lower it for less. Time already shrinks as a skill improves.'),
       field('Strict countdown from stage', num('strict_stage', 1, 1, 6), 'From this stage up the clock is hard and the answer is taken when time runs out. 6 turns it off.'),
       field('Arithmetic paper', arith),
@@ -171,7 +211,7 @@
       field('Pence for each right answer', num('money_per', 1, 0, 100), 'Only for answers right first time without help, and not for rushed multiple choice.'),
       field('Daily cap (pence, 0 for none)', num('money_cap', 1, 0, 2000), 'For scale: 30p a day for 21 weeks of daily practice is at most about \u00a344, and usually far less.'),
       field('Level-up bonus (pence)', num('money_levelup', 1, 0, 2000), 'Added each time he reaches a new level. Not counted in the daily cap.'),
-      h('div', { class: 'srp-actions' }, h('button', { class: 'button button-primary', onclick: function () { saveSettings(f, ['learner_id', 'session_len', 'daily_goal', 'time_factor', 'strict_stage', 'arith', 'unlock_all', 'spot_warmup', 'spot_every', 'review_rate', 'long_login', 'money_on', 'money_per', 'money_cap', 'money_levelup']); } }, 'Save settings')));
+      h('div', { class: 'srp-actions' }, h('button', { class: 'button button-primary', onclick: function () { saveSettings(f, ['learner_id', 'session_len', 'daily_goal', 'time_factor', 'strict_stage', 'arith', 'unlock_all', 'spot_warmup', 'spot_every', 'review_rate', 'long_login', 'money_on', 'money_per', 'money_cap', 'money_levelup', 'theme']); } }, 'Save settings')));
     root.appendChild(form);
   }
   function saveSettings(f, keys) {

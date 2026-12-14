@@ -1,7 +1,9 @@
 // Run: node tests/generate.test.js  (checks every template over many seeds)
 require('../assets/sr-engine.js');
 require('../assets/sr-templates.js');
+require('../assets/sr-templates2.js');
 require('../assets/sr-tricks.js');
+require('../assets/sr-meta.js');
 const SR = globalThis.SR;
 let bad = 0, n = 0;
 const fail = (m) => { bad++; console.log('FAIL', m); };
@@ -11,7 +13,7 @@ for (const t of SR.templates) {
     let q;
     try { q = SR.makeQuestion(t, seed * 31); } catch (e) { fail(t.id + ' ' + seed + ' ' + e.message); continue; }
     if (q.kind === 'spot') { if (!q.pieces.some(x => x.rel) || !q.pieces.some(x => !x.rel)) fail(t.id + ' spot pieces'); continue; }
-    if (!SR.check(SR.show(q).replace(/[^0-9:.\/-]/g, ''), q) && q.type !== 'frac' && !q.show) fail(t.id + ' own answer rejected: ' + SR.show(q));
+    if (!SR.check(SR.show(q).replace(/[^0-9:.\/\-−]/g, ''), q) && q.type !== 'frac' && !q.show) fail(t.id + ' own answer rejected: ' + SR.show(q));
     if (q.type === 'frac' && !SR.check(q.show, q)) fail(t.id + ' frac rejected ' + q.show);
     const o = SR.options(q, SR.rng(seed));
     if (new Set(o.opts).size !== o.opts.length) fail(t.id + ' dup options ' + o.opts);
@@ -24,8 +26,8 @@ for (const t of SR.templates) {
     const txt = JSON.stringify(q.text) + JSON.stringify(q.working);
     if (/NaN|undefined|Infinity|\[object/.test(txt)) fail(t.id + ' bad text: ' + q.text);
     (q.steps || []).forEach((s) => { if (!isFinite(s.a)) fail(t.id + ' step NaN'); });
-    if (q.answer < 0 && !/−/.test(q.text)) fail(t.id + ' negative answer');
-    if (!Number.isInteger(q.answer) && !q.money && !q.type && t.id !== 'ar_decimals' && t.id !== 'ar_percent') fail(t.id + ' non-integer answer ' + q.answer + ' :: ' + q.text);
+    if (q.answer < 0 && !q.neg && !/−/.test(q.text)) fail(t.id + ' negative answer');
+    if (!Number.isInteger(q.answer) && !q.money && !q.type && !q.dec && t.id !== 'ar_decimals' && t.id !== 'ar_percent') fail(t.id + ' non-integer answer ' + q.answer + ' :: ' + q.text);
   }
 }
 console.log(SR.templates.length + ' templates, ' + n + ' questions checked, ' + bad + ' failures');
@@ -57,4 +59,19 @@ SR.update(c, tpl, { correct: true, inTime: true, hinted: false, conf: 1, secs: 1
 SR.update(d, tpl, { correct: true, inTime: true, hinted: false, conf: 3, secs: 10 });
 console.log('wrong+certain p=' + a.p.toFixed(2) + ' vs wrong+think so p=' + b.p.toFixed(2) + ' | right+guess p=' + c.p.toFixed(2) + ' vs right+certain p=' + d.p.toFixed(2));
 if (!(a.p < b.p && c.p < d.p)) { bad++; console.log('FAIL confidence weighting'); }
+/* coverage map */
+{
+  const codes = new Set(SR.coverage.map((c) => c[0]));
+  SR.templates.forEach((t) => {
+    const m = SR.meta[t.id];
+    if (!m) { fail('no meta for ' + t.id); return; }
+    m.codes.forEach((c) => { if (!codes.has(c)) fail(t.id + ' uses unknown code ' + c); });
+  });
+  SR.coverage.forEach((c) => {
+    const n = SR.templates.filter((t) => SR.meta[t.id] && SR.meta[t.id].codes.indexOf(c[0]) >= 0).length;
+    if (c[2] !== 'no' && n === 0) fail('code ' + c[0] + ' marked covered but no family');
+    if (c[2] === 'no' && n > 0) fail('code ' + c[0] + ' marked not possible but has family');
+  });
+  console.log('coverage: ' + SR.coverage.filter((c) => c[2] === 'yes').length + ' yes, ' + SR.coverage.filter((c) => c[2] === 'part').length + ' part, ' + SR.coverage.filter((c) => c[2] === 'no').length + ' not possible, of ' + SR.coverage.length);
+}
 process.exit(bad ? 1 : 0);

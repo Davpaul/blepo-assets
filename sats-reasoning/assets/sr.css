@@ -182,3 +182,116 @@ html.sr-lock, html.sr-lock body { overflow: hidden !important; height: 100%; mar
 @media (prefers-reduced-motion: reduce) {
   .sr-app *, .sr-app *::before, .sr-app *::after { animation: none !important; transition: none !important; }
 }
+
+/* =====================================================================
+   SPACE THEME (default). The questions stay plain and calm; the shell around them is where the drip lives.
+   Switch back to paper with Settings > Theme.
+   ===================================================================== */
+.sr-app.sr-space {
+  --paper: #070b1f; --paper-2: rgba(20, 29, 72, .66); --ink: #eef1ff; --ink-2: #c6cdee; --muted: #8f9acb;
+  --rule: rgba(140, 165, 255, .16); --rule-2: rgba(140, 165, 255, .3);
+  --brand: #5ad1ff; --brand-2: #8fe2ff; --brass: #ffd166; --good: #4be3a0; --good-bg: rgba(75, 227, 160, .13);
+  --bad: #ff6b7a; --bad-bg: rgba(255, 107, 122, .13); --amber: #ffb454;
+  color: var(--ink); background-color: #070b1f;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 68% 8%, #cfe3ff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 85% 42%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 33% 61%, #ffe9b8 50%, transparent 51%),
+    radial-gradient(1px 1px at 52% 88%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 7% 77%, #cfe3ff 50%, transparent 51%),
+    radial-gradient(900px 520px at 85% -8%, rgba(110, 70, 220, .38), transparent 62%),
+    radial-gradient(760px 520px at -5% 24%, rgba(30, 130, 210, .26), transparent 62%),
+    radial-gradient(700px 500px at 60% 105%, rgba(255, 120, 160, .12), transparent 62%),
+    linear-gradient(180deg, #070b1f 0%, #0a1033 55%, #070b1f 100%);
+  background-size: 230px 230px, 310px 310px, 410px 410px, 270px 270px, 350px 350px, 190px 190px, auto, auto, auto, auto;
+}
+.sr-space h2 { font-family: var(--serif); letter-spacing: .005em; text-shadow: 0 0 24px rgba(90, 209, 255, .25); }
+.sr-space .sr-card { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 14px 40px -18px rgba(0, 0, 0, .75); }
+.sr-space .sr-qtext { background: rgba(14, 21, 58, .9); }
+.sr-space .sr-btn { background: rgba(255, 255, 255, .06); color: var(--ink); border-color: var(--rule-2); }
+.sr-space .sr-btn:hover:not(:disabled) { border-color: var(--brand); box-shadow: 0 8px 22px -10px rgba(90, 209, 255, .5); }
+.sr-space .sr-primary { color: #04122b; border-color: #8fe2ff; background: linear-gradient(180deg, #98e8ff 0%, #45bdf1 100%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .25) inset, 0 10px 28px -10px rgba(70, 190, 250, .75); }
+.sr-space .sr-primary:hover:not(:disabled) { background: linear-gradient(180deg, #b0efff 0%, #5bc8f8 100%); border-color: #b0efff; }
+.sr-space .sr-input, .sr-space .sr-work { background: rgba(255, 255, 255, .06); color: var(--ink); box-shadow: none; }
+.sr-space .sr-input::placeholder, .sr-space .sr-work::placeholder { color: #6f7aa8; }
+.sr-space .sr-input:focus, .sr-space .sr-work:focus { border-color: var(--brand); box-shadow: 0 0 0 4px rgba(90, 209, 255, .16); }
+.sr-space .sr-chip.alt { border-color: rgba(255, 209, 102, .4); }
+.sr-space .sr-choice, .sr-space .sr-piece { background: rgba(255, 255, 255, .05); color: var(--ink); }
+.sr-space .sr-choice:hover:not(:disabled), .sr-space .sr-piece:hover:not(:disabled) { border-color: var(--brand); box-shadow: 0 8px 22px -12px rgba(90, 209, 255, .55); }
+.sr-space .sr-confbtns { background: rgba(255, 255, 255, .05); }
+.sr-space .sr-hint { background: rgba(255, 209, 102, .09); }
+.sr-space .sr-plate { background: #0a1030; border-color: var(--rule-2); box-shadow: 0 0 0 5px rgba(20, 29, 72, .8), 0 0 0 6px var(--rule-2), 0 0 40px -6px rgba(90, 209, 255, .35); }
+.sr-space .sr-ring .val { stroke: var(--brass); filter: drop-shadow(0 0 4px rgba(255, 209, 102, .55)); }
+.sr-space .sr-ring b { color: var(--brass); }
+.sr-space .srp-login input[type=text], .sr-space .srp-login input[type=password] { background: rgba(255, 255, 255, .06); color: var(--ink); }
+.sr-space .srp-login input[type=submit] { color: #04122b; background: linear-gradient(180deg, #98e8ff 0%, #45bdf1 100%); border-color: #8fe2ff; }
+.sr-space .srp-login label { color: var(--ink-2); }
+.sr-space .srp-notice { background: var(--paper-2); border-color: var(--rule-2); }
+.sr-space .sr-table th, .sr-space .sr-table td { border-color: var(--rule); }
+.sr-space .sr-table th { background: rgba(255, 255, 255, .05); }
+.sr-space .sr-timebar { background: rgba(255, 255, 255, .08); }
+.sr-space .sr-launch { margin-top: 14px; }
+
+/* mission card */
+.sr-goalrow { display: flex; gap: 16px; align-items: center; margin: 4px 0 12px; }
+.sr-goalrow .sr-ring { width: 78px; height: 78px; }
+.sr-goalrow .sr-ring b { font-size: .95rem; }
+.sr-bigline { margin: 0; font-family: var(--serif); font-size: 1.3rem; line-height: 1.2; }
+.sr-xp { font-family: var(--mono); color: var(--brass); margin: 6px 0; }
+.sr-week { display: flex; justify-content: space-between; gap: 4px; margin: 6px 0 2px; }
+.sr-day { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
+.sr-day small { color: var(--muted); font-size: .68rem; letter-spacing: .1em; }
+.sr-dot { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: .9rem; color: #1b1500;
+  background: conic-gradient(var(--brass) var(--f, 0%), rgba(140, 165, 255, .16) 0); position: relative; }
+.sr-dot::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: #0c1340; }
+.sr-day.met .sr-dot { background: var(--brass); box-shadow: 0 0 14px -2px rgba(255, 209, 102, .65); }
+.sr-day.met .sr-dot::before { display: none; }
+.sr-day.today .sr-dot { outline: 2px solid var(--brand); outline-offset: 2px; }
+.sr-dot { z-index: 0; } .sr-dot::before { z-index: -1; }
+.sr-dot { isolation: isolate; }
+
+/* star map */
+.sr-map { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 4px; margin-top: 8px; }
+.sr-planet { text-align: center; }
+.sr-planet b { display: block; font-size: .74rem; line-height: 1.2; margin-top: 2px; font-weight: 600; }
+.sr-planet small { display: block; color: var(--muted); font-size: .66rem; margin-top: 1px; }
+.sr-planet-svg { width: 84px; height: 84px; overflow: visible; }
+.sr-planet-svg .orbit { fill: none; stroke: var(--rule-2); stroke-width: 1; stroke-dasharray: 2 4; }
+.sr-planet-svg .arc { fill: none; stroke: var(--brass); stroke-width: 3; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 40px 40px; transition: stroke-dashoffset 1.2s var(--ease) .2s; }
+.sr-planet-svg .moon { fill: rgba(140, 165, 255, .25); }
+.sr-planet-svg .moon.on { fill: var(--brass); }
+.sr-planet-svg .mist { fill: rgba(7, 11, 31, .6); }
+.sr-planet.locked { opacity: .38; filter: saturate(.3); }
+.sr-planet.new .body { opacity: .7; }
+@keyframes sr-bob { from { transform: translateY(-1.5px); } to { transform: translateY(1.5px); } }
+.sr-planet-svg .body { animation: sr-bob 5s ease-in-out infinite alternate; transform-box: fill-box; }
+.sr-planet:nth-child(2n) .body { animation-duration: 6.5s; } .sr-planet:nth-child(3n) .body { animation-duration: 7.5s; animation-delay: -2s; }
+
+/* flight log, badges, pie and line */
+.sr-log { width: 100%; height: auto; display: block; }
+.sr-log .bar { fill: rgba(90, 209, 255, .55); transition: y .7s var(--ease), height .7s var(--ease); }
+.sr-log .bar.met { fill: var(--brass); }
+.sr-log .goalline { stroke: var(--brass); stroke-width: 1; stroke-dasharray: 3 4; opacity: .8; }
+.sr-log .lbl, .sr-linegraph .lbl { fill: var(--muted); font-size: 8px; font-family: var(--mono); }
+.sr-badges { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sr-badge { border: 1px solid var(--rule); border-radius: 12px; padding: 8px 10px; opacity: .45; display: grid; grid-template-columns: auto 1fr; gap: 0 8px; align-items: center; }
+.sr-badge i { grid-row: span 2; font-style: normal; font-size: 1.1rem; color: var(--muted); }
+.sr-badge span { font-weight: 600; font-size: .82rem; } .sr-badge small { color: var(--muted); font-size: .68rem; line-height: 1.25; }
+.sr-badge.got { opacity: 1; border-color: rgba(255, 209, 102, .55); box-shadow: 0 0 18px -8px rgba(255, 209, 102, .6); }
+.sr-badge.got i { color: var(--brass); }
+.sr-newbadge b { color: var(--brass); }
+.sr-piewrap, .sr-linewrap { margin: 10px 0 4px; text-align: center; }
+.sr-pie { width: 190px; height: 190px; }
+.sr-pie .slice { stroke: #0a1030; stroke-width: .03; }
+.sr-space .sr-pie .slice { stroke: #0e153a; }
+.sr-key { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; font-size: .82rem; margin-top: 6px; }
+.sr-key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
+.sr-linegraph { width: 100%; height: auto; max-width: 420px; }
+.sr-linegraph .grid { stroke: var(--rule); stroke-width: .6; }
+.sr-linegraph .ln { fill: none; stroke: var(--brand); stroke-width: 2; stroke-linejoin: round; }
+.sr-linegraph .pt { fill: var(--brass); }
+.sr-app:not(.sr-space) .sr-log .bar { fill: rgba(31, 58, 95, .5); }
+
+/* the question screen stays still: no decorative motion while a question is open */
+.sr-q .sr-planet-svg .body, .sr-q * { animation-iteration-count: 1; }
+@media (prefers-reduced-motion: reduce) { .sr-planet-svg .body { animation: none; } .sr-log .bar { transition: none; } }

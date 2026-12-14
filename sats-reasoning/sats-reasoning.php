@@ -88,6 +88,7 @@ function srp_defaults() {
         'review_rate'  => 0.15,
         'long_login'   => true,
         'money_on'     => true,
+        'theme'        => 'space',
         'money_per'    => 1,
         'money_cap'    => 30,
         'money_levelup' => 50,
@@ -127,6 +128,7 @@ function srp_clean_settings($in) {
         'review_rate'  => isset($in['review_rate']) ? min(0.6, max(0, (float) $in['review_rate'])) : $o['review_rate'],
         'long_login'   => isset($in['long_login']) ? (bool) $in['long_login'] : $o['long_login'],
         'money_on'     => isset($in['money_on']) ? (bool) $in['money_on'] : $o['money_on'],
+        'theme'        => (isset($in['theme']) && in_array($in['theme'], array('space', 'paper'), true)) ? $in['theme'] : $o['theme'],
         'money_per'    => isset($in['money_per']) ? min(100, max(0, absint($in['money_per']))) : $o['money_per'],
         'money_cap'    => isset($in['money_cap']) ? min(2000, max(0, absint($in['money_cap']))) : $o['money_cap'],
         'money_levelup' => isset($in['money_levelup']) ? min(2000, max(0, absint($in['money_levelup']))) : $o['money_levelup'],
@@ -156,6 +158,7 @@ function srp_public_settings() {
         'spot_every'   => (int) $s['spot_every'],
         'review_rate'  => (float) $s['review_rate'],
         'money_on'     => (bool) $s['money_on'],
+        'theme'        => $s['theme'],
     );
 }
 
@@ -174,11 +177,13 @@ function srp_register_assets() {
     $files = array(
         'sr-engine'    => array('assets/sr-engine.js', array()),
         'sr-templates' => array('assets/sr-templates.js', array('sr-engine')),
+        'sr-templates2' => array('assets/sr-templates2.js', array('sr-engine', 'sr-templates')),
+        'sr-meta'      => array('assets/sr-meta.js', array('sr-engine')),
         'sr-game'      => array('assets/sr-game.js', array('sr-engine')),
         'sr-tricks'    => array('assets/sr-tricks.js', array('sr-engine')),
         'sr-custom'    => array('assets/sr-custom.js', array('sr-engine')),
-        'sr-app'       => array('assets/sr-app.js', array('sr-engine', 'sr-templates', 'sr-game', 'sr-custom', 'sr-tricks')),
-        'sr-admin'     => array('assets/sr-admin.js', array('sr-engine', 'sr-templates', 'sr-game', 'sr-custom')),
+        'sr-app'       => array('assets/sr-app.js', array('sr-engine', 'sr-templates', 'sr-templates2', 'sr-meta', 'sr-game', 'sr-custom', 'sr-tricks')),
+        'sr-admin'     => array('assets/sr-admin.js', array('sr-engine', 'sr-templates', 'sr-templates2', 'sr-meta', 'sr-tricks', 'sr-game', 'sr-custom')),
     );
     foreach ($files as $h => $f) {
         wp_register_script($h, SRP_URL . $f[0], $f[1], SRP_VER . '.' . filemtime(SRP_DIR . $f[0]), true);
@@ -194,7 +199,7 @@ add_shortcode('sats_reasoning', function ($atts) {
     $atts = shortcode_atts(array('fullscreen' => '1'), $atts, 'sats_reasoning');
     $full = $atts['fullscreen'] !== '0';
     wp_enqueue_style('sr-css');
-    $cls = 'sr-app' . ($full ? ' sr-full' : '');
+    $cls = 'sr-app' . ($full ? ' sr-full' : '') . ((srp_settings()['theme'] ?? 'space') === 'space' ? ' sr-space' : '');
     if (!is_user_logged_in()) {
         $form = wp_login_form(array('echo' => false, 'redirect' => get_permalink(), 'remember' => true, 'value_remember' => true, 'label_log_in' => 'Start'));
         return '<div id="sr-app" class="' . esc_attr($cls) . '"><div class="srp-login"><h2>Maths practice</h2><p>Log in to start.</p>' . $form . '</div></div>'
@@ -217,7 +222,7 @@ add_action('wp_head', function () {
     $post = get_post();
     if (!$post || !has_shortcode($post->post_content, 'sats_reasoning')) { return; }
     echo '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' . "\n";
-    echo '<meta name="theme-color" content="#2456a6">' . "\n";
+    echo '<meta name="theme-color" content="#070b1f">' . "\n";
     echo '<meta name="mobile-web-app-capable" content="yes">' . "\n";
     echo '<meta name="apple-mobile-web-app-capable" content="yes">' . "\n";
     echo '<meta name="apple-mobile-web-app-title" content="Maths">' . "\n";
@@ -257,8 +262,8 @@ function srp_rest_manifest(WP_REST_Request $req) {
         'scope'            => trailingslashit(dirname($url . 'x')),
         'display'          => 'standalone',
         'orientation'      => 'portrait',
-        'background_color' => '#f6f8fa',
-        'theme_color'      => '#2456a6',
+        'background_color' => '#070b1f',
+        'theme_color'      => '#070b1f',
         'icons'            => array(
             array('src' => SRP_URL . 'assets/icon-192.png', 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'),
             array('src' => SRP_URL . 'assets/icon-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any'),
@@ -350,11 +355,35 @@ function srp_today_stats($uid) {
     return array('n' => (int) $row->n, 'ok' => (int) $row->ok);
 }
 
+/* Per-day correct answers for the last $n days, newest last. A day "meets the goal"
+ * when its correct answers reach the daily goal. */
+function srp_day_history($uid, $n = 14) {
+    global $wpdb;
+    $from = wp_date('Y-m-d', time() - ($n - 1) * DAY_IN_SECONDS);
+    $rows = $wpdb->get_results($wpdb->prepare(
+        'SELECT DATE(created) d, COUNT(*) n, COALESCE(SUM(correct),0) ok FROM ' . srp_t('srp_attempts') . " WHERE user_id = %d AND created >= %s AND given <> 'spot' GROUP BY DATE(created)",
+        $uid, $from . ' 00:00:00'
+    ));
+    $by = array();
+    foreach ((array) $rows as $r) { $by[$r->d] = array((int) $r->n, (int) $r->ok); }
+    $goal = max(1, (int) srp_settings()['daily_goal']);
+    $out = array();
+    for ($i = $n - 1; $i >= 0; $i--) {
+        $d = wp_date('Y-m-d', time() - $i * DAY_IN_SECONDS);
+        $v = isset($by[$d]) ? $by[$d] : array(0, 0);
+        $out[] = array('d' => $d, 'n' => $v[0], 'ok' => $v[1], 'met' => $v[1] >= $goal);
+    }
+    return $out;
+}
+
+/* Streak = consecutive days on which the daily goal was met. Today does not break it
+ * while the day is still open. */
 function srp_streak($uid) {
     global $wpdb;
+    $goal = max(1, (int) srp_settings()['daily_goal']);
     $days = $wpdb->get_col($wpdb->prepare(
-        'SELECT DISTINCT DATE(created) d FROM ' . srp_t('srp_attempts') . " WHERE user_id = %d AND given <> 'spot' ORDER BY d DESC LIMIT 400",
-        $uid
+        'SELECT d FROM (SELECT DATE(created) d, SUM(correct) ok FROM ' . srp_t('srp_attempts') . " WHERE user_id = %d AND given <> 'spot' GROUP BY DATE(created)) x WHERE ok >= %d ORDER BY d DESC LIMIT 400",
+        $uid, $goal
     ));
     if (!$days) { return 0; }
     $today = wp_date('Y-m-d');
@@ -378,7 +407,7 @@ function srp_rest_state() {
         'mastery'  => (object) $m,
         'game'     => $game ? $game : null,
         'custom'   => is_array($custom) ? $custom : array(),
-        'stats'    => array('today' => $t['n'], 'streak' => srp_streak($uid)),
+        'stats'    => array('today' => $t['n'], 'ok' => $t['ok'], 'streak' => srp_streak($uid), 'history' => srp_day_history($uid, 14)),
         'money'    => srp_money_view($uid),
         'version'  => SRP_VER,
     );
@@ -593,7 +622,7 @@ function srp_tick() {
     if ($now < $s['ntfy_time'] || $now > $s['ntfy_until']) { return; }
     $uid = (int) $s['learner_id'];
     $t = srp_today_stats($uid);
-    if ($t['n'] >= (int) $s['daily_goal']) { return; }
+    if ($t['ok'] >= (int) $s['daily_goal']) { return; }
     $state = get_option('srp_ntfy_state', array());
     $today = wp_date('Y-m-d');
     if (!is_array($state) || ($state['date'] ?? '') !== $today) { $state = array('date' => $today, 'n' => 0, 'last' => 0); }
@@ -601,11 +630,11 @@ function srp_tick() {
     $state['n']++;
     $state['last'] = time();
     update_option('srp_ntfy_state', $state, false);
-    $left = max(0, (int) $s['daily_goal'] - $t['n']);
+    $left = max(0, (int) $s['daily_goal'] - $t['ok']);
     if ($state['n'] === 1) {
-        srp_ntfy("Maths reasoning practice is ready. $left questions to go, about " . max(5, (int) round($left * 1)) . ' minutes.', 'Time for maths practice', 3, 'books');
+        srp_ntfy("Maths reasoning practice is ready. $left right answers to bank, about " . max(5, (int) round($left * 1.3)) . ' minutes.', 'Time for maths practice', 3, 'books');
     } else {
-        srp_ntfy("Still waiting: today's maths practice ($left questions left). Reminder " . $state['n'] . '.', 'Maths practice not done yet', $state['n'] >= 4 ? 4 : 3, 'alarm_clock');
+        srp_ntfy("Still waiting: today's maths practice ($left right answers still to bank). Reminder " . $state['n'] . '.', 'Maths practice not done yet', $state['n'] >= 4 ? 4 : 3, 'alarm_clock');
     }
 }
 
@@ -615,7 +644,7 @@ function srp_maybe_notify_done($uid) {
     $t = srp_today_stats($uid);
     $state = get_option('srp_ntfy_state', array());
     $today = wp_date('Y-m-d');
-    if ($t['n'] >= (int) $s['daily_goal'] && (!is_array($state) || ($state['done'] ?? '') !== $today)) {
+    if ($t['ok'] >= (int) $s['daily_goal'] && (!is_array($state) || ($state['done'] ?? '') !== $today)) {
         $state = is_array($state) ? $state : array();
         $state['done'] = $today;
         update_option('srp_ntfy_state', $state, false);

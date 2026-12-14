@@ -1,7 +1,7 @@
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
-const srv = http.createServer((req, res) => { let f = req.url.split('?')[0]; if (f === '/') { res.writeHead(200, { 'Content-Type': 'text/html' }); return res.end('<div id="srp-admin"></div><script>window.SRP_ADMIN={rest:"/wp-json/sats/v1/",nonce:"x"}</script>' + ['sr-engine','sr-templates','sr-game','sr-custom','sr-admin'].map(n => '<script src="/assets/' + n + '.js"></script>').join('')); } const p = path.join(root, f); if (!fs.existsSync(p)) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'Content-Type': 'text/javascript' }); res.end(fs.readFileSync(p)); });
+const srv = http.createServer((req, res) => { let f = req.url.split('?')[0]; if (f === '/') { res.writeHead(200, { 'Content-Type': 'text/html' }); return res.end('<div id="srp-admin"></div><script>window.SRP_ADMIN={rest:"/wp-json/sats/v1/",nonce:"x"}</script>' + ['sr-engine','sr-templates','sr-templates2','sr-meta','sr-tricks','sr-game','sr-custom','sr-admin'].map(n => '<script src="/assets/' + n + '.js"></script>').join('')); } const p = path.join(root, f); if (!fs.existsSync(p)) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'Content-Type': 'text/javascript' }); res.end(fs.readFileSync(p)); });
 (async () => {
   await new Promise(r => srv.listen(8767, r));
   const b = await chromium.launch(), page = await b.newPage({ viewport: { width: 1200, height: 900 } }), errs = [];
@@ -13,7 +13,7 @@ const srv = http.createServer((req, res) => { let f = req.url.split('?')[0]; if 
     posted.push(u.split('/sats/v1/')[1]); if (u.includes('admin/attempts')) return r.fulfill({ json: [{ created: '2026-12-13 18:00:00', tid: 'money_change', topic: 'Money', stage: 3, correct: '1', in_time: '1', hinted: '0', secs: '20' }, { created: '2026-12-14 18:00:00', tid: 'money_change', topic: 'Money', stage: 3, correct: '1', in_time: '1', hinted: '0', secs: '18' }] }); return r.fulfill({ json: { ok: true, updated: 1, count: 1 } });
   });
   await page.goto('http://localhost:8767/'); await page.waitForSelector('text=Recent days');
-  for (const t of ['Skills', 'Settings', 'Reminders', 'Custom questions', 'Help']) { await page.click('button:text-is("' + t + '")'); await page.waitForTimeout(150); }
+  for (const t of ['Skills', 'All question types', 'Settings', 'Reminders', 'Custom questions', 'Help']) { await page.click('button:text-is("' + t + '")'); await page.waitForTimeout(150); }
   await page.click('button:text-is("Custom questions")');
   await page.fill('input[placeholder="bake_sale"]', 'bake'); await page.fill('textarea[placeholder^="{name} sells"]', '{name} sells {a} {thing} and {b} more. How many?');
   await page.fill('textarea[placeholder^="a = int"]', 'a = int 12 40\nb = int 12 40\nname = name\nthing = thing'); await page.fill('input[placeholder="a+b"]', 'a+b');
