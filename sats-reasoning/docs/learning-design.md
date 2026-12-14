@@ -90,3 +90,5 @@ A tier opens when 85 percent of its families reach stage 4, and each tier then n
 | 20 | late Dec | late Jan to Feb | Apr to May | tier 3, 53 to 63 of 68 |
 
 So the bank does not run out before April. The reverse is the risk: at ten a day he is still inside tier 3 at the test, and tiers 4 and 5 and their missions are out of reach. This is a model with assumed accuracy, not his data, so check the admin dashboard after a few weeks and re-run the estimate. The levers are the daily goal, the 85 percent bar, and the mission gate setting.
+
+From 1.5.2 the stock daily goal is 20 right answers, about 25 questions, and an install still on the old stock value of 10 moves to 20 once. At 25 questions a day on six days a week the same model has tier 3 done around early March and tier 4 under way by mid April. At five days a week tier 3 finishes in late April. There is no separate weekly goal: the week strip on the home screen counts the days he met the daily one.

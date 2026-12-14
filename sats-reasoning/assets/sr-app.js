@@ -240,7 +240,7 @@
 
   /* ---------- home ---------- */
   function weekStrip() {
-    var hist = (S.stats && S.stats.history) || [], days = hist.slice(-7), goal = S.settings.daily_goal || 10;
+    var hist = (S.stats && S.stats.history) || [], days = hist.slice(-7), goal = S.settings.daily_goal || 20;
     var L = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
     return h('div', { class: 'sr-week' }, days.map(function (d, i) {
       var dt = new Date(d.d + 'T12:00:00');
@@ -255,7 +255,7 @@
     return e;
   }
   function dayChart() {
-    var hist = (S.stats && S.stats.history) || [], goal = S.settings.daily_goal || 10, W = 300, H = 90, pad = 6;
+    var hist = (S.stats && S.stats.history) || [], goal = S.settings.daily_goal || 20, W = 300, H = 90, pad = 6;
     var mx = Math.max(goal, Math.max.apply(null, hist.map(function (d) { return d.ok; }).concat([1]))) * 1.1, bw = W / Math.max(1, hist.length);
     var node = svg('svg', { viewBox: '0 0 ' + W + ' ' + (H + 16), class: 'sr-log', role: 'img', 'aria-label': 'Right answers per day over the last two weeks' });
     var gy = H - (goal / mx) * H;
@@ -514,7 +514,7 @@
     clearInterval(timer); sess = null; qs = null;
     if (SR.ink) { SR.ink.detach(); SR.ink.closeBook(); }
     if (sheetOpen) closeSheet();
-    var g = S.game, lv = SR.levelFor(g.xp), goal = S.settings.daily_goal || 10, okToday = (S.stats && S.stats.ok) || 0, streak = (S.stats && S.stats.streak) || 0;
+    var g = S.game, lv = SR.levelFor(g.xp), goal = S.settings.daily_goal || 20, okToday = (S.stats && S.stats.ok) || 0, streak = (S.stats && S.stats.streak) || 0;
     var met = okToday >= goal, owed = Object.keys(g.open || {}), pending = S.help.length, weak = weakIds(), tp = SR.tierProgress(S.templates, S.mastery, S.settings);
     if (SR.fx) SR.fx.setLevel(lv.level + 2 * (tp.tier - 1));
     var start = h('button', { class: 'sr-btn sr-primary sr-launch', type: 'button', onclick: function () { startSession(); } },
@@ -1030,7 +1030,7 @@
       if (change) sess.changes.push({ title: tpl.title, change: change, stage: st.stage });
       S.stats.today = (S.stats.today || 0) + 1;
       var hs = S.stats.history, t = hs && hs[hs.length - 1];
-      if (t) { t.n++; if (rewarded) t.ok++; t.met = t.ok >= (S.settings.daily_goal || 10); }
+      if (t) { t.n++; if (rewarded) t.ok++; t.met = t.ok >= (S.settings.daily_goal || 20); }
       sess.results.push({ title: tpl.title, correct: res.correct, dk: !!res.dk, inTime: res.inTime, secs: secs });
       saveAttempt({
         tid: tid, mastery: st, game: S.game, level: SR.levelFor(S.game.xp).level,
@@ -1187,7 +1187,7 @@
   /* ---------- summary ---------- */
   function summary() {
     clearInterval(timer);
-    var r = sess.results, goal = S.settings.daily_goal || 10;
+    var r = sess.results, goal = S.settings.daily_goal || 20;
     var fast = r.filter(function (x) { return x.correct && x.inTime; }).length;
     var avg = r.length ? Math.round(r.reduce(function (a, x) { return a + x.secs; }, 0) / r.length) : 0;
     S.game.lessons = (S.game.lessons || 0) + 1;
