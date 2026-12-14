@@ -1,0 +1,34 @@
+# Copies sats-reasoning/ to the WordPress site over SSH.
+# Runs when main changes, or by hand from the Actions tab.
+# Needs these repository secrets: DEPLOY_HOST, DEPLOY_USER, DEPLOY_KEY (private key), DEPLOY_PATH
+# DEPLOY_PATH is the plugins folder, e.g. /home/user/public_html/wp-content/plugins
+# Optional: DEPLOY_PORT (default 22)
+name: Deploy SATs plugin
+on:
+  push:
+    branches: [main]
+    paths: ['sats-reasoning/**']
+  workflow_dispatch:
+concurrency: deploy-sats
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check secrets
+        env: { H: '${{ secrets.DEPLOY_HOST }}', K: '${{ secrets.DEPLOY_KEY }}' }
+        run: |
+          [ -n "$H" ] && [ -n "$K" ] || { echo "Deploy secrets are not set. Nothing deployed."; exit 1; }
+      - name: Sync plugin folder
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          USER_: ${{ secrets.DEPLOY_USER }}
+          KEY: ${{ secrets.DEPLOY_KEY }}
+          DEST: ${{ secrets.DEPLOY_PATH }}
+          PORT: ${{ secrets.DEPLOY_PORT }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/id && chmod 600 ~/.ssh/id
+          ssh-keyscan -p "${PORT:-22}" "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          rsync -az --delete --exclude 'tests/' -e "ssh -i ~/.ssh/id -p ${PORT:-22}" \
+            sats-reasoning/ "$USER_@$HOST:$DEST/sats-reasoning/"
