@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SATs Reasoning Practice
  * Description: Daily Year 6 maths reasoning practice for one learner. Adaptive questions, estimation, spot-the-facts warm-up, ntfy reminders and a parent dashboard. Use the shortcode [sats_reasoning].
- * Version: 1.3.1
+ * Version: 1.4.0
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('SRP_VER', '1.3.1');
+define('SRP_VER', '1.4.0');
 define('SRP_DB_VER', '2');
 define('SRP_DIR', plugin_dir_path(__FILE__));
 define('SRP_URL', plugin_dir_url(__FILE__));
@@ -84,6 +84,7 @@ function srp_defaults() {
         'unlock_all'   => false,
         'disabled'     => array(),
         'spot_warmup'  => true,
+        'grad_gate'    => true,
         'spot_every'   => 1,
         'review_rate'  => 0.15,
         'long_login'   => true,
@@ -125,6 +126,7 @@ function srp_clean_settings($in) {
         'unlock_all'   => isset($in['unlock_all']) ? (bool) $in['unlock_all'] : $o['unlock_all'],
         'disabled'     => isset($in['disabled']) && is_array($in['disabled']) ? array_values(array_filter(array_map('sanitize_key', $in['disabled']))) : $o['disabled'],
         'spot_warmup'  => isset($in['spot_warmup']) ? (bool) $in['spot_warmup'] : $o['spot_warmup'],
+        'grad_gate'    => isset($in['grad_gate']) ? (bool) $in['grad_gate'] : $o['grad_gate'],
         'spot_every'   => isset($in['spot_every']) ? min(10, max(1, absint($in['spot_every']))) : $o['spot_every'],
         'review_rate'  => isset($in['review_rate']) ? min(0.6, max(0, (float) $in['review_rate'])) : $o['review_rate'],
         'long_login'   => isset($in['long_login']) ? (bool) $in['long_login'] : $o['long_login'],
@@ -157,6 +159,7 @@ function srp_public_settings() {
         'unlock_all'   => (bool) $s['unlock_all'],
         'disabled'     => $s['disabled'],
         'spot_warmup'  => (bool) $s['spot_warmup'],
+        'grad_gate'    => (bool) $s['grad_gate'],
         'spot_every'   => (int) $s['spot_every'],
         'review_rate'  => (float) $s['review_rate'],
         'money_on'     => (bool) $s['money_on'],
@@ -193,7 +196,12 @@ function srp_register_assets() {
         'sr-fx'        => array('assets/sr-fx.js', array('sr-engine')),
         'sr-ink'       => array('assets/sr-ink.js', array('sr-engine')),
         'sr-plan'      => array('assets/sr-plan.js', array('sr-engine')),
-        'sr-app'       => array('assets/sr-app.js', array('sr-engine', 'sr-templates', 'sr-templates2', 'sr-templates3', 'sr-templates4', 'sr-templates5', 'sr-papers', 'sr-types', 'sr-ui', 'sr-game', 'sr-custom', 'sr-tricks', 'sr-fx', 'sr-ink', 'sr-plan')),
+        'sr-audio'     => array('assets/sr-audio.js', array()),
+        'sr-flight'    => array('assets/sr-flight.js', array()),
+        'sr-puzzle'    => array('assets/sr-puzzle.js', array('sr-engine')),
+        'sr-missions-data' => array('assets/sr-missions-data.js', array('sr-engine')),
+        'sr-mission'   => array('assets/sr-mission.js', array('sr-engine', 'sr-flight', 'sr-puzzle', 'sr-missions-data')),
+        'sr-app'       => array('assets/sr-app.js', array('sr-engine', 'sr-templates', 'sr-templates2', 'sr-templates3', 'sr-templates4', 'sr-templates5', 'sr-papers', 'sr-types', 'sr-ui', 'sr-game', 'sr-custom', 'sr-tricks', 'sr-fx', 'sr-ink', 'sr-plan', 'sr-audio', 'sr-mission')),
         'sr-admin'     => array('assets/sr-admin.js', array('sr-engine', 'sr-templates', 'sr-templates2', 'sr-templates3', 'sr-templates4', 'sr-templates5', 'sr-papers', 'sr-types', 'sr-tricks', 'sr-game', 'sr-custom')),
     );
     foreach ($files as $h => $f) {

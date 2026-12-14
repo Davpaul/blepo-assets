@@ -63,3 +63,22 @@ node tests/generate.test.js     # generates 400 questions per family and checks 
 node tests/catalogue.js         # rebuilds docs/question-catalogue.md
 ```
 `tests/e2e.js`, `tests/e2e-lock.js`, `tests/e2e-formats.js`, `tests/e2e-typed.js` and `tests/admin-smoke.js` drive the app (with reduced motion; set `MOTION=1` for full motion), and `tests/visual.js` takes screenshots of the space layer. They run in a headless browser against a mock server and need Playwright.
+
+## Graduation missions (1.4.0)
+
+Mastering a tier does not open the next one on its own any more. A full-screen alert breaks in (red, black and white, flashing about twice a second, still for anyone who asks their device for reduced motion) and a mission begins aboard the survey ship Meridian. There is one mission per tier, five in all, and each takes about fifteen minutes:
+
+* **Story.** Short Lifeline-style exchanges with Captain Rook, Wren the ship's computer, Sef the navigator and Tobbo the maintenance robot. Four small choices per mission. Each choice earns a perk: an extra shield for the next flight, armour that absorbs one mistake, or a free hint.
+* **Maths consoles.** Three per mission: scanning a distance, working out time to impact, lifting cargo, repairing panels, power readings, helm angles, escape pods. The numbers are generated fresh every time and climb with the tier: whole numbers and one step at tier 1, two-digit multiplying at tier 2, decimals and units at tier 3, fractions, percentages and hours and minutes at tier 4, ratio, means and two-phase journeys at tier 5. A wrong answer costs hull, shows the working, and gives a fresh question. Three wrong answers overheat the console, and it restarts from the checkpoint with new numbers.
+* **Flying.** Two sections: an asteroids-style scout run, then a harder one (a boss rock from tier 3). Drag to steer, the ship fires by itself. Losing is allowed and retried. Each loss adds a shield, and after three the rocks slow down.
+* **Puzzles.** A fuse board (fill a 3 by 3 grid so every row and column hits its target; any board that adds up is accepted) and a reactor code (find the rule in a sequence and key in the next three terms).
+* **Checkpoints.** Every scene saves. "Save and leave" puts an Incoming banner on the home screen that picks up where he stopped.
+* **The gate.** Clearing the mission opens the next tier. Untick "Graduation missions gate the tiers" in the settings to let mastery alone open tiers again.
+
+## Sound (1.4.0)
+
+All sound is synthesised in the browser, so there are no audio files. The music is an original loop in D minor at 76 bpm: slow pads, a low arpeggio and a rumbling bass, in the dark synth style of 80s film scores. It tightens during missions and flights. Buttons, keys, the confidence taps, right and wrong answers and screen changes each have a small effect. Nothing plays until his first tap. The button in the bottom right cycles music and effects, effects only, and off, and remembers the choice on that device.
+
+## Different routes to an answer
+
+In the plan builder (stages 1 and 2) the app checks where the plan lands, not how it is written. 7 × 4 then 50 − the line above, 50 − 7 × 4 in one line, and 4 × 7 first all pass. Any line of the plan may reach the answer. At "work it out" and "show your working" only the final answer is marked, so any method is fine. Stage 4 is the exception: it asks for particular intermediate values, so it follows one route by design.

@@ -1,5 +1,5 @@
 // Run: node tests/generate.test.js  (checks every template over many seeds)
-['engine', 'papers', 'types', 'templates', 'templates2', 'templates3', 'templates4', 'templates5', 'tricks', 'plan'].forEach((f) => require('../assets/sr-' + f + '.js'));
+['engine', 'papers', 'types', 'templates', 'templates2', 'templates3', 'templates4', 'templates5', 'tricks', 'plan', 'puzzle', 'missions-data'].forEach((f) => require('../assets/sr-' + f + '.js'));
 const SR = globalThis.SR;
 let bad = 0, n = 0, fmtN = 0;
 const fail = (m) => { bad++; console.log('FAIL', m); };
@@ -132,6 +132,39 @@ console.log('paper items: ' + SR.paperItems.length + ', types: ' + SR.types.leng
   if (P.judge(rq, [[n(45), op('÷'), n(8), op('+'), n(1, 'k')]]).ok) fail('45 ÷ 8 + 1 is not 6');
   const bq = SR.templates.find((t) => t.id === 'stats_bars').gen(SR.rng(9000)), bv = bq.bars.values;
   if (P.judge(bq, [[n(bv[0], 'k'), op('+'), n(bv[1], 'k')]]).problem === 'noquestion') fail('typed chart values should count as from the question');
+  /* different routes and different orders reach the same answer */
+  const sh = { text: 'A shop sells pens in packs of 6 for 4 pounds. Mia buys 7 packs and pays with 50 pounds. How much change?', answer: 22, working: ['7 × 4 = 28', '50 − 28 = 22'] };
+  const ref = { k: 'ref' };
+  [[[n(7), op('×'), n(4)], [n(50), op('−'), ref]], [[n(50), op('−'), n(7), op('×'), n(4)], ], [[n(4), op('×'), n(7)], [n(50), op('−'), ref]], [[n(50), op('−'), n(4), op('×'), n(7)]], [[n(7), op('×'), n(4)], [n(50), op('−'), ref], [ref, op('+'), n(0, 'k')]]].forEach((p, i) => { if (!P.judge(sh, p).ok) fail('route ' + i + ' of the change question should be accepted: ' + JSON.stringify(P.judge(sh, p))); });
+  if (P.judge(sh, [[n(50), op('−'), n(7)], [ref, op('×'), n(4)]]).ok) fail('a wrong order should not be accepted');
   console.log('plan builder: ' + planable + ' planable questions, ' + okd + ' judged by value; time, round up checks done');
+}
+/* graduation missions: the gate on the tiers, the mission maths, and the two puzzles */
+{
+  const T = SR.templates, st4 = { stage: 4, p: .9, stAtt: 0, att: 8, ok: 7, recent: [], avg: 20, last: Date.now() }, m = {};
+  T.filter((t) => t.paper !== 'arith' && t.paper !== 'spot' && t.tier === 1).forEach((t) => { m[t.id] = st4; });
+  if (SR.unlockedTier(T, m, {}) !== 2) fail('without grads tier 1 mastered should open tier 2');
+  if (SR.unlockedTier(T, m, { grads: {} }) !== 1) fail('tier 2 must stay shut until the tier 1 mission is cleared');
+  if (SR.unlockedTier(T, m, { grads: { 1: 1 } }) !== 2) fail('clearing the mission should open tier 2');
+  if (SR.unlockedTier(T, m, { grads: {}, grad_gate: false }) !== 2) fail('the gate can be switched off');
+  const D = SR.missionData; let n = 0;
+  for (let t = 1; t <= 5; t++) for (const k of Object.keys(D.KINDS)) for (let i = 0; i < 300; i++) {
+    const q = D.make(k, t, SR.rng(i * 13 + t)); n++;
+    if (!isFinite(q.answer) || q.answer <= 0 || /NaN|undefined|Infinity/.test(q.text + q.working.join(''))) fail('mission maths ' + k + ' tier ' + t + ': ' + q.text);
+    if (!q.working.length) fail('mission maths ' + k + ' has no working');
+    if (!SR.check(q.type === 'time' ? SR.util.hhmm(q.answer) : String(q.answer), q)) fail('mission answer not accepted: ' + k + ' tier ' + t + ' ' + q.answer);
+    const last = q.working[q.working.length - 1].match(/= ([\d,.]+)[^=]*$/);
+    if (last && q.type !== 'time' && Math.abs(parseFloat(last[1].replace(/,/g, '')) - q.answer) > 1e-6) fail('mission working disagrees with the answer: ' + q.text + ' | ' + q.working.join(' ; '));
+  }
+  for (let t = 1; t <= 5; t++) { const M = D.missions[t]; ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'c1', 'c2', 'c3', 'p1', 'p2'].forEach((k) => { if (!M[k] || !M[k].length) fail('mission ' + t + ' has no ' + k); });
+    ['c1', 'c2', 'c3'].forEach((k) => { if (!M.kinds[k] || M.kinds[k].length !== 3 || M.kinds[k].some((x) => !D.KINDS[x])) fail('mission ' + t + ' bad kinds ' + k); });
+    [M.choiceA, M.choiceB, M.choiceD, M.choiceF].forEach((c) => { if (!c || c.opts.length < 2) fail('mission ' + t + ' choice missing'); }); }
+  for (let t = 1; t <= 5; t++) for (let i = 0; i < 200; i++) {
+    const g = SR.puzzle.grid(SR.rng(i * 7 + t), t), placed = {}; g.hidden.forEach((c) => { placed[c] = g.vals[c]; });
+    if (!SR.puzzle.gridOK(g, placed).ok) fail('fuse board unsolvable at tier ' + t);
+    const alt = {}; g.hidden.forEach((c) => { alt[c] = g.vals[c] + 1; }); if (SR.puzzle.gridOK(g, alt).ok) fail('a wrong fuse board was accepted');
+    const c = SR.puzzle.code(SR.rng(i + t * 99), t); if (c.next.length !== 3 || c.next.some((x) => !isFinite(x))) fail('bad code puzzle tier ' + t);
+  }
+  console.log('missions: ' + n + ' maths questions, 5 stories, puzzles solvable, tier gate holds');
 }
 process.exit(bad ? 1 : 0);

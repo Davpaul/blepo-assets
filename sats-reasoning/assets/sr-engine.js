@@ -363,6 +363,8 @@
       if (!at.length) continue;
       var done = at.filter(function (t) { return SR.isMastered(mastery[t.id]); }).length;
       if (done < Math.ceil(at.length * SR.MASTER_SHARE)) return tier;
+      /* mastering a tier is not enough: its graduation mission opens the next one (a grown-up can switch this off) */
+      if (settings.grads && settings.grad_gate !== false && settings.grad_gate !== 0 && !settings.grads[tier]) return tier;
     }
     return 5;
   };

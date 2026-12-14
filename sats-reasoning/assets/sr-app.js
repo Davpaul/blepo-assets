@@ -19,6 +19,7 @@
   function mount(node, label) {
     var tok = ++mountTok, pt = lastPt;
     lastPt = null;
+    if (SR.audio && root.firstChild && !root.querySelector('.sr-boot')) SR.audio.sfx('whoosh');
     function place() {
       if (tok !== mountTok) return;
       root.classList.remove('sr-leaving');
@@ -489,6 +490,26 @@
     var gi = groupInfo(), ks = Object.keys(gi);
     return ks.length ? Math.round(ks.reduce(function (a, k) { return a + gi[k].score; }, 0) / ks.length) : 0;
   }
+  /* ---------- graduation missions ---------- */
+  function missionEnv(tier) {
+    return { h: h, S: S, root: root, tier: tier, mount: mount, rope: rope, calm: calm, save: saveGame, debug: !!cfg.debug, god: !!cfg.god, fastFlight: cfg.fastFlight || 1, fast: !!cfg.fastStory,
+      exit: function () { S.settings.grads = S.game.grad; home(); } };
+  }
+  function pendingMission() {
+    if (!SR.mission || S.lock) return 0;
+    return SR.mission.pendingTier(S.templates, S.mastery, S.settings, S.game.grad);
+  }
+  function surprise(tier) {
+    if (!SR.mission || mission) return;
+    S.game.msnSeen = S.game.msnSeen || {}; S.game.msnSeen[tier] = true; saveGame();
+    mission = SR.mission.alert(missionEnv(tier), function () { mission = null; clearInterval(timer); sess = null; qs = null; SR.mission.start(missionEnv(tier)); });
+  }
+  function maybeSurprise(delay) {
+    var t = pendingMission();
+    if (t && !(S.game.msnSeen || {})[t]) setTimeout(function () { if (pendingMission() === t && !mission && (!sess || root.querySelector('.sr-wrap'))) surprise(t); }, delay);
+  }
+  var mission = null;
+
   function home() {
     clearInterval(timer); sess = null; qs = null;
     if (SR.ink) { SR.ink.detach(); SR.ink.closeBook(); }
@@ -502,6 +523,8 @@
     var alert = S.lock ? rope(h('button', { class: 'sr-banner sr-float', type: 'button', onclick: lockScreen }, h('b', null, 'Locked'), ' ' + S.lock.title + '. A grown-up needs to teach it.'), { red: true })
       : (pending ? rope(h('button', { class: 'sr-banner sr-float', type: 'button', onclick: function () { grownUp(false); } }, h('b', null, 'Saved'), ' ' + pending + ' question' + (pending === 1 ? '' : 's') + ' to go through with a grown-up.'), { red: true }) : null);
 
+    var pm = pendingMission();
+    var msnBanner = pm ? rope(h('button', { class: 'sr-banner sr-float sr-msnban', type: 'button', onclick: function () { if (S.game.msn && S.game.msn.tier === pm) SR.mission.start(missionEnv(pm)); else surprise(pm); } }, h('b', null, 'Incoming'), ' Mission ' + pm + ': ' + SR.missionData.missions[pm].name + '. ' + (S.game.msn && S.game.msn.tier === pm ? 'Pick up where you left off.' : 'Answer it to open the next tier.')), { red: true }) : null;
     var tiles = h('div', { class: 'sr-tiles' },
       tile('Today', String(okToday), '/ ' + goal, function (el) {
         sheet(el, 'Today', met ? 'Goal met.' : (goal - okToday) + ' to go.', h('div', null,
@@ -529,7 +552,7 @@
           if (!at.length) return null;
           var m = at.filter(function (x) { return SR.isMastered(S.mastery[x.id]); }).length, need = Math.ceil(at.length * SR.MASTER_SHARE);
           return h('div', { class: 'sr-trow g sr-tier' + (t === tp.tier ? ' now' : '') + (t > tp.tier ? ' shut' : '') },
-            h('span', { class: 'sr-tname' }, 'Tier ' + t + (t > tp.tier ? ' · locked' : '')), h('span', { class: 'sr-tscore' }, m + ' / ' + need), meter(m / need, 'thin'));
+            h('span', { class: 'sr-tname' }, 'Tier ' + t + (t > tp.tier ? ' · locked' : (g.grad && g.grad[t] ? ' · mission cleared' : ''))), h('span', { class: 'sr-tscore' }, m + ' / ' + need), meter(m / need, 'thin'));
         });
         sheet(el, 'Difficulty', 'Tier ' + tp.tier + ' of 5.', h('div', null,
           h('p', { class: 'sr-sub' }, 'The next tier opens only when this one is mastered: ' + Math.round(SR.MASTER_SHARE * 100) + '% of its kinds passed unaided, in time, at the “work it out” stage. ' + Math.max(0, tp.need - tp.done) + ' more to go.'),
@@ -549,10 +572,13 @@
       h('div', { class: 'sr-orrery sr-float' }, solar(function (gname, P, gi, el) { groupSheet(gname, P, gi, el); }),
         h('p', { class: 'sr-hint-s' }, 'Tap a planet')),
       ticker(),
+      msnBanner,
       alert,
       start,
       tiles);
     mount(node);
+    if (SR.audio) SR.audio.mood('calm');
+    maybeSurprise(SR.fx ? SR.fx.d(1800) : 400);
     if (g.fresh) {
       var fresh = SR.game.byId(g.fresh); delete g.fresh; saveGame();
       if (fresh) setTimeout(function () {
@@ -951,6 +977,7 @@
     if (qs.stage === 1 && qs.rushed) res.hinted = true;
     if (res.secondTry || res.partial) res.hinted = true;
     res.conf = qs.conf || 0;
+    if (SR.audio) SR.audio.sfx(res.dk ? 'tap' : (res.correct ? 'good' : 'bad'));
     var fb = qs.fb; fb.innerHTML = '';
     qs.act.querySelectorAll('input,textarea,button').forEach(function (e) { e.disabled = true; });
     if (qs.dkBtn && qs.dkBtn.parentNode) qs.dkBtn.parentNode.removeChild(qs.dkBtn);
@@ -1184,6 +1211,7 @@
         r.map(function (x) { return h('p', { class: 'sr-res' }, h('span', { class: x.correct ? 'sr-good' : 'sr-badt' }, x.dk ? 'Saved' : (x.correct ? 'Right' : 'Wrong')), ' ' + x.title); })),
       h('button', { class: 'sr-btn sr-primary', type: 'button', onclick: home }, 'Home')), S.help.length ? 'Lesson paused' : 'Lesson complete');
     saveGame();
+    maybeSurprise(2600);
   }
 
   if (cfg.debug) window.SR_DEBUG = function () { return { S: S, qs: qs, sess: sess }; };
@@ -1192,6 +1220,7 @@
   root.innerHTML = '';
   if (SR.fx) SR.fx.init(root);
   if (SR.ink) SR.ink.init(root);
+  if (SR.audio) { SR.audio.bind(root); root.parentNode.insertBefore(SR.audio.button(h), root.nextSibling); }
   root.appendChild(h('p', { class: 'sr-boot' }, 'Loading', cursor()));
   api('state').then(function (d) {
     S.settings = d.settings || {}; S.mastery = d.mastery || {}; S.custom = d.custom || []; S.stats = d.stats || {}; S.money = d.money || null;
@@ -1203,6 +1232,9 @@
     keepLock();
     S.game.weak = S.game.weak && !Array.isArray(S.game.weak) ? S.game.weak : {};
     S.game.teach = Array.isArray(S.game.teach) ? S.game.teach : [];
+    S.game.grad = S.game.grad && !Array.isArray(S.game.grad) ? S.game.grad : {};
+    S.game.msnSeen = S.game.msnSeen && !Array.isArray(S.game.msnSeen) ? S.game.msnSeen : {};
+    S.settings.grads = S.game.grad;
     delete S.game.stuck;
     buildTemplates(); flush(); home();
     document.addEventListener('visibilitychange', function () { if (!document.hidden && !sess) { refreshHelp(true); refreshLock(true); } });

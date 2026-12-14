@@ -106,13 +106,13 @@
   }
   /* returns { ok, value, problem } without ever exposing the value to the screen */
   P.evaluate = function (lines) {
-    var prev = null;
+    var prev = null, values = [];
     lines = lines.filter(function (l) { return l.length; });
     if (!lines.length) return { problem: 'empty' };
     for (var j = 0; j < lines.length; j++) {
-      try { prev = evalLine(lines[j], prev); } catch (e) { return { problem: e.message === 'ref' ? 'ref' : 'unfinished', line: j }; }
+      try { prev = evalLine(lines[j], prev); values.push(prev); } catch (e) { return { problem: e.message === 'ref' ? 'ref' : 'unfinished', line: j }; }
     }
-    return { value: prev };
+    return { value: prev, values: values };
   };
   function close(a, b) { return Math.abs(a - b) <= Math.max(1e-6, Math.abs(b) * 1e-9); }
   P.reaches = function (q, value) {
@@ -137,7 +137,8 @@
     if (ns.some(function (t) { return P.reaches(q, t.v); }) && ns.every(function (t) { return P.reaches(q, t.v) || t.v === 0 || t.v === 1; })) return { problem: 'answer' };
     var r = P.evaluate(lines);
     if (r.problem) return r;
-    return { ok: P.reaches(q, r.value) };
+    /* any line may land on the answer: a plan can be built in a different order, or end with a check line */
+    return { ok: r.values.some(function (v) { return P.reaches(q, v); }) };
   };
   P.say = {
     empty: 'Build your calculation first.',

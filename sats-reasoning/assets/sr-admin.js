@@ -250,6 +250,7 @@
       field('Strict countdown from stage', num('strict_stage', 1, 1, 6), 'From this stage up the clock is hard and the answer is taken when time runs out. 6 turns it off.'),
       field('Arithmetic paper', arith),
       field('Open every difficulty from the start', chk('unlock_all'), 'Normally harder tiers unlock as easier ones are learnt.'),
+      field('Graduation missions gate the tiers', chk('grad_gate'), 'The next tier opens after the mission that ends the current one. Untick to let mastery alone open tiers.'),
       field('Warm-up: spot the facts', chk('spot_warmup'), 'One clean round of picking only the relevant facts before each practice.'),
       field('Warm-up every N practices', num('spot_every', 1, 1, 10)),
       field('Chance of re-checking a skill he is confident on', num('review_rate', 0.05, 0, 0.6), '0.15 means roughly one question in seven is a re-check of something he has already mastered.'),
@@ -258,7 +259,7 @@
       field('Pence for each right answer', num('money_per', 1, 0, 100), 'Only for answers right first time without help, and not for rushed multiple choice.'),
       field('Daily cap (pence, 0 for none)', num('money_cap', 1, 0, 2000), 'For scale: 30p a day for 21 weeks of daily practice is at most about \u00a344, and usually far less.'),
       field('Level-up bonus (pence)', num('money_levelup', 1, 0, 2000), 'Added each time he reaches a new level. Not counted in the daily cap.'),
-      h('div', { class: 'srp-actions' }, h('button', { class: 'button button-primary', onclick: function () { saveSettings(f, ['learner_id', 'session_len', 'daily_goal', 'time_factor', 'strict_stage', 'arith', 'unlock_all', 'spot_warmup', 'spot_every', 'review_rate', 'long_login', 'money_on', 'money_per', 'money_cap', 'money_levelup', 'help_after', 'grownup_pin']); } }, 'Save settings')));
+      h('div', { class: 'srp-actions' }, h('button', { class: 'button button-primary', onclick: function () { saveSettings(f, ['learner_id', 'session_len', 'daily_goal', 'time_factor', 'strict_stage', 'arith', 'unlock_all', 'spot_warmup', 'spot_every', 'review_rate', 'long_login', 'money_on', 'money_per', 'money_cap', 'money_levelup', 'help_after', 'grownup_pin', 'grad_gate']); } }, 'Save settings')));
     root.appendChild(form);
   }
   function saveSettings(f, keys) {
