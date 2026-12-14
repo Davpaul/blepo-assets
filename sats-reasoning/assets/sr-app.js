@@ -5,7 +5,7 @@
   var root = document.getElementById('sr-app');
   if (!root) return;
 
-  var S = { settings: {}, mastery: {}, game: SR.game.fresh(), custom: [], stats: {}, templates: [] };
+  var S = { settings: {}, mastery: {}, game: SR.game.fresh(), custom: [], stats: {}, templates: [], money: null };
   var sess = null, qs = null, timer = null, spotState = null;
 
   /* ---------- tiny DOM helpers ---------- */
@@ -56,7 +56,9 @@
     q.reduce(function (p, item) { return p.then(function () { return api('attempt', 'POST', item); }); }, Promise.resolve())
       .catch(function () { q.forEach(queue); });
   }
-  function saveAttempt(payload) { return api('attempt', 'POST', payload).catch(function () { queue(payload); }); }
+  function saveAttempt(payload) {
+    return api('attempt', 'POST', payload).then(function (r) { if (r && r.money) S.money = r.money; return r; }).catch(function () { queue(payload); });
+  }
   function saveGame() { return api('game', 'POST', { game: S.game }).catch(function () { /* saved with the next attempt */ }); }
 
   function buildTemplates() {
@@ -110,6 +112,7 @@
         h('h3', null, 'Today'),
         h('p', null, today + ' question' + (today === 1 ? '' : 's') + ' done' + (S.stats.streak > 1 ? ' · ' + S.stats.streak + ' days in a row' : '')),
         today >= goal ? h('p', { class: 'sr-ok' }, 'Today\'s practice is complete.') : null,
+        moneyLine(),
         startBtn),
       h('section', { class: 'sr-card' },
         h('h3', null, 'The hidden picture'),
@@ -122,6 +125,13 @@
     mount(node);
     SR.game.draw(canvas, g, false);
     guess.addEventListener('keydown', function (e) { if (e.key === 'Enter') doGuess(); });
+  }
+
+  function pence(n) { return n >= 100 ? '\u00a3' + (n / 100).toFixed(2) : n + 'p'; }
+  function moneyLine() {
+    var m = S.money;
+    if (!S.settings.money_on || !m) return null;
+    return h('p', { class: 'sr-money' }, 'Saved up: ' + pence(Math.max(0, m.earned - m.paid)) + (m.cap ? '  \u00b7  today ' + m.today + 'p of ' + m.cap + 'p' : ''));
   }
 
   /* ---------- session ---------- */
@@ -209,12 +219,36 @@
       h('div', { class: 'sr-timerow' }, bar, tl),
       h('div', { class: 'sr-chips' }, h('span', { class: 'sr-chip' }, qs.tpl.topic), h('span', { class: 'sr-chip alt' }, SR.STAGES[stage])),
       h('section', { class: 'sr-card sr-qtext' }, h('p', null, rich(q.text)), dataBlock(q)),
-      h('p', { class: 'sr-sub' }, STAGE_HELP[stage]),
-      act, fb);
+      h('p', { class: 'sr-sub' }, q.estimate ? 'This is an estimate. Round the numbers as the question says, then calculate with the rounded numbers. You will see how close you were.' : STAGE_HELP[stage]),
+      confRow(), act, fb);
     mount(node);
     buildAct();
     qs.t0 = performance.now();
     clearInterval(timer); timer = setInterval(tick, 250); tick();
+  }
+
+  /* "How sure are you?" has to be answered before every answer. It catches lucky guesses
+   * and teaches honest self-checking. */
+  function confRow() {
+    var row = h('div', { class: 'sr-conf' }, h('span', { class: 'sr-label' }, 'How sure are you?'));
+    var btns = h('div', { class: 'sr-confbtns' });
+    [[1, 'Guessing'], [2, 'Think so'], [3, 'Certain']].forEach(function (c) {
+      var b = h('button', { class: 'sr-btn sr-conf-b', type: 'button' }, c[1]);
+      b.addEventListener('click', function () {
+        qs.conf = c[0];
+        Array.prototype.forEach.call(btns.children, function (x) { x.classList.remove('on'); });
+        b.classList.add('on');
+        if (qs.fb && qs.fb.textContent === 'First say how sure you are.') qs.fb.textContent = '';
+      });
+      btns.appendChild(b);
+    });
+    row.appendChild(btns);
+    return row;
+  }
+  function needConf() {
+    if (qs.conf) return true;
+    qs.fb.textContent = 'First say how sure you are.';
+    return false;
   }
 
   function tick() {
@@ -237,7 +271,7 @@
       var mc = SR.options(q, rngO), choices = h('div', { class: 'sr-choices' });
       var show = h('button', { class: 'sr-btn sr-primary', onclick: function () { act.innerHTML = ''; act.appendChild(choices); } }, 'Show the choices');
       mc.opts.forEach(function (o, i) {
-        choices.appendChild(h('button', { class: 'sr-choice', onclick: function () { if (qs.done) return; mcPick(i, mc, choices); } }, rich(o)));
+        choices.appendChild(h('button', { class: 'sr-choice', onclick: function () { if (qs.done || !needConf()) return; mcPick(i, mc, choices); } }, rich(o)));
       });
       act.appendChild(h('p', { class: 'sr-sub' }, 'Work it out first. The choices stay hidden until you are ready.'));
       act.appendChild(show);
@@ -249,7 +283,7 @@
       pl.opts.forEach(function (o, i) {
         var b = h('button', { class: 'sr-choice' }, o);
         b.addEventListener('click', function () {
-          if (qs.done || qs.planChosen) return;
+          if (qs.done || qs.planChosen || !needConf()) return;
           if (i === pl.correct) {
             qs.planChosen = true; b.className += ' good';
             Array.prototype.forEach.call(plans.children, function (x) { x.disabled = true; });
@@ -295,11 +329,22 @@
       var val = fin.value.trim();
       if (!val && !forced) { qs.fb.textContent = 'Type an answer first.'; return; }
       if (work && !work.value.trim() && !forced) { qs.fb.textContent = 'Show some working first.'; return; }
+      if (!forced && !needConf()) return;
       var stepsOK = true;
-      stepInputs.forEach(function (inp, i) { if (!SR.check(inp.value, qs.steps[i])) stepsOK = false; });
+      qs.stepBad = [];
+      stepInputs.forEach(function (inp, i) { if (!SR.check(inp.value, qs.steps[i])) { stepsOK = false; qs.stepBad.push(i); } });
       var correct = !qs.timedOut && SR.check(val, q);
       qs.workText = work ? work.value.trim() : '';
-      finish({ correct: correct, given: val || '(no answer)', stepsOK: stepsOK, needsRating: !!work && correct });
+      /* One more go before the answer is shown. Nothing is revealed, only where to start. */
+      if (!correct && !forced && !qs.timedOut && !qs.tries) {
+        qs.tries = 1; qs.firstGiven = val;
+        var start = qs.steps.length ? 'Start with this: ' + qs.steps[0].q : 'Ask yourself what the question is really asking for. A good first move: ' + q.plan + '.';
+        qs.fb.innerHTML = '';
+        qs.fb.appendChild(h('p', { class: 'sr-hint' }, 'Not quite. Have one more go. ' + start));
+        fin.select(); fin.focus();
+        return;
+      }
+      finish({ correct: correct, given: val || '(no answer)', stepsOK: stepsOK, secondTry: !!qs.tries && correct, needsRating: !!work && correct });
     };
     go.addEventListener('click', function () { qs.submit(false); });
     [fin].concat(stepInputs).forEach(function (inp) { inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); qs.submit(false); } }); });
@@ -323,17 +368,25 @@
     if (qs.stage === 2) res.hinted = qs.planMiss; else res.hinted = qs.hinted;
     if (qs.stage === 4 && res.stepsOK === false && res.correct) res.hinted = true;
     if (qs.stage === 1 && qs.rushed) res.hinted = true;
+    if (res.secondTry) res.hinted = true;
+    res.conf = qs.conf || 0;
     var fb = qs.fb; fb.innerHTML = '';
     var head = res.correct ? 'Correct' : (qs.timedOut ? 'Time is up' : 'Not quite');
     fb.appendChild(h('h3', { class: res.correct ? 'sr-good' : 'sr-badt' }, head));
     if (!res.correct) fb.appendChild(h('p', null, 'The answer is ', h('strong', null, rich(SR.show(q))), '.'));
     if (qs.stage === 1 && qs.rushed) fb.appendChild(h('p', { class: 'sr-hint' }, 'That was very quick. Take a moment to work each one out. This answer counts for less.'));
+    if (res.secondTry) fb.appendChild(h('p', { class: 'sr-hint' }, 'You got there on the second go. It counts, but less than first time.'));
     if (res.correct && !res.inTime && !qs.timedOut) fb.appendChild(h('p', { class: 'sr-hint' }, 'Right answer, but over the time. Speed will come with practice.'));
+    if (res.conf === 3 && !res.correct) fb.appendChild(h('p', { class: 'sr-hint' }, 'You were certain, so this one is worth a careful look. Compare the working below with how you did it.'));
+    if (res.conf === 1 && res.correct && !res.secondTry) fb.appendChild(h('p', { class: 'sr-hint' }, 'Right, though you were guessing. Read the working so you know why it works.'));
+    if (qs.stepBad && qs.stepBad.length && !res.correct) fb.appendChild(h('p', null, 'Step ' + (qs.stepBad[0] + 1) + ' went wrong: ' + qs.steps[qs.stepBad[0]].q));
     if (q.estimate) {
-      fb.appendChild(h('p', null, 'Exact answer: ', h('strong', null, rich(String(Math.round(q.estimate.exact * 100) / 100))), '. ', SR.estimateNote(res.given, q)));
+      fb.appendChild(h('p', null, 'Exact answer: ', h('strong', null, rich(U.num(Math.round(q.estimate.exact * 100) / 100))), '. ', SR.estimateNote(res.given, q)));
     }
     var w = h('div', { class: 'sr-working' }, h('p', { class: 'sr-label' }, 'Working'), q.working.map(function (l) { return h('p', null, rich(l)); }));
     fb.appendChild(w);
+    var tr = SR.tricks && SR.tricks[qs.tpl.id];
+    if (tr) fb.appendChild(h('div', { class: 'sr-trick' }, h('strong', null, 'The trick: ' + tr.tag + '. '), tr.tip));
     qs.act.querySelectorAll('input,textarea,button').forEach(function (e) { e.disabled = true; });
 
     function commit(extra) {
@@ -348,9 +401,9 @@
       sess.results.push({ title: qs.tpl.title, correct: res.correct, inTime: res.inTime, secs: secs });
       if (!res.correct && !qs.retried && sess.retry.length < 3) { qs.retried = true; sess.retry.push({ tpl: qs.tpl, due: sess.i + 3 }); }
       saveAttempt({
-        tid: qs.tpl.id, mastery: st, game: S.game,
+        tid: qs.tpl.id, mastery: st, game: S.game, level: SR.levelFor(S.game.xp).level,
         attempt: { tid: qs.tpl.id, topic: qs.tpl.topic, stage: qs.stage, seed: q.seed, correct: res.correct ? 1 : 0, in_time: res.inTime ? 1 : 0,
-          hinted: res.hinted ? 1 : 0, secs: secs, limit_secs: qs.limit, given: String(res.given).slice(0, 200), expected: SR.show(q), working: (qs.workText || '').slice(0, 1500) }
+          hinted: res.hinted ? 1 : 0, secs: secs, limit_secs: qs.limit, given: String(res.given).slice(0, 200), expected: SR.show(q), conf: res.conf || 0, working: ((qs.firstGiven ? '[first try: ' + qs.firstGiven + '] ' : '') + (qs.workText || '')).slice(0, 1500) }
       });
       void before; void rewarded;
       var next = h('button', { class: 'sr-btn sr-primary', onclick: function () { sess.i++; nextQ(); } }, sess.i + 1 >= sess.n ? 'Finish' : 'Next question');
@@ -392,6 +445,7 @@
           fb.appendChild(h('h3', { class: 'sr-badt' }, 'Not quite'));
           fb.appendChild(h('p', null, 'That fact is not needed for this question. The facts outlined in green are the ones to use. Here is a fresh question.'));
           fb.appendChild(h('p', null, q.working[0]));
+          fb.appendChild(h('div', { class: 'sr-trick' }, h('strong', null, 'The trick: extra numbers are there to distract. '), 'Ask what each fact helps you work out.'));
           fb.appendChild(h('button', { class: 'sr-btn sr-primary', onclick: spotRound }, 'Try another'));
           return;
         }
@@ -425,7 +479,8 @@
       h('section', { class: 'sr-card' },
         h('p', { class: 'sr-big' }, ok + ' of ' + r.length + ' correct'),
         h('p', null, fast + ' correct and on time. Average ' + avg + ' seconds a question.'),
-        h('p', null, sess.pix + ' pixel' + (sess.pix === 1 ? '' : 's') + ' added to the picture.' + (done ? ' The picture is complete. Name it on the home screen.' : ''))),
+        h('p', null, sess.pix + ' pixel' + (sess.pix === 1 ? '' : 's') + ' added to the picture.' + (done ? ' The picture is complete. Name it on the home screen.' : '')),
+        moneyLine()),
       ups.length ? h('section', { class: 'sr-card' }, h('h3', null, 'Moving up'), ups.map(function (c) { return h('p', null, c.title + (c.change === 'master' ? ': secure at the top stage' : ': now at ' + SR.STAGES[c.stage])); })) : null,
       downs.length ? h('section', { class: 'sr-card' }, h('h3', null, 'Needs another go'), downs.map(function (c) { return h('p', null, c.title + ': back to ' + SR.STAGES[c.stage]); })) : null,
       h('section', { class: 'sr-card' }, h('h3', null, 'Questions'),
@@ -440,7 +495,7 @@
   /* ---------- boot ---------- */
   mount(h('p', { class: 'sr-sub' }, 'Loading...'));
   api('state').then(function (d) {
-    S.settings = d.settings || {}; S.mastery = d.mastery || {}; S.custom = d.custom || []; S.stats = d.stats || {};
+    S.settings = d.settings || {}; S.mastery = d.mastery || {}; S.custom = d.custom || []; S.stats = d.stats || {}; S.money = d.money || null;
     S.game = Object.assign(SR.game.fresh(), d.game || {});
     buildTemplates(); flush(); home();
   }).catch(function (e) {

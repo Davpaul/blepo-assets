@@ -249,6 +249,8 @@
     var w = 1;
     if (res.correct && res.hinted) w *= 0.4;
     if (res.correct && !res.inTime) w *= 0.6;
+    if (res.correct && res.conf === 1) w *= 0.5;      /* said guessing, so it proves little */
+    if (!res.correct && res.conf === 3) w *= 1.3;     /* certain and wrong: a confident misunderstanding */
     var p = prior + (post - prior) * w;
     p = p + (1 - p) * LEARN * (res.correct ? 1 : 0.4);
     st.p = Math.min(0.99, Math.max(0.02, p));
@@ -279,7 +281,7 @@
       var t = byId[a.tid]; if (!t) return;
       var st = out[a.tid] || (out[a.tid] = SR.newState(t, out, templates));
       st.stage = a.stage || st.stage;
-      SR.update(st, t, { correct: !!+a.correct, inTime: !!+a.in_time, hinted: !!+a.hinted, secs: +a.secs || 0 }, new Date(String(a.created).replace(' ', 'T')).getTime() || Date.now());
+      SR.update(st, t, { correct: !!+a.correct, inTime: !!+a.in_time, hinted: !!+a.hinted, conf: +a.conf || 0, secs: +a.secs || 0 }, new Date(String(a.created).replace(' ', 'T')).getTime() || Date.now());
     });
     return out;
   };

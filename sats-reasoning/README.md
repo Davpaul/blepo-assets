@@ -17,10 +17,15 @@ If you use a caching plugin, exclude the practice page from the cache, because t
 * A short **spot the facts** warm-up: tap only the facts needed. One tap on an unneeded fact marks it wrong and gives a new question. He needs one clean round before the questions start.
 * Ten questions a practice, drawn from 52 question families (see `docs/question-catalogue.md`). Names, objects, numbers and contexts change every time.
 * Every family climbs five stages: pick the answer, pick the plan then answer, type the answer, fill in steps, show working. Stage 1 hides the choices until he taps to show them, and an answer given within a few seconds counts for very little, so guessing does not pay.
-* **Estimation** questions start at stage 3: round, then calculate, then compare the estimate with the exact answer.
+* **Estimation round** (four families: multiplication in a story, sums and differences, division, decimals). He rounds as the question says, then calculates with the rounded numbers. The exact answer is not accepted as an estimate. After answering he sees the exact figure and how close his estimate was. These start at stage 3.
+* **How sure are you?** Before every answer he taps Guessing, Think so or Certain. A right answer he called a guess counts for half. A wrong answer he was certain about counts against him more, and is flagged for you.
+* **One more go.** On typed answers a wrong first try shows only where to start (the first step), never the answer. A right second try counts, but for less. Stage 1 and 2 get no second go, so elimination does not become a game.
+* **The trick.** After every question a one-line pattern ("Hidden extra step", "Round up the remainder", "Same units") so the same few ideas keep turning up across different stories.
 * From stage 4 up the countdown is strict and the answer is taken when time runs out. Time allowed shrinks as a skill improves, and harder families get more time and more practice.
 * The **arithmetic paper** (long multiplication, long division, fractions, decimals, percentages, order of operations) opens once the reasoning stages are strong, or whenever you switch it on.
 * Reward: each correct answer adds one pixel to a hidden picture, shown on the home screen only. He names the picture to unlock the next. There are levels, and no sounds or animation anywhere.
+* **Pocket money record** (on by default, switch off in Settings). 1p for each answer right first time without help, a daily cap of 30p and a 50p bonus for each new level. All three are settings. The server applies the cap. The plugin only records what you owe him and never pays anything. The Progress tab shows earned, paid and owed, with a Mark paid button.
+* Worked examples that fade away were left out on request.
 
 ## How scoring works
 
@@ -36,7 +41,7 @@ WordPress runs scheduled jobs only when the site gets a visit. For exact timing,
 
 ## Updating without losing anything
 
-Answers live in two database tables (`srp_attempts`, `srp_mastery`). Replace the plugin files with a newer version and the tables are extended, never emptied. Question families live in the plugin files, so new ones appear with an update. If an update changes the scoring rules, press **Recalculate scores from history** on the Progress tab. You can also add your own question families without code on the Custom questions tab.
+Answers live in two database tables (`srp_attempts`, `srp_mastery`). Replace the plugin files with a newer version and the tables are extended, never emptied (version 1.0.0 to this one adds a single `conf` column). Question families live in the plugin files, so new ones appear with an update. If an update changes the scoring rules, press **Recalculate scores from history** on the Progress tab. You can also add your own question families without code on the Custom questions tab.
 
 ## Tests
 

@@ -16,11 +16,11 @@ const srv = http.createServer((req, res) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: 2 });
   const page = await ctx.newPage();
   const errors = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-  const mastery = {};
+  const mastery = {}; const money = { earned: 0, paid: 0, today: 0, cap: 30 };
   await page.route('**/wp-json/sats/v1/**', async route => {
     const u = route.request().url();
-    if (u.endsWith('/state')) return route.fulfill({ json: { settings: { session_len: 6, daily_goal: 6, time_factor: 1, strict_stage: 4, arith: 'auto', disabled: [], spot_warmup: true, spot_every: 1, review_rate: 0.15 }, mastery, game: null, custom: [], stats: { today: 0, streak: 0 } } });
-    if (u.endsWith('/attempt')) { const b = route.request().postDataJSON(); attempts.push(b.attempt); mastery[b.tid] = b.mastery; return route.fulfill({ json: { ok: true } }); }
+    if (u.endsWith('/state')) return route.fulfill({ json: { settings: { money_on: true, session_len: 6, daily_goal: 6, time_factor: 1, strict_stage: 4, arith: 'auto', disabled: [], spot_warmup: true, spot_every: 1, review_rate: 0.15 }, mastery, game: null, custom: [], stats: { today: 0, streak: 0 }, money: { earned: 0, paid: 0, today: 0, cap: 30 } } });
+    if (u.endsWith('/attempt')) { const b = route.request().postDataJSON(); attempts.push(b.attempt); mastery[b.tid] = b.mastery; money.earned += b.attempt.correct && !b.attempt.hinted ? 1 : 0; money.today = money.earned; return route.fulfill({ json: { ok: true, money } }); }
     return route.fulfill({ json: { ok: true } });
   });
   await page.goto('http://localhost:8765/');
@@ -50,8 +50,13 @@ const srv = http.createServer((req, res) => {
     seen.push(info.stage + ':' + info.title);
     if (i === 0) await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/q1.png' });
     const wrong = i === 1; // answer one wrong on purpose
+    if (i === 0) { // answering without saying how sure must be blocked
+      await page.click('text=Show the choices').catch(() => {}); await page.locator('.sr-choice').first().click().catch(() => {});
+      if (!(await page.locator('text=First say how sure you are.').count())) throw new Error('confidence gate missing');
+    }
+    await page.click('button:text-is("Certain")');
     if (info.stage === 1) {
-      await page.click('text=Show the choices');
+      if (i !== 0) await page.click('text=Show the choices');
       await page.waitForTimeout(4200);
       const btns = page.locator('.sr-choice');
       const idx = await page.evaluate((a) => Array.from(document.querySelectorAll('.sr-choice')).findIndex(b => b.textContent.replace(/\s/g, '') === a.replace(/\s/g, '')), info.ans.replace('−', '-'));

@@ -14,7 +14,7 @@ if (!defined('ABSPATH')) {
 }
 
 define('SRP_VER', '1.0.0');
-define('SRP_DB_VER', '1');
+define('SRP_DB_VER', '2');
 define('SRP_DIR', plugin_dir_path(__FILE__));
 define('SRP_URL', plugin_dir_url(__FILE__));
 
@@ -47,6 +47,7 @@ function srp_install() {
         correct tinyint(1) NOT NULL DEFAULT 0,
         in_time tinyint(1) NOT NULL DEFAULT 0,
         hinted tinyint(1) NOT NULL DEFAULT 0,
+        conf tinyint(1) NOT NULL DEFAULT 0,
         secs float NOT NULL DEFAULT 0,
         limit_secs int(11) NOT NULL DEFAULT 0,
         given varchar(255) NOT NULL DEFAULT '',
@@ -86,6 +87,10 @@ function srp_defaults() {
         'spot_every'   => 1,
         'review_rate'  => 0.15,
         'long_login'   => true,
+        'money_on'     => true,
+        'money_per'    => 1,
+        'money_cap'    => 30,
+        'money_levelup' => 50,
         'app_url'      => '',
         'ntfy_on'      => false,
         'ntfy_server'  => 'https://ntfy.sh',
@@ -121,6 +126,10 @@ function srp_clean_settings($in) {
         'spot_every'   => isset($in['spot_every']) ? min(10, max(1, absint($in['spot_every']))) : $o['spot_every'],
         'review_rate'  => isset($in['review_rate']) ? min(0.6, max(0, (float) $in['review_rate'])) : $o['review_rate'],
         'long_login'   => isset($in['long_login']) ? (bool) $in['long_login'] : $o['long_login'],
+        'money_on'     => isset($in['money_on']) ? (bool) $in['money_on'] : $o['money_on'],
+        'money_per'    => isset($in['money_per']) ? min(100, max(0, absint($in['money_per']))) : $o['money_per'],
+        'money_cap'    => isset($in['money_cap']) ? min(2000, max(0, absint($in['money_cap']))) : $o['money_cap'],
+        'money_levelup' => isset($in['money_levelup']) ? min(2000, max(0, absint($in['money_levelup']))) : $o['money_levelup'],
         'app_url'      => isset($in['app_url']) ? esc_url_raw($in['app_url']) : $o['app_url'],
         'ntfy_on'      => isset($in['ntfy_on']) ? (bool) $in['ntfy_on'] : $o['ntfy_on'],
         'ntfy_server'  => isset($in['ntfy_server']) ? esc_url_raw(untrailingslashit($in['ntfy_server'])) : $o['ntfy_server'],
@@ -146,6 +155,7 @@ function srp_public_settings() {
         'spot_warmup'  => (bool) $s['spot_warmup'],
         'spot_every'   => (int) $s['spot_every'],
         'review_rate'  => (float) $s['review_rate'],
+        'money_on'     => (bool) $s['money_on'],
     );
 }
 
@@ -165,9 +175,10 @@ function srp_register_assets() {
         'sr-engine'    => array('assets/sr-engine.js', array()),
         'sr-templates' => array('assets/sr-templates.js', array('sr-engine')),
         'sr-game'      => array('assets/sr-game.js', array('sr-engine')),
+        'sr-tricks'    => array('assets/sr-tricks.js', array('sr-engine')),
         'sr-custom'    => array('assets/sr-custom.js', array('sr-engine')),
-        'sr-app'       => array('assets/sr-app.js', array('sr-engine', 'sr-templates', 'sr-game', 'sr-custom')),
-        'sr-admin'     => array('assets/sr-admin.js', array('sr-engine', 'sr-templates', 'sr-custom')),
+        'sr-app'       => array('assets/sr-app.js', array('sr-engine', 'sr-templates', 'sr-game', 'sr-custom', 'sr-tricks')),
+        'sr-admin'     => array('assets/sr-admin.js', array('sr-engine', 'sr-templates', 'sr-game', 'sr-custom')),
     );
     foreach ($files as $h => $f) {
         wp_register_script($h, SRP_URL . $f[0], $f[1], SRP_VER . '.' . filemtime(SRP_DIR . $f[0]), true);
@@ -209,12 +220,13 @@ add_action('rest_api_init', function () {
     register_rest_route($ns, '/admin/reset', array('methods' => 'POST', 'callback' => 'srp_rest_reset', 'permission_callback' => $admin));
     register_rest_route($ns, '/admin/custom', array('methods' => 'POST', 'callback' => 'srp_rest_custom', 'permission_callback' => $admin));
     register_rest_route($ns, '/admin/mastery', array('methods' => 'POST', 'callback' => 'srp_rest_mastery', 'permission_callback' => $admin));
+    register_rest_route($ns, '/admin/money-paid', array('methods' => 'POST', 'callback' => 'srp_rest_money_paid', 'permission_callback' => $admin));
     register_rest_route($ns, '/admin/ntfy-test', array('methods' => 'POST', 'callback' => 'srp_rest_ntfy_test', 'permission_callback' => $admin));
 });
 
 function srp_t($n) { global $wpdb; return $wpdb->prefix . $n; }
 
-function srp_valid_tid($tid) { return is_string($tid) && preg_match('/^[a-z0-9_]{1,64}$/', $tid); }
+function srp_valid_tid($tid) { return is_string($tid) && preg_match('/^[a-z0-9][a-z0-9_]{0,63}$/', $tid); }
 
 function srp_load_mastery($uid) {
     global $wpdb;
@@ -224,7 +236,7 @@ function srp_load_mastery($uid) {
     foreach ($rows as $r) {
         $d = json_decode($r->data, true);
         if (!is_array($d)) { continue; }
-        if ($r->tid === '__game') { $game = $d; } else { $m[$r->tid] = $d; }
+        if ($r->tid === '__game') { $game = $d; } elseif (strpos($r->tid, '__') === 0) { continue; } else { $m[$r->tid] = $d; }
     }
     return array($m, $game);
 }
@@ -235,6 +247,55 @@ function srp_store($uid, $tid, $data) {
     if (!$json || strlen($json) > 6000) { return false; }
     $wpdb->replace(srp_t('srp_mastery'), array('user_id' => $uid, 'tid' => $tid, 'data' => $json, 'updated' => current_time('mysql')), array('%d', '%s', '%s', '%s'));
     return true;
+}
+
+/* Pocket money ledger. The server is the authority: it applies the daily cap and the level-up bonus,
+ * so the numbers cannot drift. It is only a record. The plugin never pays anything. */
+function srp_money_get($uid) {
+    global $wpdb;
+    $raw = $wpdb->get_var($wpdb->prepare('SELECT data FROM ' . srp_t('srp_mastery') . " WHERE user_id = %d AND tid = '__money'", $uid));
+    $m = $raw ? json_decode($raw, true) : array();
+    return array_merge(array('earned' => 0, 'paid' => 0, 'day' => '', 'today' => 0, 'lvl' => 1, 'days' => array(), 'events' => array()), is_array($m) ? $m : array());
+}
+
+function srp_money_view($uid) {
+    $s = srp_settings();
+    $m = srp_money_get($uid);
+    $today = wp_date('Y-m-d');
+    return array(
+        'earned' => (int) $m['earned'],
+        'paid'   => (int) $m['paid'],
+        'today'  => $m['day'] === $today ? (int) $m['today'] : 0,
+        'cap'    => (int) $s['money_cap'],
+    );
+}
+
+function srp_money_award($uid, $a, $level) {
+    $s = srp_settings();
+    if (empty($s['money_on'])) { return; }
+    $m = srp_money_get($uid);
+    $today = wp_date('Y-m-d');
+    if ($m['day'] !== $today) { $m['day'] = $today; $m['today'] = 0; }
+    $earn = 0;
+    if (!empty($a['correct']) && empty($a['hinted']) && (isset($a['given']) ? $a['given'] : '') !== 'spot') {
+        $earn = (int) $s['money_per'];
+        if ((int) $s['money_cap'] > 0) { $earn = min($earn, max(0, (int) $s['money_cap'] - (int) $m['today'])); }
+    }
+    $bonus = 0;
+    $level = min(60, max(1, (int) $level));
+    if ($level > (int) $m['lvl']) {
+        $bonus = ($level - (int) $m['lvl']) * (int) $s['money_levelup'];
+        $m['lvl'] = $level;
+        array_unshift($m['events'], array('d' => $today, 'type' => 'level', 'p' => $bonus, 'note' => 'Reached level ' . $level));
+    }
+    if (!$earn && !$bonus) { srp_store($uid, '__money', $m); return; }
+    $m['today'] += $earn;
+    $m['earned'] += $earn + $bonus;
+    $m['days'][$today] = (isset($m['days'][$today]) ? (int) $m['days'][$today] : 0) + $earn + $bonus;
+    krsort($m['days']);
+    $m['days'] = array_slice($m['days'], 0, 45, true);
+    $m['events'] = array_slice($m['events'], 0, 30);
+    srp_store($uid, '__money', $m);
 }
 
 function srp_today_stats($uid) {
@@ -276,6 +337,7 @@ function srp_rest_state() {
         'game'     => $game ? $game : null,
         'custom'   => is_array($custom) ? $custom : array(),
         'stats'    => array('today' => $t['n'], 'streak' => srp_streak($uid)),
+        'money'    => srp_money_view($uid),
         'version'  => SRP_VER,
     );
 }
@@ -298,6 +360,7 @@ function srp_rest_attempt(WP_REST_Request $req) {
         'correct'    => empty($a['correct']) ? 0 : 1,
         'in_time'    => empty($a['in_time']) ? 0 : 1,
         'hinted'     => empty($a['hinted']) ? 0 : 1,
+        'conf'       => min(3, max(0, (int) (isset($a['conf']) ? $a['conf'] : 0))),
         'secs'       => max(0, min(3600, (float) (isset($a['secs']) ? $a['secs'] : 0))),
         'limit_secs' => max(0, min(3600, (int) (isset($a['limit_secs']) ? $a['limit_secs'] : 0))),
         'given'      => substr(sanitize_text_field(isset($a['given']) ? $a['given'] : ''), 0, 255),
@@ -306,8 +369,9 @@ function srp_rest_attempt(WP_REST_Request $req) {
     ));
     if (isset($b['mastery']) && is_array($b['mastery'])) { srp_store($uid, $a['tid'], $b['mastery']); }
     if (isset($b['game']) && is_array($b['game'])) { srp_store($uid, '__game', $b['game']); }
+    srp_money_award($uid, $a, isset($b['level']) ? $b['level'] : 1);
     srp_maybe_notify_done($uid);
-    return array('ok' => true);
+    return array('ok' => true, 'money' => srp_money_view($uid));
 }
 
 function srp_rest_game(WP_REST_Request $req) {
@@ -336,7 +400,7 @@ function srp_rest_overview(WP_REST_Request $req) {
     foreach (get_users(array('fields' => array('ID', 'display_name', 'user_login'))) as $u) {
         $people[] = array('id' => (int) $u->ID, 'name' => $u->display_name ? $u->display_name : $u->user_login);
     }
-    $recent = $wpdb->get_results($wpdb->prepare('SELECT created, tid, topic, stage, correct, in_time, hinted, secs, limit_secs, given, expected, working FROM ' . srp_t('srp_attempts') . ' WHERE user_id = %d ORDER BY id DESC LIMIT 60', $uid));
+    $recent = $wpdb->get_results($wpdb->prepare('SELECT created, tid, topic, stage, correct, in_time, hinted, conf, secs, limit_secs, given, expected, working FROM ' . srp_t('srp_attempts') . ' WHERE user_id = %d ORDER BY id DESC LIMIT 60', $uid));
     $daily = $wpdb->get_results($wpdb->prepare('SELECT DATE(created) d, COUNT(*) n, SUM(correct) ok FROM ' . srp_t('srp_attempts') . " WHERE user_id = %d AND given <> 'spot' AND created >= %s GROUP BY DATE(created) ORDER BY d DESC", $uid, wp_date('Y-m-d', time() - 30 * DAY_IN_SECONDS) . ' 00:00:00'));
     $custom = get_option('srp_custom', array());
     return array(
@@ -347,6 +411,8 @@ function srp_rest_overview(WP_REST_Request $req) {
         'recent'   => $recent,
         'daily'    => $daily,
         'streak'   => srp_streak($uid),
+        'money'    => srp_money_get($uid),
+        'calib'    => $wpdb->get_results($wpdb->prepare('SELECT conf, COUNT(*) n, SUM(correct) ok FROM ' . srp_t('srp_attempts') . " WHERE user_id = %d AND conf > 0 AND created >= %s GROUP BY conf ORDER BY conf", $uid, wp_date('Y-m-d', time() - 30 * DAY_IN_SECONDS) . ' 00:00:00')),
         'settings' => srp_settings(),
         'custom'   => is_array($custom) ? $custom : array(),
         'cron'     => array('next' => wp_next_scheduled('srp_tick'), 'now' => time()),
@@ -358,7 +424,7 @@ function srp_rest_attempts(WP_REST_Request $req) {
     global $wpdb;
     $uid = srp_target_user($req);
     $limit = min(20000, max(1, absint($req->get_param('limit') ? $req->get_param('limit') : 5000)));
-    return $wpdb->get_results($wpdb->prepare('SELECT created, tid, topic, stage, correct, in_time, hinted, secs, limit_secs, given, expected, working FROM ' . srp_t('srp_attempts') . ' WHERE user_id = %d ORDER BY id ASC LIMIT %d', $uid, $limit));
+    return $wpdb->get_results($wpdb->prepare('SELECT created, tid, topic, stage, correct, in_time, hinted, conf, secs, limit_secs, given, expected, working FROM ' . srp_t('srp_attempts') . ' WHERE user_id = %d ORDER BY id ASC LIMIT %d', $uid, $limit));
 }
 
 function srp_rest_settings(WP_REST_Request $req) {
@@ -397,6 +463,21 @@ function srp_rest_reset(WP_REST_Request $req) {
         return new WP_Error('bad_request', 'Nothing to reset', array('status' => 400));
     }
     return array('ok' => true);
+}
+
+function srp_rest_money_paid(WP_REST_Request $req) {
+    $b = $req->get_json_params();
+    $uid = absint(isset($b['user']) ? $b['user'] : 0);
+    $amount = absint(isset($b['amount']) ? $b['amount'] : 0);
+    if (!$uid || !$amount) { return new WP_Error('bad_request', 'Need a user and an amount in pence', array('status' => 400)); }
+    $m = srp_money_get($uid);
+    $owed = max(0, (int) $m['earned'] - (int) $m['paid']);
+    $amount = min($amount, $owed);
+    $m['paid'] += $amount;
+    array_unshift($m['events'], array('d' => wp_date('Y-m-d'), 'type' => 'paid', 'p' => $amount, 'note' => sanitize_text_field(isset($b['note']) ? $b['note'] : 'Paid')));
+    $m['events'] = array_slice($m['events'], 0, 30);
+    srp_store($uid, '__money', $m);
+    return array('ok' => true, 'money' => $m);
 }
 
 function srp_rest_mastery(WP_REST_Request $req) {

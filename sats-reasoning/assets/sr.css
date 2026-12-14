@@ -77,3 +77,10 @@
 .sr-res { margin: 4px 0; }
 @media (max-width: 420px) { .sr-app { font-size: 17px; } .sr-barlab { width: 72px; } }
 .srp-notice { padding: 12px 16px; border: 1px solid #d9e0e7; border-radius: 10px; background: #f6f8fa; }
+
+.sr-conf { margin: 10px 0 2px; }
+.sr-confbtns { display: flex; gap: 8px; }
+.sr-conf-b { flex: 1; min-height: 44px; padding: 6px 8px; font-size: .95rem; }
+.sr-conf-b.on { background: #e8eef7; border-color: var(--brand); color: var(--brand); }
+.sr-trick { background: #eef6f0; border-left: 4px solid var(--good); padding: 8px 12px; border-radius: 6px; margin: 10px 0; }
+.sr-money { color: var(--muted); margin: 4px 0; }

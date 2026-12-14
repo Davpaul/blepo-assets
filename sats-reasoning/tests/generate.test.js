@@ -1,6 +1,7 @@
 // Run: node tests/generate.test.js  (checks every template over many seeds)
 require('../assets/sr-engine.js');
 require('../assets/sr-templates.js');
+require('../assets/sr-tricks.js');
 const SR = globalThis.SR;
 let bad = 0, n = 0;
 const fail = (m) => { bad++; console.log('FAIL', m); };
@@ -45,4 +46,15 @@ console.log('after correct then wrong at stage 1: p =', lucky.p.toFixed(2), 'sta
 const old = Object.assign({}, st3, { stage: 4, p: 0.95, last: Date.now() - 60 * 86400000 });
 console.log('confidence of a skill unseen for 60 days:', SR.score(old));
 
+// every family has a "trick" tag
+SR.templates.filter(t => t.paper !== 'spot').forEach(t => { if (!SR.tricks[t.id]) { bad++; console.log('FAIL no trick for', t.id); } });
+// confidence: a certain wrong answer hurts more, a guessed right answer helps less
+const mk = () => { const s = SR.newState(tpl, {}, SR.templates); s.stage = 3; s.p = 0.8; return s; };
+const a = mk(), b = mk(), c = mk(), d = mk();
+SR.update(a, tpl, { correct: false, inTime: true, hinted: false, conf: 3, secs: 10 });
+SR.update(b, tpl, { correct: false, inTime: true, hinted: false, conf: 2, secs: 10 });
+SR.update(c, tpl, { correct: true, inTime: true, hinted: false, conf: 1, secs: 10 });
+SR.update(d, tpl, { correct: true, inTime: true, hinted: false, conf: 3, secs: 10 });
+console.log('wrong+certain p=' + a.p.toFixed(2) + ' vs wrong+think so p=' + b.p.toFixed(2) + ' | right+guess p=' + c.p.toFixed(2) + ' vs right+certain p=' + d.p.toFixed(2));
+if (!(a.p < b.p && c.p < d.p)) { bad++; console.log('FAIL confidence weighting'); }
 process.exit(bad ? 1 : 0);

@@ -60,6 +60,8 @@
       stat('Streak (days)', D.streak), stat('Level', lv.level + ' ' + lv.title), stat('Questions, last 30 days', n), stat('Accuracy, last 30 days', pct(ok, n)),
       stat('Picture', (g.n || 0) + '/' + SR.game.total(g) + ' pixels')));
     var rows = days.slice(0, 14).map(function (d) { return h('tr', null, h('td', null, d.d), h('td', null, d.n), h('td', null, d.ok), h('td', null, pct(+d.ok, +d.n)), h('td', null, h('span', { class: 'srp-bar', style: 'width:' + Math.round(100 * d.ok / d.n) + 'px' }))); });
+    if (D.settings.money_on) moneyPanel();
+    calibration();
     root.appendChild(h('h3', null, 'Recent days'));
     root.appendChild(h('table', null, h('thead', null, h('tr', null, ['Day', 'Questions', 'Correct', 'Accuracy', ''].map(function (x) { return h('th', null, x); }))), h('tbody', null, rows.length ? rows : h('tr', null, h('td', { colspan: 5 }, 'No practice yet.')))));
 
@@ -70,10 +72,10 @@
       h('tbody', null, Object.keys(topics).map(function (k) { var o = topics[k]; return h('tr', null, h('td', null, k), h('td', null, o.seen + ' of ' + o.tot), h('td', null, o.seen ? Math.round(o.sc / o.seen) + '%' : '-')); }))));
 
     root.appendChild(h('h3', null, 'Latest answers (working shown where he typed it)'));
-    root.appendChild(h('table', null, h('thead', null, h('tr', null, ['When', 'Skill', 'Stage', 'Result', 'Time', 'He answered', 'Expected', 'Working'].map(function (x) { return h('th', null, x); }))),
+    root.appendChild(h('table', null, h('thead', null, h('tr', null, ['When', 'Skill', 'Stage', 'Sure?', 'Result', 'Time', 'He answered', 'Expected', 'Working'].map(function (x) { return h('th', null, x); }))),
       h('tbody', null, (D.recent || []).map(function (a) {
         var t = templates.filter(function (x) { return x.id === a.tid; })[0];
-        return h('tr', null, h('td', null, a.created), h('td', null, t ? t.title : a.tid), h('td', null, a.stage),
+        return h('tr', null, h('td', null, a.created), h('td', null, t ? t.title : a.tid), h('td', null, a.stage), h('td', null, ['', 'Guess', 'Think so', 'Certain'][+a.conf || 0]),
           h('td', { class: +a.correct ? 'srp-good' : 'srp-bad' }, (+a.correct ? 'Right' : 'Wrong') + (+a.hinted ? ' (helped)' : '') + (+a.correct && !+a.in_time && +a.limit_secs ? ' (slow)' : '')),
           h('td', null, a.secs + 's' + (+a.limit_secs ? ' / ' + a.limit_secs + 's' : '')), h('td', null, a.given), h('td', null, a.expected), h('td', null, a.working || ''));
       }))));
@@ -83,9 +85,32 @@
       h('button', { class: 'button', onclick: recalc }, 'Recalculate scores from history'),
       h('button', { class: 'button', onclick: function () { if (confirm('Reset every skill score for this learner? Answer history is kept.')) api('admin/reset', 'POST', { user: D.user, everything: true }).then(function () { refresh(D.user); }); } }, 'Reset all skill scores')));
   }
+  function gbp(p) { return '\u00a3' + (p / 100).toFixed(2); }
+  function moneyPanel() {
+    var m = D.money || { earned: 0, paid: 0, events: [] }, owed = Math.max(0, m.earned - m.paid);
+    var amt = h('input', { type: 'number', value: (owed / 100).toFixed(2), step: '0.01', min: '0', style: 'width:100px' });
+    root.appendChild(h('h3', null, 'Pocket money'));
+    root.appendChild(h('div', { class: 'srp-cards' }, stat('Earned in total', gbp(m.earned)), stat('Paid so far', gbp(m.paid)), stat('Owed to him', gbp(owed))));
+    root.appendChild(h('p', null, 'Mark as paid: \u00a3 ', amt, ' ', h('button', { class: 'button', onclick: function () {
+      var pence = Math.round(parseFloat(amt.value || '0') * 100);
+      if (!pence) return say('Enter an amount to mark as paid.', true);
+      api('admin/money-paid', 'POST', { user: D.user, amount: pence, note: 'Paid' }).then(function () { say('Recorded. The plugin only keeps the record. Hand over the money yourself.'); return refresh(D.user); }).catch(function (e) { say(e.message, true); });
+    } }, 'Mark paid')));
+    if ((m.events || []).length) root.appendChild(h('table', null, h('thead', null, h('tr', null, ['Date', 'What', 'Amount'].map(function (x) { return h('th', null, x); }))),
+      h('tbody', null, m.events.slice(0, 10).map(function (e) { return h('tr', null, h('td', null, e.d), h('td', null, e.type === 'paid' ? 'Paid' : (e.note || 'Bonus')), h('td', null, gbp(e.p))); }))));
+  }
+  /* Does he know when he knows? Compares how sure he said he was with how often he was right. */
+  function calibration() {
+    var c = D.calib || [], names = { 1: 'Guessing', 2: 'Think so', 3: 'Certain' };
+    if (!c.length) return;
+    root.appendChild(h('h3', null, 'How sure he says he is, against how often he is right (30 days)'));
+    root.appendChild(h('table', null, h('thead', null, h('tr', null, ['He said', 'Answers', 'Right'].map(function (x) { return h('th', null, x); }))),
+      h('tbody', null, c.map(function (r) { return h('tr', null, h('td', null, names[r.conf]), h('td', null, r.n), h('td', null, pct(+r.ok, +r.n))); }))));
+    root.appendChild(h('p', { class: 'srp-help' }, 'When "Certain" is right far less often than it should be, he has confident misunderstandings. These are the most useful ones to talk through.'));
+  }
   function exportCsv() {
     api('admin/attempts?user=' + D.user + '&limit=20000').then(function (rows) {
-      var cols = ['created', 'tid', 'topic', 'stage', 'correct', 'in_time', 'hinted', 'secs', 'limit_secs', 'given', 'expected', 'working'];
+      var cols = ['created', 'tid', 'topic', 'stage', 'correct', 'in_time', 'hinted', 'conf', 'secs', 'limit_secs', 'given', 'expected', 'working'];
       var esc = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
       var csv = [cols.join(',')].concat(rows.map(function (r) { return cols.map(function (c) { return esc(r[c]); }).join(','); })).join('\n');
       var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'sats-answers.csv'; a.click();
@@ -142,7 +167,11 @@
       field('Warm-up every N practices', num('spot_every', 1, 1, 10)),
       field('Chance of re-checking a skill he is confident on', num('review_rate', 0.05, 0, 0.6), '0.15 means roughly one question in seven is a re-check of something he has already mastered.'),
       field('Keep him signed in for a year', chk('long_login'), 'Takes effect the next time he logs in.'),
-      h('div', { class: 'srp-actions' }, h('button', { class: 'button button-primary', onclick: function () { saveSettings(f, ['learner_id', 'session_len', 'daily_goal', 'time_factor', 'strict_stage', 'arith', 'unlock_all', 'spot_warmup', 'spot_every', 'review_rate', 'long_login']); } }, 'Save settings')));
+      field('Pocket money record', chk('money_on'), 'Keeps a running total he can see. The plugin never pays anything, it only records what you owe him.'),
+      field('Pence for each right answer', num('money_per', 1, 0, 100), 'Only for answers right first time without help, and not for rushed multiple choice.'),
+      field('Daily cap (pence, 0 for none)', num('money_cap', 1, 0, 2000), 'For scale: 30p a day for 21 weeks of daily practice is at most about \u00a344, and usually far less.'),
+      field('Level-up bonus (pence)', num('money_levelup', 1, 0, 2000), 'Added each time he reaches a new level. Not counted in the daily cap.'),
+      h('div', { class: 'srp-actions' }, h('button', { class: 'button button-primary', onclick: function () { saveSettings(f, ['learner_id', 'session_len', 'daily_goal', 'time_factor', 'strict_stage', 'arith', 'unlock_all', 'spot_warmup', 'spot_every', 'review_rate', 'long_login', 'money_on', 'money_per', 'money_cap', 'money_levelup']); } }, 'Save settings')));
     root.appendChild(form);
   }
   function saveSettings(f, keys) {
