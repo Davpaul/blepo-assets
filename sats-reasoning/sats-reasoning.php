@@ -188,12 +188,19 @@ function srp_register_assets() {
 }
 add_action('init', 'srp_register_assets');
 
-add_shortcode('sats_reasoning', function () {
+/* The practice page is the whole app: it covers the theme's header, menus and footer.
+ * Use [sats_reasoning fullscreen="0"] to place it inside the normal page layout instead. */
+add_shortcode('sats_reasoning', function ($atts) {
+    $atts = shortcode_atts(array('fullscreen' => '1'), $atts, 'sats_reasoning');
+    $full = $atts['fullscreen'] !== '0';
+    wp_enqueue_style('sr-css');
+    $cls = 'sr-app' . ($full ? ' sr-full' : '');
     if (!is_user_logged_in()) {
-        return '<div class="srp-notice">Please <a href="' . esc_url(wp_login_url(get_permalink())) . '">log in</a> to start practice.</div>';
+        $form = wp_login_form(array('echo' => false, 'redirect' => get_permalink(), 'remember' => true, 'value_remember' => true, 'label_log_in' => 'Start'));
+        return '<div id="sr-app" class="' . esc_attr($cls) . '"><div class="srp-login"><h2>Maths practice</h2><p>Log in to start.</p>' . $form . '</div></div>'
+            . ($full ? '<script>document.documentElement.classList.add("sr-lock")</script>' : '');
     }
     $u = wp_get_current_user();
-    wp_enqueue_style('sr-css');
     wp_enqueue_script('sr-app');
     wp_localize_script('sr-app', 'SR_CFG', array(
         'rest'  => esc_url_raw(rest_url('sats/v1/')),
@@ -201,8 +208,23 @@ add_shortcode('sats_reasoning', function () {
         'user'  => (int) $u->ID,
         'name'  => $u->first_name ? $u->first_name : $u->display_name,
     ));
-    return '<div id="sr-app" class="sr-app"></div><noscript><p>This practice page needs JavaScript.</p></noscript>';
+    return '<div id="sr-app" class="' . esc_attr($cls) . '"></div><noscript><p>This practice page needs JavaScript.</p></noscript>'
+        . ($full ? '<script>document.documentElement.classList.add("sr-lock")</script>' : '');
 });
+
+/* Lets him put the page on the phone's home screen as an app: own icon, no browser bar. */
+add_action('wp_head', function () {
+    $post = get_post();
+    if (!$post || !has_shortcode($post->post_content, 'sats_reasoning')) { return; }
+    echo '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' . "\n";
+    echo '<meta name="theme-color" content="#2456a6">' . "\n";
+    echo '<meta name="mobile-web-app-capable" content="yes">' . "\n";
+    echo '<meta name="apple-mobile-web-app-capable" content="yes">' . "\n";
+    echo '<meta name="apple-mobile-web-app-title" content="Maths">' . "\n";
+    echo '<meta name="apple-mobile-web-app-status-bar-style" content="default">' . "\n";
+    echo '<link rel="apple-touch-icon" href="' . esc_url(SRP_URL . 'assets/icon-180.png') . '">' . "\n";
+    echo '<link rel="manifest" href="' . esc_url(rest_url('sats/v1/manifest') . '?p=' . (int) $post->ID) . '">' . "\n";
+}, 99);
 
 /* --------------------------------------------------------------------- REST */
 
@@ -210,6 +232,7 @@ add_action('rest_api_init', function () {
     $ns = 'sats/v1';
     $learner = function () { return is_user_logged_in(); };
     $admin = function () { return current_user_can('manage_options'); };
+    register_rest_route($ns, '/manifest', array('methods' => 'GET', 'callback' => 'srp_rest_manifest', 'permission_callback' => '__return_true'));
     register_rest_route($ns, '/state', array('methods' => 'GET', 'callback' => 'srp_rest_state', 'permission_callback' => $learner));
     register_rest_route($ns, '/attempt', array('methods' => 'POST', 'callback' => 'srp_rest_attempt', 'permission_callback' => $learner));
     register_rest_route($ns, '/game', array('methods' => 'POST', 'callback' => 'srp_rest_game', 'permission_callback' => $learner));
@@ -223,6 +246,25 @@ add_action('rest_api_init', function () {
     register_rest_route($ns, '/admin/money-paid', array('methods' => 'POST', 'callback' => 'srp_rest_money_paid', 'permission_callback' => $admin));
     register_rest_route($ns, '/admin/ntfy-test', array('methods' => 'POST', 'callback' => 'srp_rest_ntfy_test', 'permission_callback' => $admin));
 });
+
+function srp_rest_manifest(WP_REST_Request $req) {
+    $post = get_post(absint($req->get_param('p')));
+    $url = ($post && $post->post_status === 'publish' && has_shortcode($post->post_content, 'sats_reasoning')) ? get_permalink($post) : home_url('/');
+    return rest_ensure_response(array(
+        'name'             => 'Maths practice',
+        'short_name'       => 'Maths',
+        'start_url'        => $url,
+        'scope'            => trailingslashit(dirname($url . 'x')),
+        'display'          => 'standalone',
+        'orientation'      => 'portrait',
+        'background_color' => '#f6f8fa',
+        'theme_color'      => '#2456a6',
+        'icons'            => array(
+            array('src' => SRP_URL . 'assets/icon-192.png', 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'),
+            array('src' => SRP_URL . 'assets/icon-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any'),
+        ),
+    ));
+}
 
 function srp_t($n) { global $wpdb; return $wpdb->prefix . $n; }
 

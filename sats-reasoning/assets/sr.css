@@ -84,3 +84,16 @@
 .sr-conf-b.on { background: #e8eef7; border-color: var(--brand); color: var(--brand); }
 .sr-trick { background: #eef6f0; border-left: 4px solid var(--good); padding: 8px 12px; border-radius: 6px; margin: 10px 0; }
 .sr-money { color: var(--muted); margin: 4px 0; }
+
+/* Full screen: the practice page is the whole app and covers the theme. */
+html.sr-lock, html.sr-lock body { overflow: hidden !important; height: 100%; margin: 0; }
+.sr-app.sr-full { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 2147483000; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  max-width: none; margin: 0; background: var(--bg); padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.sr-app.sr-full > * { max-width: 640px; margin-left: auto; margin-right: auto; }
+.sr-app.sr-full .sr-wrap { padding: 14px 14px 60px; }
+.srp-login { max-width: 360px; margin: 12vh auto 0; padding: 0 18px; }
+.srp-login h2 { margin-bottom: 4px; }
+.srp-login label { display: block; font-weight: 600; margin-top: 12px; }
+.srp-login input[type=text], .srp-login input[type=password] { width: 100%; font: inherit; font-size: 1.1rem; min-height: 48px; padding: 8px 12px; border: 2px solid var(--line); border-radius: 12px; background: #fff; }
+.srp-login input[type=submit] { width: 100%; margin-top: 16px; min-height: 52px; font: inherit; font-weight: 600; border: 0; border-radius: 12px; background: var(--brand); color: #fff; cursor: pointer; }
+.srp-login .login-remember label { font-weight: 400; display: flex; gap: 8px; align-items: center; }
