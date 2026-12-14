@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SATs Reasoning Practice
  * Description: Daily Year 6 maths reasoning practice for one learner. Adaptive questions, estimation, spot-the-facts warm-up, ntfy reminders and a parent dashboard. Use the shortcode [sats_reasoning].
- * Version: 1.5.7
+ * Version: 1.5.8
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('SRP_VER', '1.5.7');
+define('SRP_VER', '1.5.8');
 define('SRP_DB_VER', '2');
 define('SRP_DIR', plugin_dir_path(__FILE__));
 define('SRP_URL', plugin_dir_url(__FILE__));

@@ -616,3 +616,5 @@ html.sr-msn-on .sr-frame { opacity: 0; }
 .sr-alert-b:active { transform: translateY(2px); }
 .sr-msnban { border-color: var(--red); }
 @media (prefers-reduced-motion: reduce) { .sr-hud *, .sr-hud { animation: none !important; } .sr-alert, .sr-alert-b { animation: none; } .sr-cl.cur { animation: none; } .sr-sweep { animation: none; } .sr-tminus.last { animation: none; } }
+
+.sr-nb-canvas.erasing{cursor:cell}

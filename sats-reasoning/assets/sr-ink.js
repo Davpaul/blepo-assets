@@ -36,6 +36,16 @@
     S.move = function (x, y, p) { if (!S.cur) return; var last = S.cur.pts[S.cur.pts.length - 1]; if (Math.abs(last[0] - x) + Math.abs(last[1] - y) < 0.8) return; S.cur.pts.push([x, y, p]); seg(S.cur, last, [x, y, p]); };
     S.end = function () { S.cur = null; if (S.opts.onChange) S.opts.onChange(); };
     S.undo = function () { S.strokes.pop(); S.redraw(); if (S.opts.onChange) S.opts.onChange(); };
+    /* stroke eraser: drops any stroke with a point within r of (x, y) */
+    S.erase = function (x, y, r) {
+      var n = S.strokes.length;
+      S.strokes = S.strokes.filter(function (s) {
+        for (var i = 0; i < s.pts.length; i++) { var dx = s.pts[i][0] - x, dy = s.pts[i][1] - y; if (dx * dx + dy * dy < r * r) return false; }
+        for (var j = 1; j < s.pts.length; j++) { var a = s.pts[j - 1], b = s.pts[j], mx = (a[0] + b[0]) / 2 - x, my = (a[1] + b[1]) / 2 - y; if (mx * mx + my * my < r * r) return false; }
+        return true;
+      });
+      if (S.strokes.length !== n) { S.redraw(); if (S.opts.onChange) S.opts.onChange(); }
+    };
     S.clear = function () { S.strokes = []; S.redraw(); if (S.opts.onChange) S.opts.onChange(); };
     return S;
   }
@@ -98,26 +108,28 @@
   function build() {
     var wrap = el('div', 'sr-notebook'), pad = el('div', 'sr-nb-paper'), cv = el('canvas', 'sr-nb-canvas');
     var bar = el('div', 'sr-nb-bar'), title = el('span', 'sr-label', 'Working out');
-    var und = el('button', 'sr-link', 'Undo'), clr = el('button', 'sr-link', 'Clear'), pen = el('button', 'sr-link on', 'White'), red = el('button', 'sr-link', 'Red'), shrink = el('button', 'sr-btn sr-primary', 'Shrink');
-    [und, clr, pen, red, shrink].forEach(function (x) { x.type = 'button'; });
-    var tools = el('span', 'sr-nb-tools'); [pen, red, und, clr].forEach(function (x) { tools.appendChild(x); });
+    var und = el('button', 'sr-link', 'Undo'), clr = el('button', 'sr-link', 'New page'), ers = el('button', 'sr-link', 'Eraser'), pen = el('button', 'sr-link on', 'White'), red = el('button', 'sr-link', 'Red'), shrink = el('button', 'sr-btn sr-primary', 'Shrink');
+    [und, clr, ers, pen, red, shrink].forEach(function (x) { x.type = 'button'; });
+    var tools = el('span', 'sr-nb-tools'); [pen, red, ers, und, clr].forEach(function (x) { tools.appendChild(x); });
     bar.appendChild(title); bar.appendChild(tools); bar.appendChild(shrink);
     pad.appendChild(cv); wrap.appendChild(bar); wrap.appendChild(pad); wrap.appendChild(el('span', 'sr-nb-tag', 'Notes'));
     wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-label', 'Working-out notebook');
-    var surf = Surface(cv, { w: 2.4 }), col = INK, id = null;
+    var surf = Surface(cv, { w: 2.4 }), col = INK, id = null, erasing = false;
+    function setTool(t) { erasing = t === 'e'; ers.classList.toggle('on', erasing); pen.classList.toggle('on', t === 'w'); red.classList.toggle('on', t === 'r'); cv.classList.toggle('erasing', erasing); }
     function pos(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top, e.pointerType === 'pen' ? (e.pressure || 0.5) : 0.5]; }
     cv.addEventListener('pointerdown', function (e) {
       if (wrap.classList.contains('mini')) return;
       e.preventDefault(); id = e.pointerId; try { cv.setPointerCapture(id); } catch (x) { /* ignore */ }
-      var p = pos(e); surf.begin(p[0], p[1], p[2], col);
+      var p = pos(e); if (erasing) surf.erase(p[0], p[1], 16); else surf.begin(p[0], p[1], p[2], col);
     });
-    cv.addEventListener('pointermove', function (e) { if (e.pointerId !== id) return; var list = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; list.forEach(function (ce) { var p = pos(ce); surf.move(p[0], p[1], p[2]); }); });
-    function up(e) { if (e.pointerId !== id) return; id = null; surf.end(); }
+    cv.addEventListener('pointermove', function (e) { if (e.pointerId !== id) return; var list = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; list.forEach(function (ce) { var p = pos(ce); if (erasing) surf.erase(p[0], p[1], 16); else surf.move(p[0], p[1], p[2]); }); });
+    function up(e) { if (e.pointerId !== id) return; id = null; if (!erasing) surf.end(); }
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     und.addEventListener('click', function () { surf.undo(); });
-    clr.addEventListener('click', function () { surf.clear(); });
-    pen.addEventListener('click', function () { col = INK; pen.classList.add('on'); red.classList.remove('on'); });
-    red.addEventListener('click', function () { col = RED; red.classList.add('on'); pen.classList.remove('on'); });
+    clr.addEventListener('click', function () { surf.clear(); col = INK; setTool('w'); });
+    pen.addEventListener('click', function () { col = INK; setTool('w'); });
+    ers.addEventListener('click', function () { setTool('e'); });
+    red.addEventListener('click', function () { col = RED; setTool('r'); });
     shrink.addEventListener('click', function () { ink.shrink(); });
     wrap.addEventListener('click', function (e) { if (wrap.classList.contains('mini')) { e.stopPropagation(); ink.grow(); } }, true);
     document.body.appendChild(wrap);
@@ -151,6 +163,7 @@
   };
   /* a fresh page for each question */
   ink.closeBook = function () { if (book) { book.surf.clear(); book.wrap.classList.remove('open', 'mini'); } };
+  ink.bookStrokes = function () { return book ? book.surf.strokes.length : 0; };
   ink.bookOpen = function () { return !!(book && book.wrap.classList.contains('open')); };
   void host;
 })();
