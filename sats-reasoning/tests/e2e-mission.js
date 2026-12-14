@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const http = require('http'), fs = r
 const root = path.join(__dirname, '..');
 ['engine', 'papers', 'types', 'templates', 'templates2', 'templates3', 'templates4', 'templates5'].forEach(f => require(root + '/assets/sr-' + f + '.js'));
 const SR = globalThis.SR, all = SR.templates.map(t => t.id);
-const TIER = +(process.env.TIER || 1);
+const TIER = +(process.env.TIER || 1), BACK = TIER ? 'Back to the ship' : 'To the Academy';
 const srv = http.createServer((q, r) => { const f = q.url.split('?')[0] === '/' ? '/tests/harness.html' : q.url.split('?')[0]; const p = path.join(root, f); if (!fs.existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : p.endsWith('.woff2') ? 'font/woff2' : 'text/html' }); r.end(fs.readFileSync(p)); });
 const shots = '/tmp/claude-0/s/750673217794/scratchpad/shots';
 (async () => {
@@ -21,7 +21,7 @@ const shots = '/tmp/claude-0/s/750673217794/scratchpad/shots';
     if (u.endsWith('/help')) return r.fulfill({ json: { items: [] } });
     return r.fulfill({ json: { ok: true } });
   });
-  await pg.goto('http://localhost:8793/?god&fast'); 
+  await pg.goto('http://localhost:8793/?god&fast' + (TIER === 0 ? '&intro' : '')); 
   await pg.waitForSelector('.sr-alert', { timeout: 15000 });
   const anim = await pg.evaluate(() => getComputedStyle(document.querySelector('.sr-alert')).animationName);
   await pg.screenshot({ path: shots + '/mission-alert.png' });
@@ -32,12 +32,12 @@ const shots = '/tmp/claude-0/s/750673217794/scratchpad/shots';
   const log = []; let left = false, resumed = false, wrongTried = false, gridDone = false, roams = 0, scenes = 0, lastKey = '';
   for (let i = 0; i < 1600; i++) {
     await pg.waitForTimeout(60);
-    if (await pg.locator('button:text-is("Back to the ship")').count()) break;
+    if (await pg.locator('button:text-is("' + BACK + '")').count()) break;
     const st = await pg.evaluate(() => { const c = SR.mission._cur; if (!c) return null; return { i: c.ms.i, t: c.list[c.ms.i] && c.list[c.ms.i].t, id: c.list[c.ms.i] && c.list[c.ms.i].id }; });
     if (!st) continue;
     const key = st.i + ':' + st.t; if (key !== lastKey) { lastKey = key; log.push(st.id); scenes++; if (process.env.SHOTS && !['story'].includes(st.t)) await pg.waitForTimeout(500), await pg.screenshot({ path: shots + '/mission-' + TIER + '-' + st.id + '.png' }); }
     // save and leave once, three scenes in, then pick up from the banner
-    if (st.i === 3 && !left) { await pg.waitForTimeout(500); left = true; await pg.waitForTimeout(process.env.MOTION ? 2500 : 300);  await pg.click('.sr-mleave', { timeout: 4000 }); await pg.waitForSelector('.sr-msnban', { timeout: 8000 }).catch(async (e) => { await pg.screenshot({ path: shots + '/mission-leave-fail.png' }); console.log('body:', (await pg.locator('body').innerText()).slice(0, 300), '| cls:', await pg.evaluate(() => document.getElementById('sr-app').className)); throw e; }); const txt = await pg.locator('.sr-msnban').innerText(); if (!/where you left off/.test(txt)) throw new Error('banner should offer to resume: ' + txt); await pg.waitForTimeout(process.env.MOTION ? 2500 : 300); await pg.click('.sr-msnban', { timeout: 4000 }); await pg.waitForFunction(() => SR.mission._cur && SR.mission._cur.ms.i === 3); resumed = true; continue; }
+    if (st.i === 3 && !left && TIER > 0) { await pg.waitForTimeout(500); left = true; await pg.waitForTimeout(process.env.MOTION ? 2500 : 300);  await pg.click('.sr-mleave', { timeout: 4000 }); await pg.waitForSelector('.sr-msnban', { timeout: 8000 }).catch(async (e) => { await pg.screenshot({ path: shots + '/mission-leave-fail.png' }); console.log('body:', (await pg.locator('body').innerText()).slice(0, 300), '| cls:', await pg.evaluate(() => document.getElementById('sr-app').className)); throw e; }); const txt = await pg.locator('.sr-msnban').innerText(); if (!/where you left off/.test(txt)) throw new Error('banner should offer to resume: ' + txt); await pg.waitForTimeout(process.env.MOTION ? 2500 : 300); await pg.click('.sr-msnban', { timeout: 4000 }); await pg.waitForFunction(() => SR.mission._cur && SR.mission._cur.ms.i === 3); resumed = true; continue; }
     try {
       if (st.t === 'story') { const bt = pg.locator('.sr-mctl button').first(); if (await bt.count() && await bt.isEnabled()) await bt.click({ timeout: 800 }); }
       else if (st.t === 'math') {
@@ -71,14 +71,14 @@ const shots = '/tmp/claude-0/s/750673217794/scratchpad/shots';
       }
     } catch (e) { if (!/Timeout|detached|not attached|intercepts|not stable/.test(e.message)) throw e; }
   }
-  await pg.waitForSelector('button:text-is("Back to the ship")', { timeout: 5000 });
+  await pg.waitForSelector('button:text-is("' + BACK + '")', { timeout: 5000 });
   await pg.screenshot({ path: shots + '/mission-debrief-' + TIER + '.png' });
   const promoted = await pg.locator('h2').allInnerTexts();
-  await pg.click('button:text-is("Back to the ship")'); await pg.waitForSelector('.sr-tiles');
-  const res = await pg.evaluate(() => ({ grad: SR_DEBUG().S.game.grad, tier: SR.tierProgress(SR_DEBUG().S.templates, SR_DEBUG().S.mastery, SR_DEBUG().S.settings).tier, banner: !!document.querySelector('.sr-msnban') }));
-  if (roams !== 3) throw new Error('expected three roam scenes, saw ' + roams);
+  await pg.click('button:text-is("' + BACK + '")'); await pg.waitForSelector('.sr-tiles');
+  const res = await pg.evaluate(() => ({ grad: SR_DEBUG().S.game.grad, intro: SR_DEBUG().S.game.intro, tier: SR.tierProgress(SR_DEBUG().S.templates, SR_DEBUG().S.mastery, SR_DEBUG().S.settings).tier, banner: !!document.querySelector('.sr-msnban') }));
+  if (roams !== (TIER ? 3 : 1)) throw new Error('expected three roam scenes, saw ' + roams);
   console.log('scenes:', log.join(' '), '| resumed:', resumed, '| promoted:', promoted.filter(x => /Promoted|Academy/.test(x)).join(), '| grad:', JSON.stringify(res.grad), '| tier now:', res.tier, '| banner left:', res.banner, '| saved to server:', !!(game && game.grad && game.grad[TIER]));
-  if (!res.grad[TIER]) throw new Error('mission not recorded'); if (TIER < 5 && res.tier !== TIER + 1) throw new Error('next tier did not open: ' + res.tier);
+  if (TIER && !res.grad[TIER]) throw new Error('mission not recorded'); if (!TIER && (!res.intro || Object.keys(res.grad).length)) throw new Error('taster should set intro and graduate nothing'); if (TIER && TIER < 5 && res.tier !== TIER + 1) throw new Error('next tier did not open: ' + res.tier);
   console.log('errors:', errs.length ? errs : 'none');
   await b.close(); srv.close();
 })().catch(e => { console.error(e); process.exit(1); });

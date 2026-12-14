@@ -143,6 +143,22 @@
   /* a line is 'who|text'. a choice has options with a reply and an optional perk: shield, armor, token */
   var T = D.missions = {};
 
+  /* mission zero: the taster shown on his very first visit. about five minutes, nothing can be failed for long */
+  T[0] = {
+    name: 'Cadet Intake', place: 'The Meridian', intro: 'A small job on your first day.',
+    alert: ['WELCOME ABOARD', 'The Captain has a quick job for the new cadet.'],
+    a: ['sys|ISV MERIDIAN. DOCKING BAY. CADET ARRIVAL.', 'wren|Welcome aboard. I am Wren, the ship\'s computer. I am very good at maths and slightly worse at jokes.', 'rook|Cadet. Captain Rook. We are short a crew member and a crate has gone adrift. Care to help?', 'tobbo|Beep! He will help. Everybody help. I made you a tool.'],
+    choiceA: { prompt: 'Tobbo is holding out a small tool.', opts: [
+      { t: 'Take it and say thanks', say: ['tobbo|Beep beep! It turns screws. And sometimes feelings.', 'sys|Tobbo gave you a spare hint.'], perk: 'token' },
+      { t: 'Ask what it does first', say: ['tobbo|It is a spanner. A very emotional spanner.', 'sys|Armour plating added. Your next mistake costs nothing.'], perk: 'armor' }] },
+    b: ['wren|The crate is out past the docking ring. Take the scout ship and bring it home.', 'rook|Fly her gently. She is the only one we have.'],
+    c1: ['wren|Got it. Before you lift it, check the arm. Work these out by hand and I will check them.'],
+    p1: ['wren|The crate has a power lock. Balance every row and column to open it.'],
+    g: ['sys|CRATE SECURED. WELL DONE, CADET.', 'rook|That is the job. Not bad for a first day.', 'wren|That was a small taste. The real missions are longer, louder and a bit more dangerous. You will be ready for them.', 'tobbo|Beep beep beep. (He is crying happy oil again.)', 'sys|Now off to the Academy with you.'],
+    roam: ['the drifting crate'],
+    kinds: { c1: ['lift', 'impact'] }
+  };
+
   T[1] = {
     name: 'Cold Comet', place: 'Comet Brindle', intro: 'Your first night watch. An easy one.',
     alert: ['PRIORITY SIGNAL', 'Meridian to Cadet. Report to the bridge.'],

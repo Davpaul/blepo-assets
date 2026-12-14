@@ -30,6 +30,7 @@
     var st, raf = 0, last = 0, running = false, over = false, keys = {}, target = null, firing = false, stars = [];
     var start = { x: 380, y: WORLD - 380 }, gate = { x: WORLD - 420, y: 420, r: 48 };
 
+    if (cfg.short) gate = { x: 1500, y: 1450, r: 48 };
     function newRock(x, y, size, vx, vy) {
       var r = size === 3 ? 30 : (size === 2 ? 18 : 10);
       return { x: x, y: y, size: size, r: r, vx: vx, vy: vy, a: live(0, 6), va: live(-.8, .8), rk: SH.makeRock(r, live), hp: size === 3 ? 3 : (size === 2 ? 2 : 1) };

@@ -509,6 +509,16 @@
     if (t && !(S.game.msnSeen || {})[t]) setTimeout(function () { if (pendingMission() === t && !mission && (!sess || root.querySelector('.sr-wrap'))) surprise(t); }, delay);
   }
   var mission = null;
+  /* his very first visit: a five minute taster mission, then "off to the Academy". Anyone who has already practised skips it quietly. */
+  function maybeTaster() {
+    if (S.game.intro || !SR.mission || S.lock || cfg.intro === false) return false;
+    if (Object.keys(S.mastery || {}).length || (S.stats && S.stats.ok)) { S.game.intro = Date.now(); saveGame(); return false; }
+    setTimeout(function () {
+      if (mission || sess || S.game.intro) return;
+      mission = SR.mission.alert(missionEnv(0), function () { mission = null; clearInterval(timer); sess = null; qs = null; SR.mission.start(missionEnv(0)); });
+    }, SR.fx ? SR.fx.d(1600) : 400);
+    return true;
+  }
 
   function home() {
     clearInterval(timer); sess = null; qs = null;
@@ -1236,7 +1246,7 @@
     S.game.msnSeen = S.game.msnSeen && !Array.isArray(S.game.msnSeen) ? S.game.msnSeen : {};
     S.settings.grads = S.game.grad;
     delete S.game.stuck;
-    buildTemplates(); flush(); home();
+    buildTemplates(); flush(); home(); maybeTaster();
     document.addEventListener('visibilitychange', function () { if (!document.hidden && !sess) { refreshHelp(true); refreshLock(true); } });
   }).catch(function (e) {
     mount(h('div', { class: 'sr-card' }, h('p', null, 'Could not load. Check your connection and refresh. (' + e.message + ')')));

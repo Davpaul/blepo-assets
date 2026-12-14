@@ -20,6 +20,15 @@
 
   function sceneList(tier) {
     var m = D().missions[tier], rm = m.roam || [];
+    if (tier === 0) return [
+      { t: 'story', id: 'a', lines: m.a, choice: m.choiceA, mood: 'calm' },
+      { t: 'story', id: 'b', lines: m.b, mood: 'tense' },
+      { t: 'roam', id: 'r1', dest: rm[0], mood: 'explore', name: 'Open space', short: true },
+      { t: 'math', id: 'c1', intro: m.c1, kinds: m.kinds.c1, mood: 'tense', name: 'The cargo arm' },
+      { t: 'puzzle', id: 'p1', kind: 'grid', intro: m.p1, mood: 'tense' },
+      { t: 'story', id: 'g', lines: m.g, mood: 'win' },
+      { t: 'debrief', id: 'z', mood: 'win' }
+    ];
     return [
       { t: 'story', id: 'a', lines: m.a, choice: m.choiceA, mood: 'calm' },
       { t: 'story', id: 'b', lines: m.b, choice: m.choiceB, mood: 'tense' },
@@ -51,8 +60,8 @@
       h('p', { class: 'sr-alert-k' }, m.alert[0]),
       h('h2', { class: 'sr-alert-h' }, 'INCOMING'),
       h('p', { class: 'sr-alert-s' }, m.alert[1]),
-      h('p', { class: 'sr-alert-m' }, 'Mission ' + env.tier + ' of 5 · ' + D().RANKS[env.tier - 1] + ' · ' + m.name));
-    var go = h('button', { class: 'sr-alert-b', type: 'button' }, 'Answer the call');
+      h('p', { class: 'sr-alert-m' }, env.tier ? 'Mission ' + env.tier + ' of 5 · ' + D().RANKS[env.tier - 1] + ' · ' + m.name : 'Taster mission · ' + m.name));
+    var go = h('button', { class: 'sr-alert-b', type: 'button' }, env.tier ? 'Answer the call' : 'Report aboard');
     ov.appendChild(go);
     document.body.appendChild(ov);
     if (SR.audio) { SR.audio.mood('alert'); snd('alert'); }
@@ -106,6 +115,7 @@
 
     function persist() { S.game.msn = { v: 2, tier: tier, i: ms.i, perks: ms.perks, at: Date.now() }; env.save(); }
     function stopCur() { if (cur.stop) { try { cur.stop(); } catch (e) { /* already gone */ } cur.stop = null; } }
+    function skip() { stopCur(); S.game.msn = null; S.game.intro = Date.now(); env.save(); end(); env.exit(); }
     function leave() { stopCur(); persist(); end(); env.exit(); }
     function end() { document.documentElement.classList.remove('sr-msn-on'); root.classList.remove('sr-msn'); hud.stop(); if (SR.audio) SR.audio.mood('calm'); }
 
@@ -121,7 +131,7 @@
       var shown = list.filter(function (x) { return x.t !== 'debrief'; });
       var ticks = shown.map(function (x, k) { return h('i', { class: k < ms.i ? 'on' : (k === ms.i ? 'now' : '') }); });
       return h('div', { class: 'sr-mhead' },
-        h('div', { class: 'sr-mrow' }, withHtml(h('span', { class: 'sr-mship' }), SR.ship ? SR.ship.svg(24) : ''), h('span', { class: 'sr-mrank' }, D().RANKS[tier - 1] + ' · Mission ' + tier), h('button', { class: 'sr-mleave', type: 'button', onclick: leave }, 'Save and leave')),
+        h('div', { class: 'sr-mrow' }, withHtml(h('span', { class: 'sr-mship' }), SR.ship ? SR.ship.svg(24) : ''), h('span', { class: 'sr-mrank' }, tier ? D().RANKS[tier - 1] + ' · Mission ' + tier : 'Taster · Cadet intake'), h('button', { class: 'sr-mleave', type: 'button', onclick: tier ? leave : skip }, tier ? 'Save and leave' : 'Skip')),
         h('h2', { class: 'sr-mname' }, m.name),
         h('div', { class: 'sr-mmeters' }, h('span', { class: 'sr-mlab' }, 'Hull'), hullEl, h('span', { class: 'sr-mlab' }, 'Threat'), h('span', { class: 'sr-threat', 'aria-label': 'Threat level ' + tier + ' of 5' }, pips)),
         h('div', { class: 'sr-mprog', role: 'img', 'aria-label': 'Mission progress' }, ticks));
@@ -265,7 +275,7 @@
       var host = h('div', { class: 'sr-fhost' });
       var node = h('div', { class: 'sr-wrap sr-msc' }, head(), h('p', { class: 'sr-kicker' }, 'Open space  ·  heading for ' + sc.dest), host);
       show(sc, node).then(function () {
-        var inst = SR.roam.run(host, { h: h, title: 'Open space', dest: sc.dest, god: !!env.god, fast: env.fastFlight || 1 }, function (res) {
+        var inst = SR.roam.run(host, { h: h, title: 'Open space', dest: sc.dest, short: !!sc.short, god: !!env.god, fast: env.fastFlight || 1 }, function (res) {
           inst.stop();
           ['token', 'shield'].forEach(function (k) { ms.perks[k] = (ms.perks[k] || 0) + ((res.perks && res.perks[k]) || 0); });
           next();
@@ -279,13 +289,22 @@
       var host = h('div', { class: 'sr-fhost' });
       var node = h('div', { class: 'sr-wrap sr-msc' }, head(), h('div', { class: 'sr-stage sr-small' }, commsBox(sc.intro[0])), host);
       show(sc, node).then(function () {
-        var inst = SR.puzzle.run(host, { h: h, kind: sc.kind, tier: tier, seed: (Math.random() * 4294967295) >>> 0 }, function () { next(); });
+        var inst = SR.puzzle.run(host, { h: h, kind: sc.kind, tier: Math.max(1, tier), seed: (Math.random() * 4294967295) >>> 0 }, function () { next(); });
         if (env.debug) SR.mission._cur.puzzle = inst;
       });
     }
 
     /* ---------- the end ---------- */
     function debrief(sc) {
+      if (tier === 0) {
+        S.game.intro = Date.now(); S.game.msn = null; env.save();
+        var tn = h('div', { class: 'sr-wrap sr-msc' }, head(),
+          h('p', { class: 'sr-kicker' }, 'Taster complete'),
+          h('h2', { class: 'sr-type sr-keep' }, 'Now off to the Academy with you.'),
+          h('section', { class: 'sr-card' }, h('p', null, 'That was a small taste of the missions. Practise in the Academy, and when a whole tier is mastered a real mission will break in and open the next one.')),
+          h('button', { class: 'sr-btn sr-primary', type: 'button', onclick: function () { end(); env.exit(); } }, 'To the Academy'));
+        return show(sc, tn).then(function () { snd('unlock'); });
+      }
       var up = tier < 5, newRank = up ? D().RANKS[tier] : 'Captain';
       S.game.grad = S.game.grad || {}; S.game.grad[tier] = Date.now(); S.game.msn = null; S.game.msnSeen = S.game.msnSeen || {};
       var node = h('div', { class: 'sr-wrap sr-msc' }, head(),
