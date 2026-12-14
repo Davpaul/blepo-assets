@@ -5,7 +5,7 @@ A WordPress plugin for daily Year 6 maths reasoning practice, built for one lear
 ## Install
 
 1. Zip the `sats-reasoning` folder (or use `sats-reasoning.zip` from the repo root) and upload it under Plugins, Add New, Upload Plugin. Activate it.
-2. Open `yoursite.com/sats`. That address is built in (1.5.4): no page and no shortcode needed, and it does not use the theme, so nothing else on the site can get in its way. Logged-out visitors see a login form. The `[sats_reasoning]` shortcode still works on a page of your own if you want one.
+2. Open `yoursite.com/sats` (or `yoursite.com/?sats=1` if your server does not pass pretty addresses on). That address is built in (1.5.4): no page and no shortcode needed, and it does not use the theme, so nothing else on the site can get in its way. Logged-out visitors see a login form. The `[sats_reasoning]` shortcode still works on a page of your own if you want one.
 3. Create a WordPress user for your son (role Subscriber). Log in as him once on his phone. He stays signed in for a year.
 4. Open **SATs Reasoning** in wp-admin. Under Settings, choose him as the learner.
 5. Under Reminders, set a topic, a time and the page address (it defaults to /sats).

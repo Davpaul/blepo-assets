@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SATs Reasoning Practice
  * Description: Daily Year 6 maths reasoning practice for one learner. Adaptive questions, estimation, spot-the-facts warm-up, ntfy reminders and a parent dashboard. Use the shortcode [sats_reasoning].
- * Version: 1.5.4
+ * Version: 1.5.5
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('SRP_VER', '1.5.4');
+define('SRP_VER', '1.5.5');
 define('SRP_DB_VER', '2');
 define('SRP_DIR', plugin_dir_path(__FILE__));
 define('SRP_URL', plugin_dir_url(__FILE__));
@@ -251,10 +251,15 @@ function srp_app_markup($full, $redirect) {
 /* The fixed address: yoursite.com/sats. It needs no page and no shortcode, and it does not use the theme at all, so
  * nothing else on the site can get in its way. It runs before WordPress decides the address is a 404. */
 function srp_sats_url() { return home_url('/sats/'); }
-add_action('template_redirect', function () {
+function srp_wants_app() {
+    if (isset($_GET['sats'])) { return true; }
     $req = rtrim((string) wp_parse_url(isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '', PHP_URL_PATH), '/');
     $base = rtrim((string) wp_parse_url(home_url('/sats'), PHP_URL_PATH), '/');
-    if ($req === '' || strcasecmp($req, $base) !== 0) { return; }
+    if ($req === '') { return false; }
+    return strcasecmp($req, $base) === 0 || strcasecmp($req, $base === '' ? '/index.php/sats' : preg_replace('#/sats$#', '', $base) . '/index.php/sats') === 0;
+}
+function srp_serve_app() {
+    if (!srp_wants_app()) { return; }
     status_header(200);
     nocache_headers();
     header('Content-Type: text/html; charset=utf-8');
@@ -266,7 +271,10 @@ add_action('template_redirect', function () {
     wp_print_footer_scripts();
     echo '</body></html>';
     exit;
-}, 0);
+}
+/* init, not template_redirect: it runs before WordPress works out the address, so no rewrite rule, theme, page or 404 can get in first.
+ * /sats is the address; /?sats=1 and /index.php/sats work as well on a server that does not pass pretty addresses to WordPress. */
+add_action('init', 'srp_serve_app', 30);
 
 function srp_app_meta($url, $manifest) {
     echo '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' . "\n";
