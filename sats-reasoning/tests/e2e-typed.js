@@ -25,17 +25,17 @@ const srv = http.createServer((req, res) => { let f = req.url === '/' ? '/tests/
   if (!(await page.locator('text=First say how sure you are.').count())) throw new Error('gate missing');
   await page.click('button:text-is("Certain")'); await page.click('text=Check');
   await page.waitForSelector('text=Have one more go');
-  await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/second-go.png' });
+  await page.waitForTimeout(1100); await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/second-go.png' });
   await page.fill('.sr-input', String(q1.ans)); await page.click('text=Check');
   await page.waitForSelector('text=second go');
-  await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/trick.png', fullPage: true });
+  await page.waitForTimeout(1100); await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/trick.png', fullPage: true });
   const trick = await page.locator('.sr-trick').count();
   await page.click('text=Next question');
   // Q2: wrong twice, certain
   await page.waitForSelector('.sr-qtext');
   await page.click('button:text-is("Certain")'); await page.fill('.sr-input', '-1'); await page.click('text=Check'); await page.waitForSelector('text=Have one more go');
   await page.fill('.sr-input', '-2'); await page.click('text=Check'); await page.waitForSelector('text=You were certain');
-  await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/certain-wrong.png', fullPage: true });
+  await page.waitForTimeout(1100); await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/certain-wrong.png', fullPage: true });
   await page.click('text=Next question');
   // Q3: right first time, guessing
   await page.waitForSelector('.sr-qtext');

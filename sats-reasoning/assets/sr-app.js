@@ -36,7 +36,42 @@
     frag.appendChild(document.createTextNode(str.slice(last)));
     return frag;
   }
-  function mount(node) { root.innerHTML = ''; root.appendChild(node); window.scrollTo(0, 0); }
+  function mount(node) {
+    root.innerHTML = '';
+    node.classList.add('sr-enter');
+    root.appendChild(node);
+    root.scrollTop = 0; window.scrollTo(0, 0);
+    runCounts();
+  }
+  /* numbers settle on their value instead of jumping */
+  function runCounts() {
+    var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    Array.prototype.forEach.call(root.querySelectorAll('.sr-count'), function (el) {
+      var to = +el.getAttribute('data-to') || 0, from = +el.getAttribute('data-from') || 0, fmt = el.getAttribute('data-fmt') === 'p' ? pence : String;
+      if (calm || from === to) { el.textContent = fmt(to); return; }
+      var t0 = null;
+      (function step(now) {
+        if (t0 === null) t0 = now;
+        var k = Math.min(1, (now - t0) / 900), e = 1 - Math.pow(1 - k, 3);
+        el.textContent = fmt(Math.round(from + (to - from) * e));
+        if (k < 1) requestAnimationFrame(step);
+      })(performance.now());
+    });
+  }
+  function ring(frac, label) {
+    var NS = 'http://www.w3.org/2000/svg', r = 27, c = 2 * Math.PI * r;
+    var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 62 62');
+    var t = document.createElementNS(NS, 'circle'), v = document.createElementNS(NS, 'circle');
+    [t, v].forEach(function (e) { e.setAttribute('cx', 31); e.setAttribute('cy', 31); e.setAttribute('r', r); });
+    t.setAttribute('class', 'trk'); v.setAttribute('class', 'val');
+    v.style.strokeDasharray = c; v.style.strokeDashoffset = c;
+    svg.appendChild(t); svg.appendChild(v);
+    setTimeout(function () { v.style.strokeDashoffset = c * (1 - Math.max(0.03, Math.min(1, frac))); }, 30);
+    return h('div', { class: 'sr-ring', title: 'Progress to the next level' }, svg, h('b', null, label));
+  }
+  function seenKey(n) { return 'sr_seen_' + (cfg.user || 0) + '_' + n; }
+  function remember(k, v) { try { localStorage.setItem(seenKey(k), String(v)); } catch (e) { /* ignore */ } }
+  function recall(k) { try { var v = localStorage.getItem(seenKey(k)); return v === null ? null : +v; } catch (e) { return null; } }
   function clock(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + U.pad(s % 60); }
 
   /* ---------- server ---------- */
@@ -107,7 +142,7 @@
     var node = h('div', { class: 'sr-wrap' },
       h('header', { class: 'sr-top' },
         h('div', null, h('h2', null, 'Hello ' + (cfg.name || '')), h('p', { class: 'sr-sub' }, 'Level ' + lv.level + ' · ' + lv.title)),
-        h('div', { class: 'sr-meter', title: 'Progress to next level' }, h('div', { style: 'width:' + Math.round(lv.into / lv.need * 100) + '%' }))),
+        ring(lv.into / lv.need, String(lv.level))),
       h('section', { class: 'sr-card' },
         h('h3', null, 'Today'),
         h('p', null, today + ' question' + (today === 1 ? '' : 's') + ' done' + (S.stats.streak > 1 ? ' · ' + S.stats.streak + ' days in a row' : '')),
@@ -117,13 +152,15 @@
       h('section', { class: 'sr-card' },
         h('h3', null, 'The hidden picture'),
         h('p', { class: 'sr-sub' }, g.n + ' of ' + total + ' pixels. Each correct answer adds one.'),
-        canvas,
+        h('div', { class: 'sr-plate' }, canvas),
         complete ? h('p', { class: 'sr-ok' }, 'The picture is complete. Name it to unlock the next one.') : null,
         h('div', { class: 'sr-row' }, guess, h('button', { class: 'sr-btn', onclick: doGuess }, 'Guess')),
         msg),
       h('details', { class: 'sr-card' }, h('summary', null, 'My skills'), list));
     mount(node);
-    SR.game.draw(canvas, g, false);
+    var lastImg = recall('img'), lastN = recall('n');
+    SR.game.draw(canvas, g, false, lastImg === g.img && lastN !== null ? lastN : g.n);
+    remember('img', g.img); remember('n', g.n);
     guess.addEventListener('keydown', function (e) { if (e.key === 'Enter') doGuess(); });
   }
 
@@ -131,7 +168,9 @@
   function moneyLine() {
     var m = S.money;
     if (!S.settings.money_on || !m) return null;
-    return h('p', { class: 'sr-money' }, 'Saved up: ' + pence(Math.max(0, m.earned - m.paid)) + (m.cap ? '  \u00b7  today ' + m.today + 'p of ' + m.cap + 'p' : ''));
+    var owed = Math.max(0, m.earned - m.paid), prev = recall('money');
+    remember('money', owed);
+    return h('p', { class: 'sr-money' }, 'Saved up ', h('b', { class: 'sr-count', 'data-to': owed, 'data-from': prev === null ? owed : prev, 'data-fmt': 'p' }, pence(owed)), m.cap ? '  \u00b7  today ' + m.today + 'p of ' + m.cap + 'p' : '');
   }
 
   /* ---------- session ---------- */
@@ -161,6 +200,11 @@
     renderQ();
   }
 
+  function ticks(i, n) {
+    var t = h('div', { class: 'sr-ticks' }), k;
+    for (k = 0; k < n; k++) t.appendChild(h('i', { class: k < i ? 'done' : (k === i ? 'now' : '') }));
+    return t;
+  }
   function header(label) {
     return h('div', { class: 'sr-bar' },
       h('span', null, label),
@@ -216,6 +260,7 @@
     qs.bar = bar.firstChild; qs.tl = tl;
     var node = h('div', { class: 'sr-wrap sr-q' },
       header('Question ' + (sess.i + 1) + ' of ' + sess.n),
+      ticks(sess.i, sess.n),
       h('div', { class: 'sr-timerow' }, bar, tl),
       h('div', { class: 'sr-chips' }, h('span', { class: 'sr-chip' }, qs.tpl.topic), h('span', { class: 'sr-chip alt' }, SR.STAGES[stage])),
       h('section', { class: 'sr-card sr-qtext' }, h('p', null, rich(q.text)), dataBlock(q)),
@@ -236,6 +281,7 @@
       var b = h('button', { class: 'sr-btn sr-conf-b', type: 'button' }, c[1]);
       b.addEventListener('click', function () {
         qs.conf = c[0];
+        btns.setAttribute('style', '--i:' + (c[0] - 1));
         Array.prototype.forEach.call(btns.children, function (x) { x.classList.remove('on'); });
         b.classList.add('on');
         if (qs.fb && qs.fb.textContent === 'First say how sure you are.') qs.fb.textContent = '';
@@ -477,7 +523,7 @@
     var node = h('div', { class: 'sr-wrap' },
       h('h2', null, 'Practice finished'),
       h('section', { class: 'sr-card' },
-        h('p', { class: 'sr-big' }, ok + ' of ' + r.length + ' correct'),
+        h('p', { class: 'sr-big' }, h('span', { class: 'sr-count', 'data-to': ok, 'data-from': 0, 'data-fmt': 'n' }, String(ok)), ' of ' + r.length + ' correct'),
         h('p', null, fast + ' correct and on time. Average ' + avg + ' seconds a question.'),
         h('p', null, sess.pix + ' pixel' + (sess.pix === 1 ? '' : 's') + ' added to the picture.' + (done ? ' The picture is complete. Name it on the home screen.' : '')),
         moneyLine()),

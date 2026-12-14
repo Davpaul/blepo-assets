@@ -51,19 +51,39 @@
       var t = String(text || '').toLowerCase().replace(/[^a-z ]/g, '').trim();
       return SR.game.current(g).accept.indexOf(t) >= 0;
     },
-    draw: function (canvas, g, full) {
+    /* fromN: how many pixels were showing last time. Newly earned ones fade in one after another. */
+    draw: function (canvas, g, full, fromN) {
       var img = SR.game.current(g), size = img.rows[0].length, px = Math.floor(canvas.width / size);
-      var ctx = canvas.getContext('2d'), show = full ? Infinity : g.n, ord = order(img), revealed = {};
-      ord.slice(0, show).forEach(function (c) { revealed[c[0] + ',' + c[1]] = 1; });
+      var ctx = canvas.getContext('2d'), ord = order(img), shown = full ? ord.length : g.n;
+      var calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var animate = !full && !calm && typeof fromN === 'number' && fromN >= 0 && fromN < g.n && typeof requestAnimationFrame === 'function';
+      var base = animate ? fromN : shown;
+      var on = {};
+      ord.slice(0, base).forEach(function (c) { on[c[0] + ',' + c[1]] = 1; });
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       for (var y = 0; y < img.rows.length; y++) {
         for (var x = 0; x < size; x++) {
-          var ch = img.rows[y][x], on = ch !== '.' && revealed[x + ',' + y];
+          var ch = img.rows[y][x];
           /* hidden pixels look exactly like the background, so the outline gives nothing away */
-          ctx.fillStyle = on ? PAL[ch] : img.bg;
+          ctx.fillStyle = ch !== '.' && on[x + ',' + y] ? PAL[ch] : img.bg;
           ctx.fillRect(x * px, y * px, px, px);
         }
       }
+      if (!animate) return;
+      var fresh = ord.slice(fromN, g.n), t0 = null;
+      function frame(now) {
+        if (t0 === null) t0 = now;
+        var t = now - t0, pending = false;
+        fresh.forEach(function (c, k) {
+          var a = Math.max(0, Math.min(1, (t - 500 - k * 140) / 600));
+          if (a < 1) pending = true;
+          ctx.globalAlpha = 1; ctx.fillStyle = img.bg; ctx.fillRect(c[0] * px, c[1] * px, px, px);
+          ctx.globalAlpha = a; ctx.fillStyle = PAL[img.rows[c[1]][c[0]]]; ctx.fillRect(c[0] * px, c[1] * px, px, px);
+        });
+        ctx.globalAlpha = 1;
+        if (pending) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
     }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = SR;

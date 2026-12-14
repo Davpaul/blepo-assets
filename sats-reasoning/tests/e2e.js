@@ -25,7 +25,7 @@ const srv = http.createServer((req, res) => {
   });
   await page.goto('http://localhost:8765/');
   await page.waitForSelector('text=Start today');
-  await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/home.png' });
+  await page.waitForTimeout(1100); await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/home.png' });
   await page.click('text=Start today');
   // spot warm-up: click pieces until a clean round
   let spotTries = 0;
@@ -35,20 +35,20 @@ const srv = http.createServer((req, res) => {
     let done = false;
     for (let i = 0; i < n && !done; i++) {
       await page.locator('.sr-piece').nth(i).click();
-      if (await page.locator('text=Try another').count()) { spotTries++; await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/spot-wrong.png' }); await page.click('text=Try another'); break; }
+      if (await page.locator('text=Try another').count()) { spotTries++; await page.waitForTimeout(1100); await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/spot-wrong.png' }); await page.click('text=Try another'); break; }
       if (await page.locator('text=Start the questions').count()) { done = true; }
     }
     if (done) break;
     if (spotTries > 12) throw new Error('spot gate never passed');
   }
-  await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/spot-ok.png' });
+  await page.waitForTimeout(1100); await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/spot-ok.png' });
   await page.click('text=Start the questions');
   const seen = [];
   for (let i = 0; i < 6; i++) {
-    await page.waitForSelector('.sr-qtext', {timeout: 5000}).catch(async e => { await page.screenshot({path:'/tmp/claude-0/s/750673217794/scratchpad/fail.png'}); console.log('failed at q', i, (await page.locator('body').innerText()).slice(0,300)); throw e; });
+    await page.waitForSelector('.sr-qtext', {timeout: 5000}).catch(async e => { await page.waitForTimeout(1100); await page.screenshot({path:'/tmp/claude-0/s/750673217794/scratchpad/fail.png'}); console.log('failed at q', i, (await page.locator('body').innerText()).slice(0,300)); throw e; });
     const info = await page.evaluate(() => { const d = window.SR_DEBUG(); return { stage: d.qs.stage, title: d.qs.tpl.title, ans: SR.show(d.qs.q), plain: d.qs.q.answer, steps: d.qs.steps.map(s => s.a), type: d.qs.q.type }; });
     seen.push(info.stage + ':' + info.title);
-    if (i === 0) await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/q1.png' });
+    if (i === 0) await page.waitForTimeout(1100); await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/q1.png' });
     const wrong = i === 1; // answer one wrong on purpose
     if (i === 0) { // answering without saying how sure must be blocked
       await page.click('text=Show the choices').catch(() => {}); await page.locator('.sr-choice').first().click().catch(() => {});
@@ -76,14 +76,14 @@ const srv = http.createServer((req, res) => {
       if (await page.locator('text=Mine showed these steps').count()) await page.click('text=Mine showed these steps');
     }
     await page.waitForSelector('text=/Correct|Not quite|Time is up/');
-    if (i === 1) await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/feedback.png' });
+    if (i === 1) await page.waitForTimeout(1100); await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/feedback.png' });
     await page.click(i === 5 ? 'text=Finish' : 'text=Next question');
   }
-  await page.waitForSelector('text=Practice finished', {timeout: 5000}).catch(async e => { await page.screenshot({path:'/tmp/claude-0/s/750673217794/scratchpad/fail2.png'}); console.log('stuck:', seen.join(' | '), (await page.locator('body').innerText()).slice(0,500)); throw e; });
-  await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/summary.png' });
+  await page.waitForSelector('text=Practice finished', {timeout: 5000}).catch(async e => { await page.waitForTimeout(1100); await page.screenshot({path:'/tmp/claude-0/s/750673217794/scratchpad/fail2.png'}); console.log('stuck:', seen.join(' | '), (await page.locator('body').innerText()).slice(0,500)); throw e; });
+  await page.waitForTimeout(1100); await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/summary.png' });
   await page.click('text=Back to home');
   await page.waitForSelector('text=Hello');
-  await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/home2.png', fullPage: true });
+  await page.waitForTimeout(1100); await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/home2.png', fullPage: true });
   console.log('stages seen:', seen.join(' | '));
   console.log('attempts saved:', attempts.length, 'correct:', attempts.filter(a => a.correct).length, 'spot tries:', spotTries);
   console.log('errors:', errors.length ? errors : 'none');
