@@ -98,6 +98,44 @@
     q.kind = kind; q.tier = tier; return q;
   };
 
+  /* the consoles run one level above the tier, so a Cadet already meets two-digit multiplying */
+  D.level = function (tier) { return Math.min(5, tier + 1); };
+
+  /* ---------- the systems check: one question from each of five topics, drawn from the whole practice bank ---------- */
+  var STD = { text: 1, answer: 1, plan: 1, wrongPlans: 1, wrong: 1, steps: 1, working: 1, type: 1, money: 1, prefix: 1, suffix: 1, seed: 1, plain: 1, show: 1, tid: 1, topic: 1, tier: 1, hint: 1, limit: 1, secs: 1 };
+  var plainCache = {};
+  function isPlain(t) {
+    if (plainCache[t.id] !== undefined) return plainCache[t.id];
+    var ok = t.paper !== 'arith' && t.paper !== 'spot' && !(SR.retired && SR.retired[t.id]);
+    try {
+      for (var s = 1; ok && s <= 12; s++) {
+        var q = SR.makeQuestion(t, s * 131);
+        if (q.fmt || q.estimate || q.kind === 'spot' || typeof q.answer !== 'number' || Object.keys(q).some(function (k) { return !STD[k]; })) ok = false;
+      }
+    } catch (e) { ok = false; }
+    return (plainCache[t.id] = ok);
+  }
+  D.LABELS = [[/operations/i, 'Cargo log'], [/money/i, 'Supply ledger'], [/time/i, 'Ship clock'], [/measure/i, 'Fuel gauge'], [/geometry/i, 'Hull survey'], [/fraction/i, 'Power split'],
+    [/percent/i, 'Shield levels'], [/ratio/i, 'Mixing bay'], [/algebra/i, 'Code lock'], [/statistic/i, 'Sensor log'], [/number/i, 'Navigation'], [/logic/i, 'Systems logic']];
+  D.labelFor = function (topic) { for (var i = 0; i < D.LABELS.length; i++) if (D.LABELS[i][0].test(topic)) return D.LABELS[i][1]; return 'Systems'; };
+  /* the families the check may draw on: typed answers only, every tier up to one above the mission */
+  D.examPool = function (tier) {
+    var max = D.level(tier);
+    return (SR.templates || []).filter(function (t) { return t.tier <= max && isPlain(t); });
+  };
+  D.examItem = function (tpl, seed) { var q = SR.makeQuestion(tpl, seed); return { tpl: tpl, q: q, label: D.labelFor(tpl.topic) }; };
+  /* n distinct topics, and within each topic the top two tiers are three times as likely as the rest */
+  D.exam = function (tier, r, n) {
+    var pool = D.examPool(tier), max = D.level(tier), by = {};
+    pool.forEach(function (t) { var k = D.labelFor(t.topic); (by[k] = by[k] || []).push(t); });
+    var topics = r.shuffle(Object.keys(by)), out = [];
+    topics.slice(0, n || 5).forEach(function (tp) {
+      var bag = []; by[tp].forEach(function (t) { var w = t.tier >= max - 1 ? 3 : 1; for (var i = 0; i < w; i++) bag.push(t); });
+      out.push(D.examItem(r.pick(bag), r.int(1, 2147483000)));
+    });
+    return out;
+  };
+
   /* ---------- the five missions ---------- */
   D.RANKS = ['Cadet', 'Ensign', 'Lieutenant', 'Commander', 'Captain'];
   D.WHO = { sys: 'SHIP', rook: 'Captain Rook', tobbo: 'Tobbo', sef: 'Sef', wren: 'Wren', dag: 'Foreman Dag', you: 'You', mira: 'Mira' };
@@ -130,9 +168,10 @@
     choiceF: { prompt: 'Which burn do you trust?', opts: [
       { t: 'A long, gentle burn', say: ['wren|Sensible. A long burn is kind to the engines.'] },
       { t: 'A short, hard burn', say: ['sef|Bold. I like bold. I also dislike bold.'] }] },
-    c3: ['wren|Final numbers, Cadet. Three calculations. Then we burn.'],
+    c3: ['wren|Final numbers, Cadet. Two calculations. Then we burn.'],
     g: ['sys|BURN COMPLETE', 'wren|The Meridian is clear. Comet Brindle is falling behind us.', 'rook|Cadet, that was not a quiet run. It was a very good one.', 'tobbo|Beep beep beep. (He is crying happy oil.)', 'rook|Welcome to the crew. Properly this time.'],
-    kinds: { c1: ['scan', 'impact', 'scan'], c2: ['lift', 'repair', 'power'], c3: ['scan', 'impact', 'pods'] }
+    roam: ['Brindle Tail Beacon', 'The Cold Shelf', 'Safe Lane Gate'],
+    kinds: { c1: ['scan', 'impact'], c2: ['lift', 'repair'], c3: ['impact', 'pods'] }
   };
 
   T[2] = {
@@ -160,9 +199,10 @@
     choiceF: { prompt: 'How do you want to leave?', opts: [
       { t: 'Full burn, straight away', say: ['sef|Gripping the console now. Gripping.'] },
       { t: 'Steady burn, shields up', say: ['wren|Steady is safest. Shields at maximum.'] }] },
-    c3: ['wren|Three calculations. Distance, time and pods. Then we go.'],
+    c3: ['wren|Two calculations. Then we go.'],
     g: ['sys|PELL REACTOR OVERLOAD. ALL CREW CLEAR.', 'dag|Forty-two out of forty-two. I counted twice.', 'rook|Ensign, that was good flying and good thinking. I mean it.', 'tobbo|Beep. I rescued a whole barge. I am going to tell the toaster.'],
-    kinds: { c1: ['scan', 'impact', 'scan'], c2: ['lift', 'repair', 'power'], c3: ['impact', 'pods', 'impact'] }
+    roam: ['Pell Approach', 'The Slag Belt', 'Docking Ring'],
+    kinds: { c1: ['scan', 'impact'], c2: ['lift', 'power'], c3: ['pods', 'impact'] }
   };
 
   T[3] = {
@@ -190,9 +230,10 @@
     choiceF: { prompt: 'Which way out?', opts: [
       { t: 'Through the thin side', say: ['wren|The thin side has less pull. A sensible choice.'] },
       { t: 'Straight up and over', say: ['sef|Up and over. I will stop looking at the stars.'] }] },
-    c3: ['wren|Three calculations. Then we pull out together.'],
+    c3: ['wren|Two calculations. Then we pull out together.'],
     g: ['sys|SHEAR CLOSING BEHIND US', 'mira|All one hundred and twenty are safe. I cannot thank you enough.', 'rook|Lieutenant, you read that shear better than I did. Remember it.', 'tobbo|Beep. The children waved at me. I waved back with both arms.'],
-    kinds: { c1: ['scan', 'impact', 'repair'], c2: ['lift', 'repair', 'power'], c3: ['scan', 'impact', 'pods'] }
+    roam: ['Shear Edge', 'Ferry Wake', 'The Calm Pocket'],
+    kinds: { c1: ['scan', 'repair'], c2: ['lift', 'power'], c3: ['scan', 'pods'] }
   };
 
   T[4] = {
@@ -216,13 +257,14 @@
     c2: ['rook|We need to fix the Meridian before the next wave. Panels, cargo and power, Commander.'],
     e: ['sys|CORE ROCK AT 600 KM', 'sef|It is spinning. It is huge. It is looking at us.', 'rook|Commander, one more run with the scout. Break the core.'],
     p2: ['wren|The station tug lock is code protected. Find the pattern and take control.'],
-    f: ['rook|Time to impact, pods, and the tug burn. All three, Commander. Four thousand people are counting on you.'],
+    f: ['rook|Time to impact, pods, and the tug burn. All of them, Commander. Four thousand people are counting on you.'],
     choiceF: { prompt: 'Final decision: evacuate first or tug first?', opts: [
       { t: 'Evacuate first', say: ['rook|People first. I would do the same.'] },
       { t: 'Tug first', say: ['wren|Tugging first. The numbers support it.'] }] },
-    c3: ['wren|Three calculations. Distance, time and pods.'],
+    c3: ['wren|Two calculations. Then we go.'],
     g: ['sys|CORE BROKEN. SWARM SCATTERED.', 'rook|Commander, four thousand people just slept through the best rescue I have ever seen.', 'sef|I only screamed a little. You may disagree.', 'tobbo|Beep. I knew you could do it. I did not know I knew.'],
-    kinds: { c1: ['scan', 'impact', 'repair'], c2: ['lift', 'power', 'course'], c3: ['scan', 'impact', 'pods'] }
+    roam: ['Halcyon Outer Marker', 'The Rubble Field', 'Station Gate Seven'],
+    kinds: { c1: ['impact', 'repair'], c2: ['lift', 'course'], c3: ['impact', 'pods'] }
   };
 
   T[5] = {
@@ -243,15 +285,16 @@
       { t: 'All tugs together, one big pull', say: ['sef|One big pull. Big.', 'sys|Shields primed. +1 shield next flight.'], perk: 'shield' },
       { t: 'Tugs in turns, smaller pulls', say: ['wren|Safer for the cables. Slower.', 'sys|A free hint.'], perk: 'token' }] },
     p1: ['wren|My own core is scrambled. Captain, balance the fuse board. Every line.'],
-    c2: ['tobbo|I need cargo moved, panels fixed and power measured. Three jobs, Captain.'],
+    c2: ['tobbo|I need cargo moved and panels fixed. Two jobs, Captain.'],
     e: ['sys|FLARE ARRIVES IN 12 MINUTES', 'sef|The moon is close. If we tuck behind it we live.', 'wren|The route is code locked. My memory is faded. Captain, you will need to find the pattern yourself.'],
     p2: ['wren|The route lock. Find the pattern.'],
     f: ['rook|(From behind the bulkhead.) Captain, I knew you could do it. Now do the last of it. Distance, time and pods.'],
     choiceF: { prompt: 'Wren offers to hold the shields on her own, risking her memory.', opts: [
       { t: 'No. We do this together', say: ['wren|Then together it is. Thank you, Captain.'] },
       { t: 'Yes, hold the shields', say: ['wren|Holding. It is warm in here. It is a good kind of warm.'] }] },
-    c3: ['wren|Three last calculations. Then we tuck behind the moon.'],
+    c3: ['wren|Two last calculations. Then we tuck behind the moon.'],
     g: ['sys|FLARE PASSED. ALL SHIPS SAFE.', 'wren|Captain, I am still here. A little dim, but still here.', 'rook|Captain, the bulkhead opened. I could not be prouder. The Meridian is in good hands.', 'tobbo|Beep beep beep beep. I fixed Wren. With a hug.', 'sys|ACADEMY COMPLETE. WELCOME HOME, CAPTAIN.'],
-    kinds: { c1: ['scan', 'impact', 'power'], c2: ['lift', 'repair', 'power'], c3: ['scan', 'impact', 'pods'] }
+    roam: ['Ember Outpost', 'The Moon Shadow', 'Shelter Gate'],
+    kinds: { c1: ['scan', 'power'], c2: ['lift', 'repair'], c3: ['scan', 'pods'] }
   };
 })();

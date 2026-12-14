@@ -9,7 +9,7 @@ const srv = http.createServer((q, r) => { const f = q.url.split('?')[0] === '/' 
   await new Promise(r => srv.listen(8795, r)); const b = await chromium.launch();
   const mastery = {}; SR.templates.filter(t => t.paper !== 'arith' && t.paper !== 'spot' && t.tier <= 4).forEach(t => { mastery[t.id] = { stage: 4, p: .9, stAtt: 0, att: 8, ok: 7, recent: [], avg: 20, last: Date.now(), mastered: 1, v: 2 }; });
   const pg = await (await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })).newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
-  await pg.route('**/wp-json/sats/v1/**', r => { const u = r.request().url(); if (u.endsWith('/state')) return r.fulfill({ json: { settings: { session_len: 2, daily_goal: 3, spot_warmup: false, grad_gate: true }, mastery, game: { grad: { 1: 1, 2: 1, 3: 1 }, msnSeen: { 4: true }, msn: { tier: 4, i: 4, perks: {} } }, custom: [], stats: {}, money: null, help: [] } }); if (u.endsWith('/help')) return r.fulfill({ json: { items: [] } }); return r.fulfill({ json: { ok: true } }); });
+  await pg.route('**/wp-json/sats/v1/**', r => { const u = r.request().url(); if (u.endsWith('/state')) return r.fulfill({ json: { settings: { session_len: 2, daily_goal: 3, spot_warmup: false, grad_gate: true }, mastery, game: { grad: { 1: 1, 2: 1, 3: 1 }, msnSeen: { 4: true }, msn: { v: 2, tier: 4, i: 5, perks: {} } }, custom: [], stats: {}, money: null, help: [] } }); if (u.endsWith('/help')) return r.fulfill({ json: { items: [] } }); return r.fulfill({ json: { ok: true } }); });
   await pg.goto('http://localhost:8795/?fast'); await pg.waitForSelector('.sr-msnban'); await pg.click('.sr-msnban');
   const lost = [];
   for (let n = 0; n < 4; n++) {
@@ -21,7 +21,7 @@ const srv = http.createServer((q, r) => { const f = q.url.split('?')[0] === '/' 
     lost.push(lose ? 'lost' : 'won'); if (!lose) break;
     await pg.click('.sr-flight-msg.on .sr-btn');
   }
-  const note = await pg.locator('.sr-sub').first().innerText().catch(() => '');
+  const note = await pg.locator('.sr-fnote').first().innerText().catch(() => '');
   console.log('flight results:', lost.join(' > '), '| note:', note, '| errors:', errs.length ? errs : 'none');
   if (lost[0] !== 'lost') throw new Error('a ship that never moves should be lost on tier 4');
   if (lost.length >= 4 && !/Assist/.test(note)) throw new Error('assist should be on after three losses');

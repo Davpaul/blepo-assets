@@ -69,9 +69,11 @@ The first two stages used to offer four answers, then four written plans. He fou
 
 Free writing that the app interprets ("I'd times it by 60") was considered and left out. Understanding loose sentences needs an outside AI service, which would send his writing off the site. Pencil and Scribble still write into every typed box and the notebook.
 
-## Missions as the tier exit (1.4.0)
+## Missions as the tier exit (1.4.0, revised 1.5.0)
 
 The next tier opens when a mission is cleared, not only when the tier is mastered. Mastery is the evidence that he is ready. The mission is the occasion: a short, tense, story-led test that uses the same skills in a different setting, which is a fair check that the skill has transferred and is not tied to the practice screens. The maths in a mission is generated fresh each attempt, never copied from a paper, and every wrong answer shows its working before a new question is given.
+
+A mission should check the whole syllabus he has met, not only the tier he has just finished. From 1.5.0 the themed consoles run one level above the tier, and a five-question systems check draws one question from each of five topics across every tier up to that level, weighted to the top two. A child with good arithmetic will find tier one quick, and the check is there to make sure the harder topics are touched early. The check only uses families with a typed numeric answer, so it runs in the same console as the rest.
 
 Failure is kept cheap on purpose. Every scene is a checkpoint, a lost flight is retried with an extra shield, and a console that overheats restarts with new numbers. The only costs are a few minutes and the loss of a perk. Hints are free to start with and cost a little hull after that. The flying and puzzles are a break from calculating, and each puzzle still needs arithmetic (sums to a target, and a sequence rule).
 

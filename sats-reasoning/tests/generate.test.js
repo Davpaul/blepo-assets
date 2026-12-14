@@ -149,7 +149,7 @@ console.log('paper items: ' + SR.paperItems.length + ', types: ' + SR.types.leng
   if (SR.unlockedTier(T, m, { grads: {}, grad_gate: false }) !== 2) fail('the gate can be switched off');
   const D = SR.missionData; let n = 0;
   for (let t = 1; t <= 5; t++) for (const k of Object.keys(D.KINDS)) for (let i = 0; i < 300; i++) {
-    const q = D.make(k, t, SR.rng(i * 13 + t)); n++;
+    const q = D.make(k, D.level(t), SR.rng(i * 13 + t)); n++;
     if (!isFinite(q.answer) || q.answer <= 0 || /NaN|undefined|Infinity/.test(q.text + q.working.join(''))) fail('mission maths ' + k + ' tier ' + t + ': ' + q.text);
     if (!q.working.length) fail('mission maths ' + k + ' has no working');
     if (!SR.check(q.type === 'time' ? SR.util.hhmm(q.answer) : String(q.answer), q)) fail('mission answer not accepted: ' + k + ' tier ' + t + ' ' + q.answer);
@@ -157,13 +157,24 @@ console.log('paper items: ' + SR.paperItems.length + ', types: ' + SR.types.leng
     if (last && q.type !== 'time' && Math.abs(parseFloat(last[1].replace(/,/g, '')) - q.answer) > 1e-6) fail('mission working disagrees with the answer: ' + q.text + ' | ' + q.working.join(' ; '));
   }
   for (let t = 1; t <= 5; t++) { const M = D.missions[t]; ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'c1', 'c2', 'c3', 'p1', 'p2'].forEach((k) => { if (!M[k] || !M[k].length) fail('mission ' + t + ' has no ' + k); });
-    ['c1', 'c2', 'c3'].forEach((k) => { if (!M.kinds[k] || M.kinds[k].length !== 3 || M.kinds[k].some((x) => !D.KINDS[x])) fail('mission ' + t + ' bad kinds ' + k); });
+    ['c1', 'c2', 'c3'].forEach((k) => { if (!M.kinds[k] || M.kinds[k].length !== 2 || M.kinds[k].some((x) => !D.KINDS[x])) fail('mission ' + t + ' bad kinds ' + k); });
     [M.choiceA, M.choiceB, M.choiceD, M.choiceF].forEach((c) => { if (!c || c.opts.length < 2) fail('mission ' + t + ' choice missing'); }); }
   for (let t = 1; t <= 5; t++) for (let i = 0; i < 200; i++) {
     const g = SR.puzzle.grid(SR.rng(i * 7 + t), t), placed = {}; g.hidden.forEach((c) => { placed[c] = g.vals[c]; });
     if (!SR.puzzle.gridOK(g, placed).ok) fail('fuse board unsolvable at tier ' + t);
     const alt = {}; g.hidden.forEach((c) => { alt[c] = g.vals[c] + 1; }); if (SR.puzzle.gridOK(g, alt).ok) fail('a wrong fuse board was accepted');
     const c = SR.puzzle.code(SR.rng(i + t * 99), t); if (c.next.length !== 3 || c.next.some((x) => !isFinite(x))) fail('bad code puzzle tier ' + t);
+  }
+  /* the consoles run a level above the tier, and the systems check spans the whole bank up to that level */
+  [2, 3, 4, 5, 5].forEach((lv, i) => { if (D.level(i + 1) !== lv) fail('mission level for tier ' + (i + 1) + ' should be ' + lv); });
+  for (let t = 1; t <= 5; t++) {
+    const pool = D.examPool(t); if (pool.some((x) => x.tier > D.level(t))) fail('exam pool for tier ' + t + ' reaches past its level');
+    const topics = new Set(pool.map((x) => D.labelFor(x.topic))); if (topics.size < (t === 1 ? 4 : 7)) fail('exam pool for tier ' + t + ' is too narrow: ' + topics.size);
+    for (let i = 0; i < 60; i++) {
+      const ex = D.exam(t, SR.rng(i * 11 + t), 5);
+      if (ex.length !== 5 || new Set(ex.map((e) => e.label)).size !== 5) fail('exam should be five distinct topics at tier ' + t);
+      ex.forEach((e) => { const ans = SR.show(e.q).replace(/[^0-9:.\/\-−]/g, ''); if (!SR.check(ans, e.q)) fail('exam answer not accepted: ' + e.tpl.id + ' ' + SR.show(e.q)); if (typeof e.q.answer !== 'number') fail('exam answer is not typed: ' + e.tpl.id); });
+    }
   }
   console.log('missions: ' + n + ' maths questions, 5 stories, puzzles solvable, tier gate holds');
 }

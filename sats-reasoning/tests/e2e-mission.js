@@ -29,8 +29,8 @@ const shots = '/tmp/claude-0/s/750673217794/scratchpad/shots';
   await pg.click('.sr-alert-b');
   const modes = []; for (let k = 0; k < 3; k++) { await pg.click('.sr-snd'); modes.push(await pg.getAttribute('.sr-snd', 'data-mode')); }
   if (modes.join() !== 'fx,off,all') throw new Error('sound button should cycle: ' + modes);
-  const log = []; let left = false, resumed = false, wrongTried = false, gridDone = false, scenes = 0, lastKey = '';
-  for (let i = 0; i < 400; i++) {
+  const log = []; let left = false, resumed = false, wrongTried = false, gridDone = false, roams = 0, scenes = 0, lastKey = '';
+  for (let i = 0; i < 1600; i++) {
     await pg.waitForTimeout(60);
     if (await pg.locator('button:text-is("Back to the ship")').count()) break;
     const st = await pg.evaluate(() => { const c = SR.mission._cur; if (!c) return null; return { i: c.ms.i, t: c.list[c.ms.i] && c.list[c.ms.i].t, id: c.list[c.ms.i] && c.list[c.ms.i].id }; });
@@ -43,9 +43,13 @@ const shots = '/tmp/claude-0/s/750673217794/scratchpad/shots';
       else if (st.t === 'math') {
         if (!(await pg.locator('.sr-minput').count())) { const nb = pg.locator('.sr-mfb .sr-btn.sr-primary, .sr-mcard .sr-btn.sr-primary'); if (await nb.count()) await nb.first().click({ timeout: 800 }); continue; }
         if (await pg.locator('.sr-minput:disabled').count()) { await pg.locator('.sr-mfb .sr-btn.sr-primary').first().click({ timeout: 800 }); continue; }
-        const q = await pg.evaluate(() => { const q = SR.mission._cur.q; return { a: q.type === 'time' ? SR.util.hhmm(q.answer) : String(q.answer), t: q.text }; });
+        const q = await pg.evaluate(() => { const q = SR.mission._cur.q; return { a: q.kind ? (q.type === 'time' ? SR.util.hhmm(q.answer) : String(q.answer)) : SR.show(q).replace(/[^0-9:.\/\-−]/g, ''), t: q.text }; });
         if (!wrongTried) { wrongTried = true; const armor0 = await pg.evaluate(() => SR.mission._cur.ms.perks.armor); await pg.fill('.sr-minput', '987654'); await pg.click('.sr-mcard .sr-btn.sr-primary'); await pg.waitForSelector('.sr-mbad'); const w = await pg.locator('.sr-mwork').count(); if (!w) throw new Error('no working shown after a wrong answer'); const after = await pg.evaluate(() => ({ h: SR.mission._cur.ms.hull, a: SR.mission._cur.ms.perks.armor })); if (after.h >= 100 && after.a >= armor0) throw new Error('a wrong answer should cost hull or armour'); continue; }
         await pg.fill('.sr-minput', q.a); await pg.click('.sr-mcard .sr-btn.sr-primary'); await pg.waitForSelector('.sr-mok', { timeout: 2000 });
+      } else if (st.t === 'roam') {
+        if (await pg.locator('.sr-flight-msg.on .sr-fgo').count()) { await pg.click('.sr-fgo'); await pg.waitForTimeout(400); roams++; }
+        else if (await pg.locator('.sr-flight-msg.on .sr-btn').count()) await pg.click('.sr-flight-msg.on .sr-btn');
+        else await pg.evaluate(() => SR.mission._cur.roam && SR.mission._cur.roam.warp());
       } else if (st.t === 'flight') {
         if (await pg.locator('.sr-fgo').count() && await pg.locator('.sr-flight-msg.on .sr-fgo').count()) await pg.click('.sr-fgo');
         else if (await pg.locator('.sr-flight-msg.on .sr-btn').count()) await pg.click('.sr-flight-msg.on .sr-btn');
@@ -72,6 +76,7 @@ const shots = '/tmp/claude-0/s/750673217794/scratchpad/shots';
   const promoted = await pg.locator('h2').allInnerTexts();
   await pg.click('button:text-is("Back to the ship")'); await pg.waitForSelector('.sr-tiles');
   const res = await pg.evaluate(() => ({ grad: SR_DEBUG().S.game.grad, tier: SR.tierProgress(SR_DEBUG().S.templates, SR_DEBUG().S.mastery, SR_DEBUG().S.settings).tier, banner: !!document.querySelector('.sr-msnban') }));
+  if (roams !== 3) throw new Error('expected three roam scenes, saw ' + roams);
   console.log('scenes:', log.join(' '), '| resumed:', resumed, '| promoted:', promoted.filter(x => /Promoted|Academy/.test(x)).join(), '| grad:', JSON.stringify(res.grad), '| tier now:', res.tier, '| banner left:', res.banner, '| saved to server:', !!(game && game.grad && game.grad[TIER]));
   if (!res.grad[TIER]) throw new Error('mission not recorded'); if (TIER < 5 && res.tier !== TIER + 1) throw new Error('next tier did not open: ' + res.tier);
   console.log('errors:', errs.length ? errs : 'none');
