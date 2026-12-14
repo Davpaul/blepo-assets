@@ -173,7 +173,7 @@
     svg.setAttribute('class', 'sr-rope' + (opts.red ? ' red' : '')); svg.setAttribute('aria-hidden', 'true');
     svg.appendChild(path); el.appendChild(svg); el.classList.add('sr-roped');
     var R = { el: el, svg: svg, path: path, w: 0, h: 0, seed: Math.random() * 100, amp: opts.amp || 1.6 };
-    function measure() { R.w = el.offsetWidth; R.h = el.offsetHeight; svg.setAttribute('viewBox', '-4 -4 ' + (R.w + 8) + ' ' + (R.h + 8)); }
+    function measure() { R.w = el.offsetWidth; R.h = el.offsetHeight; svg.setAttribute('viewBox', '-4 -4 ' + (R.w + 8) + ' ' + (R.h + 8)); ropePath(R, performance.now()); }
     measure();
     if (window.ResizeObserver) new ResizeObserver(measure).observe(el);
     ropes.push(R);

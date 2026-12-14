@@ -143,9 +143,8 @@ html.sr-lock body { background: #000; }
 .sr-chip { font-size: .64rem; letter-spacing: .14em; text-transform: uppercase; padding: 4px 8px; border: 1px solid var(--rule-2); color: var(--ink-2); }
 .sr-chip.alt { border-color: var(--red); color: var(--red); }
 .sr-conf { margin: 14px 0 0; }
-.sr-confbtns { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--rule-2); }
-.sr-conf-b { border: 0; border-right: 1px solid var(--rule-2); min-height: 44px; font-size: .84rem; }
-.sr-conf-b:last-child { border-right: 0; }
+.sr-confbtns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 4px; }
+.sr-conf-b { border: 0; min-height: 44px; font-size: .84rem; }
 .sr-conf-b.on { background: var(--ink); color: #000; font-weight: 700; }
 .sr-act { margin-top: 6px; }
 .sr-choices { display: flex; flex-direction: column; border-top: 1px solid var(--rule); margin: 8px 0; }
@@ -314,6 +313,10 @@ html.sr-lock, html.sr-lock body { overflow: hidden !important; height: 100%; mar
 .sr-rope { position: absolute; left: -4px; top: -4px; width: calc(100% + 8px); height: calc(100% + 8px); overflow: visible; pointer-events: none; }
 .sr-rope path { fill: none; stroke: rgba(242,242,242,.42); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .sr-rope.red path { stroke: var(--red); }
+.sr-roped.sr-primary { background: var(--red); }
+.sr-roped.sr-primary .sr-rope path { stroke: rgba(242,242,242,.75); }
+.sr-roped.sr-conf-b.on { background: var(--ink); }
+.sr-roped.sr-conf-b.on .sr-rope path { stroke: var(--ink); }
 .sr-float { will-change: translate; }
 .sr-leaving, .sr-leaving * { pointer-events: none !important; }
 

@@ -715,7 +715,7 @@
       header('Banked ' + Math.min(sess.ok, sess.n) + ' / ' + sess.n + (owed ? '  ·  to prove ' + owed : '')),
       ticks(sess.ok, sess.n),
       h('div', { class: 'sr-timerow' }, bar, tl),
-      h('div', { class: 'sr-chips' }, h('span', { class: 'sr-chip' }, typeName(qs.tpl)), h('span', { class: 'sr-chip alt' }, sess.open[qs.tpl.id] ? 'To prove' : SR.STAGES[stage]), S.game.weak && S.game.weak[qs.tpl.id] ? h('span', { class: 'sr-chip weak' }, 'Weak area') : null),
+      h('div', { class: 'sr-chips' }, h('span', { class: 'sr-chip' }, qs.tpl.topic), h('span', { class: 'sr-chip alt' }, sess.open[qs.tpl.id] ? 'To prove' : SR.STAGES[stage]), S.game.weak && S.game.weak[qs.tpl.id] ? h('span', { class: 'sr-chip weak' }, 'Weak area') : null),
       h('section', { class: 'sr-card sr-qtext' + (qs.planning ? ' planning' : '') }, qs.planning ? SR.plan.questionText(q, h, rich, function (n, btn) {
         if (qs.done || !qs.builder || qs.builder.el.classList.contains('locked')) return;
         qs.builder.addNum(n); btn.classList.remove('hit'); void btn.offsetWidth; btn.classList.add('hit');
@@ -727,7 +727,7 @@
     if (SR.ink) { SR.ink.closeBook(); SR.ink.attach(node); }
     buildAct();
     /* the clock starts when the question is on screen, not during the transition */
-    mount(node, 'Q' + (sess.i + 1) + ' · ' + typeName(qs.tpl)).then(function () {
+    mount(node, 'Q' + (sess.i + 1) + ' · ' + qs.tpl.topic).then(function () {
       if (qs !== mine || qs.done) return;
       qs.t0 = performance.now();
       clearInterval(timer); timer = setInterval(tick, 250); tick();
@@ -746,7 +746,7 @@
         b.classList.add('on');
         if (qs.fb && qs.fb.textContent === 'First say how sure you are.') qs.fb.textContent = '';
       });
-      btns.appendChild(b);
+      btns.appendChild(rope(b));
     });
     return h('div', { class: 'sr-conf' }, h('span', { class: 'sr-label' }, 'How sure are you?'), btns);
   }
@@ -794,7 +794,7 @@
     qs.builder = b;
     act.appendChild(h('p', { class: 'sr-label' }, stage === 1 ? 'Set up the calculation' : 'Step 1 · Plan the calculation'));
     act.appendChild(b.el);
-    var go = h('button', { class: 'sr-btn sr-primary', type: 'button' }, stage === 1 ? 'Check my calculation' : 'Check my plan');
+    var go = rope(h('button', { class: 'sr-btn sr-primary', type: 'button' }, stage === 1 ? 'Check my calculation' : 'Check my plan'), { red: true });
     var row = h('div', { class: 'sr-row' }, go);
     act.appendChild(row);
     function hint(t) { qs.fb.innerHTML = ''; qs.fb.appendChild(h('p', { class: 'sr-hint' }, t)); }
@@ -834,7 +834,7 @@
 
   function inked() { return !!(SR.ink && SR.ink.used()); }
   function hintButton() {
-    var q = qs.q, hint = h('button', { class: 'sr-btn', type: 'button' }, 'Hint');
+    var q = qs.q, hint = rope(h('button', { class: 'sr-btn', type: 'button' }, 'Hint'));
     hint.addEventListener('click', function () { qs.hinted = true; hint.disabled = true; qs.fb.innerHTML = ''; qs.fb.appendChild(h('p', { class: 'sr-hint' }, 'Hint: ' + q.plan)); });
     return hint;
   }
@@ -862,7 +862,7 @@
       act.appendChild(h('label', { class: 'sr-label' }, stage === 5 ? 'Your working' : 'Your working (if it helps)'));
       act.appendChild(work);
     }
-    var go = h('button', { class: 'sr-btn sr-primary', type: 'button' }, 'Check');
+    var go = rope(h('button', { class: 'sr-btn sr-primary', type: 'button' }, 'Check'), { red: true });
     act.appendChild(h('div', { class: 'sr-row' }, go, stage === 1 || stage === 3 ? hintButton() : null));
     qs.submit = function (forced) {
       if (qs.done) return;
@@ -903,7 +903,7 @@
     var fin = mkInput(q, 'Answer');
     act.appendChild(h('label', { class: 'sr-label' }, useSteps ? 'Final answer' : 'Your answer'));
     act.appendChild(affix(q, fin));
-    var go = h('button', { class: 'sr-btn sr-primary', type: 'button' }, 'Check');
+    var go = rope(h('button', { class: 'sr-btn sr-primary', type: 'button' }, 'Check'), { red: true });
     act.appendChild(h('div', { class: 'sr-row' }, go, stage <= 3 && !qs.builder ? hintButton() : null));
     qs.submit = function (forced) {
       if (qs.done) return;
@@ -1012,7 +1012,7 @@
           working: ((qs.firstGiven ? '[first try: ' + qs.firstGiven + '] ' : '') + (qs.workText || '')).slice(0, 1500) }
       });
       var label = needLock ? 'Next' : (sess.ok >= sess.n && !owedIds().length ? (S.help.length ? 'Finish with a grown-up' : 'Finish the lesson') : 'Next question');
-      var next = h('button', { class: 'sr-btn sr-primary', type: 'button', onclick: function () { sess.i++; if (needLock) lockNow(tpl); else nextQ(); } }, label);
+      var next = rope(h('button', { class: 'sr-btn sr-primary', type: 'button', onclick: function () { sess.i++; if (needLock) lockNow(tpl); else nextQ(); } }, label), { red: true });
       fb.appendChild(next); next.focus({ preventScroll: true });
     }
     if (res.needsRating) {
