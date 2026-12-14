@@ -51,7 +51,9 @@
       if (Array.isArray(x)) return x.forEach(walk);
       if (typeof x === 'object') Object.keys(x).forEach(function (k) { if (k !== 'max' && k !== 'step' && k !== 'scale') walk(x[k]); });
     }
-    ['table', 'bars', 'pict', 'line', 'pie'].forEach(function (k) { walk(q[k]); });
+    ['table', 'bars', 'line', 'pie'].forEach(function (k) { walk(q[k]); });
+    /* a pictogram row is read as its value: symbols times the key, plus half a key for a half symbol */
+    if (q.pict && q.pict.rows) { vs.push(q.pict.key); q.pict.rows.forEach(function (r) { vs.push(r.n * q.pict.key + (r.half ? q.pict.key / 2 : 0)); }); }
     return vs;
   };
 

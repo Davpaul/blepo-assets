@@ -635,6 +635,8 @@
       var sets = [['Football', 'Swimming', 'Tennis', 'Dance'], ['Pizza', 'Pasta', 'Curry', 'Burgers'], ['Dogs', 'Cats', 'Fish', 'Rabbits'], ['Red', 'Blue', 'Green', 'Yellow']];
       var labs = r.pick(sets), vals = labs.map(function () { return r.step(5, 40, 5); }), title = ['Favourite sport', 'Favourite meal', 'Favourite pet', 'Favourite colour'][sets.indexOf(labs)];
       var i = r.int(0, 3), j = (i + r.int(1, 3)) % 4, k = (j + 1) % 4 === i ? (j + 2) % 4 : (j + 1) % 4, q;
+      if (vals[i] === vals[j]) vals[i] = vals[i] === 40 ? 35 : vals[i] + 5;
+      if (vals[i] < vals[j]) { var sw = i; i = j; j = sw; } /* "how many more chose X than Y" needs X to be the bigger bar */
       if (r.chance(0.5)) {
         q = { text: 'The bar chart shows how many children chose each answer. How many more children chose ' + labs[i] + ' than ' + labs[j] + '?', answer: Math.abs(vals[i] - vals[j]),
           plan: 'Read both bars, then find the difference', wrongPlans: ['Read both bars, then add them', 'Add all four bars', 'Read the ' + labs[i] + ' bar only'],

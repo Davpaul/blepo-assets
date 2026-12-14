@@ -17,13 +17,15 @@ async function buildPlan(page, wrong) {
   const a = qn ? await page.evaluate(() => { const b = document.querySelector('.sr-qnum'); b.click(); return null; }) : null;
   const info = await page.evaluate((wrong) => {
     const d = window.SR_DEBUG(), q = d.qs.q, l = d.qs.builder.lines()[0];
-    const first = l.length ? l[0].v : 1, diff = q.answer - first + (wrong ? 7 : 0);
+    const data = SR.plan.dataNumbers(q).filter((v) => Math.abs(v - q.answer) > 1e-9 && Math.abs(v - 2 * q.answer) > 1e-9 && v > 0 && Number.isInteger(v));
+    const first = l.length ? l[0].v : (data[0] || 1), diff = q.answer - first + (wrong ? 7 : 0);
     return { first, diff, has: l.length };
   }, wrong);
   const keys = async (str) => { for (const ch of str) await page.click('.sr-keys button:text-is("' + ch + '")'); };
-  if (!info.has) await keys('1');
+  if (!info.has) await keys(String(info.first));
   const r = Math.round(Math.abs(info.diff) * 1e4) / 1e4;
-  if (Math.abs(r - Math.abs(info.diff)) < 1e-9 && r !== 0) {
+  if (r === 0) { await keys('+5−5'); }
+  else if (Math.abs(r - Math.abs(info.diff)) < 1e-9) {
     await keys(info.diff < 0 ? '−' : '+'); await keys(String(r));
   } else {
     // an awkward fraction: set the line directly so the run can carry on
@@ -103,7 +105,8 @@ async function buildPlan(page, wrong) {
       }
       if (!wrong && !(await page.locator('text=/That plan works|It works out at|Correct/').count())) {
         await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/plan-fail.png' });
-        throw new Error('a right plan was not accepted: ' + info.title + ' ' + (await page.locator('.sr-plan-note').innerText()));
+        const dbg = await page.evaluate(() => { const d = window.SR_DEBUG(); return JSON.stringify({ text: d.qs.q.text, ans: d.qs.q.answer, lines: d.qs.builder.lines(), qn: SR.plan.questionNumbers(d.qs.q) }); });
+        throw new Error('a right plan was not accepted: ' + info.title + ' ' + (await page.locator('.sr-plan-note').innerText()) + ' ' + dbg);
       }
     }
     if (info.stage >= 2 || !planning) {
