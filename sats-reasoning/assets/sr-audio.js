@@ -287,11 +287,25 @@
       nextBar += scheduleBar(ctx, mb, musicOut, nextBar, barIndex, mood); barIndex++;
     }
   }
+  /* Safari quirks: it only honours resume() inside a click/touchend/keydown (not pointerdown), it can leave the
+   * context 'interrupted' after a call or a lock, and the iPhone silent switch mutes Web Audio unless the page
+   * asks for the 'playback' audio session. */
+  function wake() {
+    if (!ctx || ctx.state === 'running') return;
+    try { var p = ctx.resume(); if (p && p.catch) p.catch(function () { /* needs a gesture; the next tap tries again */ }); } catch (e) { /* ignore */ }
+  }
+  function playback() {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* older Safari */ }
+  }
   A.unlock = function () {
-    if (started) { if (ctx && ctx.state === 'suspended') ctx.resume(); return; }
+    playback();
+    if (started) { wake(); return; }
     if (!ctx && !build()) return;
     started = true;
-    ctx.resume();
+    wake();
+    /* a one-sample buffer played inside the gesture finishes the unlock on older iOS */
+    try { var b = ctx.createBuffer(1, 1, 22050), src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination); src.start(0); } catch (e) { /* ignore */ }
+    ctx.onstatechange = function () { if (ctx.state === 'running') tickMusic(); };
     nextBar = ctx.currentTime + .15; barIndex = 0;
     timer = setInterval(tickMusic, 300); tickMusic();
   };
@@ -305,12 +319,17 @@
   };
   A.cycle = function () { var next = mode === 'all' ? 'fx' : (mode === 'fx' ? 'off' : 'all'); A.setMode(next); return next; };
   A.sfx = function (name, delay) {
-    if (mode === 'off' || !ctx || ctx.state !== 'running' || !FX[name]) return;
-    try { FX[name](ctx, fxOut, ctx.currentTime + (delay || 0) + .005); } catch (e) { /* a missing sound must never break a question */ }
+    if (mode === 'off' || !ctx || !FX[name]) return;
+    function go() { try { FX[name](ctx, fxOut, ctx.currentTime + (delay || 0) + .005); } catch (e) { /* a missing sound must never break a question */ } }
+    if (ctx.state === 'running') return go();
+    /* still waking up (first tap, or back from a lock): play as soon as it is running */
+    try { var p = ctx.resume(); if (p && p.then) p.then(function () { if (ctx.state === 'running') go(); }, function () { /* ignore */ }); } catch (e) { /* ignore */ }
   };
 
   /* One delegated listener gives every button its sound: keys, confidence taps, Check, everything else. */
   A.bind = function (root) {
+    /* Safari counts click, touchend and keydown as a user gesture, so unlock on those as well as pointerdown */
+    ['click', 'touchend', 'keydown'].forEach(function (t) { root.addEventListener(t, function () { A.unlock(); }, true); });
     root.addEventListener('pointerdown', function (e) {
       A.unlock();
       var b = e.target.closest && e.target.closest('button, .sr-tile, a');
@@ -322,8 +341,11 @@
     }, true);
     document.addEventListener('visibilitychange', function () {
       if (!ctx) return;
-      if (document.hidden) ctx.suspend(); else if (started) ctx.resume();
+      if (document.hidden) { try { ctx.suspend(); } catch (e) { /* ignore */ } } else if (started) wake();
     });
+    window.addEventListener('pageshow', function () { if (started) wake(); });
+    window.addEventListener('focus', function () { if (started) wake(); });
+    root.addEventListener('touchstart', function () { if (started && ctx && ctx.state !== 'running') wake(); }, { passive: true, capture: true });
   };
   /* the small corner button */
   A.button = function (h) {
