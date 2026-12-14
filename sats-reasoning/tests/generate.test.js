@@ -1,5 +1,5 @@
 // Run: node tests/generate.test.js  (checks every template over many seeds)
-['engine', 'papers', 'types', 'templates', 'templates2', 'templates3', 'templates4', 'templates5', 'tricks'].forEach((f) => require('../assets/sr-' + f + '.js'));
+['engine', 'papers', 'types', 'templates', 'templates2', 'templates3', 'templates4', 'templates5', 'tricks', 'plan'].forEach((f) => require('../assets/sr-' + f + '.js'));
 const SR = globalThis.SR;
 let bad = 0, n = 0, fmtN = 0;
 const fail = (m) => { bad++; console.log('FAIL', m); };
@@ -104,5 +104,34 @@ if (!(a.p < b.p && c.p < d.p)) { bad++; console.log('FAIL confidence weighting')
   console.log('tier rule: start 1, all at stage 3 stays 1, all at stage 4 opens 2');
 }
 console.log('paper items: ' + SR.paperItems.length + ', types: ' + SR.types.length + ', answer-format questions checked: ' + fmtN);
+}
+/* the plan builder: judges the calculation, never hands over the answer */
+{
+  const P = SR.plan, n = (v, src) => ({ k: 'n', v, s: String(v), src: src || 'q' }), op = (v) => ({ k: 'op', v });
+  let planable = 0, okd = 0;
+  SR.templates.forEach((t) => {
+    for (let i = 0; i < 6; i++) {
+      const q = t.gen(SR.rng(9000 + i * 31));
+      if (!P.planable(q, t.id)) continue;
+      planable++;
+      const qn = P.questionNumbers(q), a = qn.length ? qn[0] : 1, d = +(q.answer - a).toFixed(6);
+      const plan = [[n(a, qn.length ? 'q' : 'k'), op('+'), n(d, 'k')]];
+      const j = P.judge(q, plan);
+      if (j.ok || (j.problem === 'answer')) okd++; else fail(t.id + ' plan ' + a + '+' + d + ' should reach ' + target + ': ' + JSON.stringify(j));
+      if (P.judge(q, [[n(q.answer, 'k')]]).problem !== 'nosign') fail(t.id + ' bare answer not refused');
+      if (P.judge(q, [[n(1, 'k'), op('×'), n(q.answer, 'k')]]).ok) fail(t.id + ' typed answer accepted');
+    }
+  });
+  const tq = { text: 'A film starts at 18:45 and lasts 2.5 hours. When does it end?', answer: 21 * 60 + 15, type: 'time', working: ['2.5 × 60 = 150', '18:45 + 150 min = 21:15'] };
+  const tl = [[n(2.5), op('×'), n(60, 'k')], [n(18 * 60 + 45), op('+'), { k: 'ref' }]];
+  if (!P.judge(tq, tl).ok) fail('time plan with "then" should work: ' + JSON.stringify(P.judge(tq, tl)));
+  if (P.judge(tq, [[n(2.5), op('×'), n(60, 'k')]]).ok) fail('half a time plan accepted');
+  const rq = { text: '45 children go on a trip. Each minibus holds 8. How many minibuses?', answer: 6, working: ['45 ÷ 8 = 5.625', 'round up to 6'] };
+  if (!P.judge(rq, [[n(45), op('÷'), n(8), { k: 'round', v: 'up' }]]).ok) fail('round up plan should work');
+  if (P.judge(rq, [[n(45), op('÷'), n(8), { k: 'round', v: 'down' }]]).ok) fail('round down plan accepted');
+  if (P.judge(rq, [[n(45), op('÷'), n(8), op('+'), n(1, 'k')]]).ok) fail('45 ÷ 8 + 1 is not 6');
+  const bq = SR.templates.find((t) => t.id === 'stats_bars').gen(SR.rng(9000)), bv = bq.bars.values;
+  if (P.judge(bq, [[n(bv[0], 'k'), op('+'), n(bv[1], 'k')]]).problem === 'noquestion') fail('typed chart values should count as from the question');
+  console.log('plan builder: ' + planable + ' planable questions, ' + okd + ' judged by value; time, round up checks done');
 }
 process.exit(bad ? 1 : 0);

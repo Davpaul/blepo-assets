@@ -255,7 +255,7 @@
 
   /* ---------- stages ---------- */
   SR.STAGES = {
-    1: 'Pick the answer', 2: 'Pick the plan, then answer', 3: 'Work it out', 4: 'Step by step', 5: 'Show your working'
+    1: 'Set it up', 2: 'Plan, then answer', 3: 'Work it out', 4: 'Step by step', 5: 'Show your working'
   };
 
   /* ---------- timing ---------- */
@@ -276,7 +276,7 @@
    * multiple choice is guessable, a typed answer is not). Hinted or late
    * answers count for less. Confidence also fades with time, so skills that
    * were once strong get re-checked. */
-  var GUESS = { 1: 0.25, 2: 0.04, 3: 0.02, 4: 0.01, 5: 0.005 };
+  var GUESS = { 1: 0.03, 2: 0.03, 3: 0.02, 4: 0.01, 5: 0.005 };
   var SLIP = 0.1, LEARN = 0.06;
   SR.minAttempts = function (tpl) { return 1 + Math.ceil(tpl.tier / 2); };
   SR.threshold = function (tpl) { return 0.85 + 0.02 * tpl.tier; };

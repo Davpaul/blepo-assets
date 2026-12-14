@@ -20,10 +20,12 @@ If you use a caching plugin, exclude the practice page from the cache, because t
 
 * A short **spot the facts** warm-up: tap only the facts needed. One tap on an unneeded fact marks it wrong and gives a new question. He needs one clean round before the questions start.
 * Ten questions a practice, drawn from 52 question families (see `docs/question-catalogue.md`). Names, objects, numbers and contexts change every time.
-* Every family climbs five stages: pick the answer, pick the plan then answer, type the answer, fill in steps, show working. Stage 1 hides the choices until he taps to show them, and an answer given within a few seconds counts for very little, so guessing does not pay.
+* Every family climbs five stages: set up the calculation, plan then answer, work it out, step by step, show your working. Nothing is multiple choice, because the papers are not.
+* **The plan builder (stages 1 and 2).** He taps the numbers he needs straight from the question and builds the sum with a keypad that never changes: digits, + − × ÷, brackets, of, %, a colon for times, round up, round down, and "Then ↵" to start the next step ("2 × 60, then 11:35 + line above + 50"). Numbers in a table or chart are typed on the keys. The app works out where his plan lands and only says whether it gets to what the question asks; it never shows the result before he has committed. Typing the answer itself, a plan with no sign, or a plan with no number from the question are all turned back with a short note. Stage 1 ends there. Stage 2 then asks him to do the calculating. Two misses shows a plan that works.
+* A few kinds are not calculations (rounding limits, reading scales, ordering, primes, coordinates and similar). At stages 1 and 2 these are typed answers with a hint button.
 * **Estimation round** (four families: multiplication in a story, sums and differences, division, decimals). He rounds as the question says, then calculates with the rounded numbers. The exact answer is not accepted as an estimate. After answering he sees the exact figure and how close his estimate was. These start at stage 3.
 * **How sure are you?** Before every answer he taps Guessing, Think so or Certain. A right answer he called a guess counts for half. A wrong answer he was certain about counts against him more, and is flagged for you.
-* **One more go.** On typed answers a wrong first try shows only where to start (the first step), never the answer. A right second try counts, but for less. Stage 1 and 2 get no second go, so elimination does not become a game.
+* **One more go.** On typed answers a wrong first try shows only where to start (the first step), never the answer. A right second try counts, but for less. A plan gets one more try after a miss, with a nudge.
 * **The trick.** After every question a one-line pattern ("Hidden extra step", "Round up the remainder", "Same units") so the same few ideas keep turning up across different stories.
 * From stage 4 up the countdown is strict and the answer is taken when time runs out. Time allowed shrinks as a skill improves, and harder families get more time and more practice.
 * The **arithmetic paper** (long multiplication, long division, fractions, decimals, percentages, order of operations) opens once the reasoning stages are strong, or whenever you switch it on.
@@ -40,7 +42,7 @@ If you use a caching plugin, exclude the practice page from the cache, because t
 
 ## How scoring works
 
-Each skill has a confidence figure, not a streak. A right answer raises it, but less when it could be a guess (multiple choice), when a hint was used, or when it was over time. A wrong answer drops it sharply. Confidence fades over weeks, so skills he has mastered come back as occasional re-checks. A skill moves up a stage only when confidence is high and he has answered enough questions at that stage. Harder families need more of both.
+Each skill has a confidence figure, not a streak. A right answer raises it, but less when it was a guess, when a hint was used, or when it was over time. A wrong answer drops it sharply. Confidence fades over weeks, so skills he has mastered come back as occasional re-checks. A skill moves up a stage only when confidence is high and he has answered enough questions at that stage. Harder families need more of both.
 
 ## Reminders (ntfy)
 

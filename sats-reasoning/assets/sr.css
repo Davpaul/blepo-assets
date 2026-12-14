@@ -387,6 +387,42 @@ html.sr-lock, html.sr-lock body { overflow: hidden !important; height: 100%; mar
 .sr-try[open] summary { color: var(--red); }
 .sr-locked .sr-kicker { font-weight: 700; }
 
+/* ---- plan builder: tap numbers in the question, assemble the calculation with a fixed toolkit ---- */
+.sr-qtext.planning p { line-height: 1.9; }
+.sr-qnum { font: inherit; color: var(--ink); background: transparent; border: 0; border-bottom: 2px solid var(--red); padding: 0 1px; margin: 0; cursor: pointer;
+  border-radius: 0; transition: background .15s, color .15s; -webkit-tap-highlight-color: transparent; }
+.sr-qnum:hover { background: rgba(225,6,0,.16); }
+.sr-qnum:active { background: var(--red); color: #fff; }
+@keyframes sr-hit { 0% { background: var(--red); color: #fff; } 100% { background: transparent; color: var(--ink); } }
+.sr-qnum.hit { animation: sr-hit .5s ease-out; }
+.sr-planner { margin: 6px 0 4px; }
+.sr-plan-how { margin: 0 0 12px; padding: 0; list-style: none; counter-reset: how; display: grid; gap: 4px; }
+.sr-plan-how li { counter-increment: how; display: flex; gap: 10px; font-size: .82rem; color: var(--ink-2); }
+.sr-plan-how li::before { content: counter(how, decimal-leading-zero); color: var(--red); font-family: var(--mono); font-size: .72rem; padding-top: .15em; }
+.sr-tape { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule-2); padding: 6px 0; min-height: 56px; }
+.sr-tline { display: flex; align-items: baseline; gap: 10px; padding: 6px 0; font-size: 1.25rem; }
+.sr-tline + .sr-tline { border-top: 1px dashed var(--rule); }
+.sr-tline:not(.now) { color: var(--ink-2); }
+.sr-tbody { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; min-height: 1.5em; }
+.sr-tk-n { font-weight: 700; }
+.sr-tk-n.q { box-shadow: inset 0 -2px 0 var(--red); }
+.sr-tk-op { color: var(--red); font-weight: 500; }
+.sr-tk-ref { font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; border: 1px solid var(--rule-2); padding: 3px 6px; color: var(--ink-2); align-self: center; }
+.sr-tk-ph { font-size: .82rem; color: var(--muted); }
+.sr-plan-note { min-height: 1.3em; margin: 6px 0; font-size: .84rem; color: var(--red); }
+@keyframes sr-shake { 0%, 100% { transform: none; } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+.sr-plan-note.on { animation: sr-shake .25s 2; }
+.sr-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
+.sr-pk { font: inherit; font-size: 1.15rem; min-height: 50px; background: #000; color: var(--ink); border: 0; border-radius: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .12s; }
+.sr-pk:active:not(:disabled) { background: #1a1a1a; }
+.sr-pk.op { color: var(--red); font-weight: 500; }
+.sr-pk.wide { font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
+.sr-pk.then { grid-column: span 2; background: var(--ink); color: #000; font-weight: 700; font-size: .95rem; }
+.sr-pk.clear { grid-column: span 2; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.sr-pk:disabled { opacity: .35; cursor: default; }
+.sr-planner.locked .sr-plan-how, .sr-planner.locked .sr-keys { display: none; }
+.sr-planok { color: var(--ink); font-weight: 700; margin: 12px 0 0; }
+
 /* ---- pencil and notebook ---- */
 .sr-q { position: relative; }
 .sr-inklayer { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 5; }

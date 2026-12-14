@@ -62,3 +62,9 @@ Engagement features that exist to bring people back rather than to teach have be
 ## Money
 
 **Judgement.** Rewards are capped and recorded, never paid by the plugin. EEF's caution about parent involvement in homework suggests keeping this light.
+
+## Planning without multiple choice (1.3.0)
+
+The first two stages used to offer four answers, then four written plans. He found the screen unclear, and the papers never offer choices, so both went. Stages 1 and 2 now ask him to build the calculation himself. He taps numbers in the question and adds signs from a keypad that is the same on every question, so the tools give nothing away. Multi-step work uses "Then ↵" and "line ↑", which is how a time question becomes "2 × 60, then start time + line above + 50". The app checks the value his plan reaches against the answer, so any correct route counts, not just the one in the mark scheme.
+
+Free writing that the app interprets ("I'd times it by 60") was considered and left out. Understanding loose sentences needs an outside AI service, which would send his writing off the site. Pencil and Scribble still write into every typed box and the notebook.

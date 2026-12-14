@@ -687,19 +687,24 @@
     return h('input', { type: 'text', inputmode: mode, class: 'sr-input', autocomplete: 'off', autocapitalize: 'none', placeholder: ph || '' });
   }
 
+  var PLAN_HELP = {
+    1: 'Build the calculation that answers the question. You do not need to work it out.',
+    2: 'Build the calculation first, then work out the answer.'
+  };
   var STAGE_HELP = {
-    1: 'Work it out in your head or on paper. Then choose.',
-    2: 'First choose the best plan. Then work out the answer.',
+    1: 'Work it out and give the answer. Hint is there if you are stuck, but it counts for less.',
+    2: 'Work it out and give the answer. Hint is there if you are stuck, but it counts for less.',
     3: 'Work it out and give the answer.',
     4: 'Fill in each step, then the final answer.',
     5: 'Give the answer and show your working.'
   };
   var FMT_HELP = {
-    1: 'Answer it as you would on the paper.', 2: 'First choose the best plan. Then answer it.', 3: 'Answer it as you would on the paper.',
+    1: 'Answer it as you would on the paper.', 2: 'Answer it as you would on the paper.', 3: 'Answer it as you would on the paper.',
     4: 'Answer it, and jot your working if it helps.', 5: 'Answer it and show your working.'
   };
 
   function renderQ() {
+    qs.planning = !qs.q.fmt && qs.stage <= 2 && !!SR.plan && SR.plan.planable(qs.q, qs.tpl.id);
     var q = qs.q, stage = qs.stage, act = h('div', { class: 'sr-act' }), fb = h('div', { class: 'sr-fb', 'aria-live': 'polite' });
     qs.act = act; qs.fb = fb;
     var bar = h('div', { class: 'sr-timebar' + (qs.strict ? ' strict' : '') }, h('div', { class: 'sr-timefill' }));
@@ -711,9 +716,12 @@
       ticks(sess.ok, sess.n),
       h('div', { class: 'sr-timerow' }, bar, tl),
       h('div', { class: 'sr-chips' }, h('span', { class: 'sr-chip' }, typeName(qs.tpl)), h('span', { class: 'sr-chip alt' }, sess.open[qs.tpl.id] ? 'To prove' : SR.STAGES[stage]), S.game.weak && S.game.weak[qs.tpl.id] ? h('span', { class: 'sr-chip weak' }, 'Weak area') : null),
-      h('section', { class: 'sr-card sr-qtext' }, paras(q.text), dataBlock(q)),
+      h('section', { class: 'sr-card sr-qtext' + (qs.planning ? ' planning' : '') }, qs.planning ? SR.plan.questionText(q, h, rich, function (n, btn) {
+        if (qs.done || !qs.builder || qs.builder.el.classList.contains('locked')) return;
+        qs.builder.addNum(n); btn.classList.remove('hit'); void btn.offsetWidth; btn.classList.add('hit');
+      }) : paras(q.text), dataBlock(q)),
       SR.ink ? h('div', { class: 'sr-qtools' }, h('span', { class: 'sr-sub' }, 'Pencil writes anywhere on the page.'), SR.ink.notebookButton()) : null,
-      h('p', { class: 'sr-sub' }, q.estimate ? 'This is an estimate. Round the numbers as the question says, then calculate with the rounded numbers.' : (q.fmt ? FMT_HELP : STAGE_HELP)[stage]),
+      h('p', { class: 'sr-sub' }, q.estimate ? 'This is an estimate. Round the numbers as the question says, then calculate with the rounded numbers.' : (q.fmt ? FMT_HELP : (qs.planning ? PLAN_HELP : STAGE_HELP))[stage]),
       confRow(), act, fb, dkRow());
     var mine = qs;
     if (SR.ink) { SR.ink.closeBook(); SR.ink.attach(node); }
@@ -779,42 +787,48 @@
     if (qs.submit) qs.submit(true); else finish({ correct: false, given: '(no answer)' });
   }
 
-  function planPick(then) {
-    var q = qs.q, act = qs.act, pl = SR.planOptions(q, SR.rng(q.seed + 5)), plans = h('div', { class: 'sr-choices' });
-    var wrap = h('div', { class: 'sr-planbox' }, h('p', { class: 'sr-label' }, 'Which plan works?'), plans);
-    pl.opts.forEach(function (o, i) {
-      var b = h('button', { class: 'sr-choice', type: 'button' }, rich(o));
-      b.addEventListener('click', function () {
-        if (qs.done || qs.planChosen || !needConf()) return;
-        if (i === pl.correct) {
-          qs.planChosen = true; b.className += ' good';
-          Array.prototype.forEach.call(plans.children, function (x) { x.disabled = true; });
-          qs.fb.textContent = '';
-          then();
-        } else { qs.planMiss = true; b.className += ' bad'; b.disabled = true; qs.fb.textContent = 'Not that one. Have another think.'; }
-      });
-      plans.appendChild(b);
-    });
-    act.appendChild(wrap);
+  /* Stages 1 and 2: he builds the calculation with the toolkit. No choices to pick from. */
+  function planStage() {
+    var q = qs.q, act = qs.act, stage = qs.stage, P = SR.plan;
+    var b = P.ui(q, h, rich, function () { if (qs.fb.firstChild && qs.fb.firstChild.className === 'sr-hint') qs.fb.innerHTML = ''; });
+    qs.builder = b;
+    act.appendChild(h('p', { class: 'sr-label' }, stage === 1 ? 'Set up the calculation' : 'Step 1 · Plan the calculation'));
+    act.appendChild(b.el);
+    var go = h('button', { class: 'sr-btn sr-primary', type: 'button' }, stage === 1 ? 'Check my calculation' : 'Check my plan');
+    var row = h('div', { class: 'sr-row' }, go);
+    act.appendChild(row);
+    function hint(t) { qs.fb.innerHTML = ''; qs.fb.appendChild(h('p', { class: 'sr-hint' }, t)); }
+    function thenAnswer(msg) {
+      b.lock(); row.parentNode.removeChild(row);
+      act.appendChild(h('p', { class: qs.planMiss ? 'sr-hint' : 'sr-planok' }, msg));
+      act.appendChild(h('p', { class: 'sr-label' }, 'Step 2 · Work it out'));
+      qs.fb.innerHTML = '';
+      typedAnswer();
+    }
+    qs.submit = function (forced) {
+      if (qs.done) return;
+      var lines = b.lines(), j = P.judge(q, lines);
+      qs.planText = P.text(lines);
+      if (forced) { b.lock(); return finish({ correct: false, given: qs.planText || '(no plan)' }); }
+      if (!needConf()) return;
+      if (j.problem) { b.flash(P.say[j.problem]); return; }
+      if (j.ok) {
+        if (qs.planTries) qs.planMiss = true;
+        if (stage === 1) { b.lock(); return finish({ correct: true, given: qs.planText, secondTry: !!qs.planTries }); }
+        return thenAnswer('That plan works. Now do the calculating.');
+      }
+      if (!qs.planTries) { qs.planTries = 1; qs.firstGiven = qs.planText; hint('That calculation does not get to what the question asks for. Read the question again: what are you finding, and what do you need first?'); return; }
+      if (stage === 1) { b.lock(); return finish({ correct: false, given: qs.planText }); }
+      qs.planMiss = true;
+      thenAnswer('Here is a plan that works: ' + q.plan + '. Use it to work out the answer.');
+    };
+    go.addEventListener('click', function () { qs.submit(false); });
   }
 
   function buildAct() {
-    var q = qs.q, stage = qs.stage, act = qs.act;
-    if (q.fmt) {
-      if (stage === 2 && q.wrongPlans && q.wrongPlans.length) return planPick(fmtAnswer);
-      return fmtAnswer();
-    }
-    if (stage === 1) {
-      var mc = SR.options(q, SR.rng(q.seed + 5)), choices = h('div', { class: 'sr-choices' });
-      var show = h('button', { class: 'sr-btn sr-primary', onclick: function () { act.innerHTML = ''; act.appendChild(choices); } }, 'Show the choices');
-      mc.opts.forEach(function (o, i) {
-        choices.appendChild(h('button', { class: 'sr-choice', onclick: function () { if (qs.done || !needConf()) return; mcPick(i, mc, choices); } }, rich(o)));
-      });
-      act.appendChild(h('p', { class: 'sr-sub' }, 'Work it out first. The choices stay hidden until you are ready.'));
-      act.appendChild(show);
-      return;
-    }
-    if (stage === 2) return planPick(function () { typedAnswer(); });
+    var q = qs.q, stage = qs.stage;
+    if (q.fmt) return fmtAnswer();
+    if (qs.planning) return planStage();
     typedAnswer();
   }
 
@@ -890,7 +904,7 @@
     act.appendChild(h('label', { class: 'sr-label' }, useSteps ? 'Final answer' : 'Your answer'));
     act.appendChild(affix(q, fin));
     var go = h('button', { class: 'sr-btn sr-primary', type: 'button' }, 'Check');
-    act.appendChild(h('div', { class: 'sr-row' }, go, stage === 3 ? hintButton() : null));
+    act.appendChild(h('div', { class: 'sr-row' }, go, stage <= 3 && !qs.builder ? hintButton() : null));
     qs.submit = function (forced) {
       if (qs.done) return;
       var val = fin.value.trim();
@@ -910,18 +924,11 @@
         fin.select(); fin.focus();
         return;
       }
-      finish({ correct: correct, given: val || '(no answer)', stepsOK: stepsOK, secondTry: !!qs.tries && correct, needsRating: !!work && correct });
+      finish({ correct: correct, given: (qs.planText ? '[plan: ' + qs.planText + '] ' : '') + (val || '(no answer)'), stepsOK: stepsOK, secondTry: !!qs.tries && correct, needsRating: !!work && correct });
     };
     go.addEventListener('click', function () { qs.submit(false); });
     [fin].concat(stepInputs).forEach(function (inp) { inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); qs.submit(false); } }); });
-    (stepInputs[0] || fin).focus();
-  }
-
-  function mcPick(i, mc, choices) {
-    var secs = (performance.now() - qs.t0) / 1000;
-    qs.rushed = secs < SR.MIN_MC_SECS;
-    Array.prototype.forEach.call(choices.children, function (b, k) { b.disabled = true; if (k === mc.correct) b.className += ' good'; else if (k === i) b.className += ' bad'; });
-    finish({ correct: i === mc.correct, given: mc.opts[i] });
+    (stepInputs[0] || fin).focus({ preventScroll: !!qs.builder });
   }
 
   function workingBlock(q, label) {
@@ -939,7 +946,7 @@
     var secs = Math.round((performance.now() - qs.t0) / 100) / 10, q = qs.q, st = qs.st, tpl = qs.tpl;
     res.secs = secs;
     res.inTime = secs <= qs.limit && !qs.timedOut;
-    res.hinted = qs.stage === 2 ? qs.planMiss : qs.hinted;
+    res.hinted = !!(qs.hinted || qs.planMiss);
     if (qs.stage === 4 && res.stepsOK === false && res.correct) res.hinted = true;
     if (qs.stage === 1 && qs.rushed) res.hinted = true;
     if (res.secondTry || res.partial) res.hinted = true;
@@ -953,7 +960,8 @@
       fb.appendChild(h('p', null, 'Good call. At the end of the lesson a grown-up goes through it with you. Questions like this one are off for the rest of today’s lesson.'));
     } else {
       fb.appendChild(h('h3', { class: 'sr-type ' + (res.correct ? 'sr-good' : 'sr-badt') }, res.correct ? 'Correct' : (qs.timedOut ? 'Time is up' : 'Not quite')));
-      if (!res.correct) fb.appendChild(h('p', null, 'The answer is ', h('strong', null, rich(SR.show(q))), '.'));
+      if (!res.correct || qs.stage === 1) fb.appendChild(h('p', null, (res.correct ? 'It works out at ' : 'The answer is '), h('strong', null, rich(SR.show(q))), '.'));
+      if (qs.planText) fb.appendChild(h('p', { class: 'sr-sub' }, 'Your plan: ' + qs.planText));
       if (q.fmt === 'explain') fb.appendChild(h('p', null, h('span', { class: 'sr-label' }, 'Model answer '), rich(q.model)));
       if (qs.stage === 1 && qs.rushed) fb.appendChild(h('p', { class: 'sr-hint' }, 'That was very quick. Take a moment to work each one out. This answer counts for less.'));
       if (res.secondTry) fb.appendChild(h('p', { class: 'sr-hint' }, 'You got there on the second go. It counts, but less than first time.'));

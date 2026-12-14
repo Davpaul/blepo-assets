@@ -10,6 +10,26 @@ const srv = http.createServer((req, res) => {
   res.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : 'text/html' });
   res.end(fs.readFileSync(p));
 });
+/* build a plan the way he would: tap a number in the question, then a sign, then type the rest on the keys */
+async function buildPlan(page, wrong) {
+  await page.click('.sr-pk.clear');
+  const qn = await page.locator('.sr-qnum').count();
+  const a = qn ? await page.evaluate(() => { const b = document.querySelector('.sr-qnum'); b.click(); return null; }) : null;
+  const info = await page.evaluate((wrong) => {
+    const d = window.SR_DEBUG(), q = d.qs.q, l = d.qs.builder.lines()[0];
+    const first = l.length ? l[0].v : 1, diff = q.answer - first + (wrong ? 7 : 0);
+    return { first, diff, has: l.length };
+  }, wrong);
+  const keys = async (str) => { for (const ch of str) await page.click('.sr-keys button:text-is("' + ch + '")'); };
+  if (!info.has) await keys('1');
+  const r = Math.round(Math.abs(info.diff) * 1e4) / 1e4;
+  if (Math.abs(r - Math.abs(info.diff)) < 1e-9 && r !== 0) {
+    await keys(info.diff < 0 ? '−' : '+'); await keys(String(r));
+  } else {
+    // an awkward fraction: set the line directly so the run can carry on
+    await page.evaluate(({ diff }) => { const b = window.SR_DEBUG().qs.builder, l = b.lines(); l[0].push({ k: 'op', v: '+' }, { k: 'n', v: diff, s: String(diff), src: 'k' }); b.set(l); }, { diff: info.diff });
+  }
+}
 (async () => {
   await new Promise(r => srv.listen(8765, r));
   const attempts = [];
@@ -66,28 +86,33 @@ const srv = http.createServer((req, res) => {
       continue;
     }
     if (i === 0) { // answering without saying how sure must be blocked
-      await page.click('text=Show the choices').catch(() => {}); await page.locator('.sr-choice').first().click().catch(() => {});
+      await page.locator('button:text-matches("^Check")').first().click().catch(() => {});
       if (!(await page.locator('text=First say how sure you are.').count())) throw new Error('confidence gate missing');
     }
     await page.click('button:text-is("Certain")');
-    if (info.stage === 1) {
-      if (i !== 0) await page.click('text=Show the choices');
-      await page.waitForTimeout(4200);
-      const btns = page.locator('.sr-choice');
-      const idx = await page.evaluate((a) => Array.from(document.querySelectorAll('.sr-choice')).findIndex(b => b.textContent.replace(/\s/g, '') === a.replace(/\s/g, '')), info.ans.replace('−', '-'));
-      await btns.nth(wrong ? (idx + 1) % 4 : (idx >= 0 ? idx : 0)).click();
-    } else {
-      if (info.stage === 2) {
-        const plans = page.locator('.sr-choice');
-        const k = await plans.count();
-        for (let j = 0; j < k; j++) { await plans.nth(j).click(); if (await page.locator('.sr-input').count()) break; }
+    const planning = await page.locator('.sr-planner').count();
+    if (planning) {
+      seen[seen.length - 1] += ' [plan]';
+      const tries = wrong ? 2 : 1;
+      for (let t = 0; t < tries; t++) {
+        await buildPlan(page, wrong);
+        if (i === 0 && t === 0) await page.waitForTimeout(400), await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/plan.png' });
+        await page.click('button:text-matches("^Check my (calculation|plan)")');
+        await page.waitForTimeout(250);
+        if (!(await page.locator('.sr-planner:not(.locked)').count())) break;
       }
+      if (!wrong && !(await page.locator('text=/That plan works|It works out at|Correct/').count())) {
+        await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/plan-fail.png' });
+        throw new Error('a right plan was not accepted: ' + info.title + ' ' + (await page.locator('.sr-plan-note').innerText()));
+      }
+    }
+    if (info.stage >= 2 || !planning) {
       const inputs = page.locator('.sr-input');
       const cnt = await inputs.count();
       if (info.stage === 4 && info.steps.length) for (let j = 0; j < info.steps.length; j++) await inputs.nth(j).fill(String(info.steps[j]));
       if (await page.locator('.sr-work').count()) await page.fill('.sr-work', 'step one\nstep two');
       await inputs.nth(cnt - 1).fill(wrong ? '-1' : String(info.plain));
-      await page.click('text=Check');
+      await page.click('button:text-is("Check")');
       if (await page.locator('text=/Mine showed these steps|Mine says the same/').count()) await page.click('text=/Mine showed these steps|Mine says the same/');
     }
     await page.waitForSelector('text=/Correct|Not quite|Time is up/');
