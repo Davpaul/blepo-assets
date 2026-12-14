@@ -18,7 +18,7 @@ const srv = http.createServer((q, r) => { const f = q.url.split('?')[0] === '/' 
   const s1 = await st(); const moved = Math.hypot(s1.x - s0.x, s1.y - s0.y);
   if (moved < 120) throw new Error('the ship barely moved: ' + moved); if (!(s1.x > s0.x && s1.y < s0.y)) throw new Error('the ship should head up and right');
   /* fire at a rock placed right in front of the nose */
-  await pg.evaluate(() => { const s = SR.mission._cur.roam.state(); s.vx = s.vy = 0; s.a = 0; s.rocks.push({ x: s.x, y: s.y - 120, size: 1, r: 10, vx: 0, vy: 0, a: 0, va: 0, hp: 1, rk: SR.ship.makeRock(10, (a, b) => a + (b - a) / 2) }); });
+  await pg.evaluate(() => { const s = SR.mission._cur.roam.state(); s.vx = s.vy = 0; s.a = 0; s.rocks = []; s.rocks.push({ x: s.x, y: s.y - 120, size: 1, r: 10, vx: 0, vy: 0, a: 0, va: 0, hp: 1, rk: SR.ship.makeRock(10, (a, b) => a + (b - a) / 2) }); });
   const rocksBefore = (await st()).rocks;
   const fb = await pg.locator('.sr-fire').boundingBox(); await pg.mouse.move(fb.x + fb.width / 2, fb.y + fb.height / 2); await pg.mouse.down(); await pg.waitForTimeout(900); const mid = await st(); await pg.mouse.up();
   const after = await st(); if (mid.shots === 0 && after.rocks >= rocksBefore) throw new Error('FIRE did nothing'); if (after.ore < 1 && after.rocks >= rocksBefore) throw new Error('the rock in front should have broken');
