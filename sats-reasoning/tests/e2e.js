@@ -39,13 +39,13 @@ const srv = http.createServer((req, res) => {
       if (await page.locator('text=Start the questions').count()) { done = true; }
     }
     if (done) break;
-    if (spotTries > 12) throw new Error('spot gate never passed');
+    if (spotTries > 60) throw new Error('spot gate never passed');
   }
   await page.waitForTimeout(1100); await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/spot-ok.png' });
   await page.click('text=Start the questions');
   const seen = [];
   for (let i = 0; i < 40; i++) {
-    if (await page.locator('text=Mission complete').count() || await page.locator('text=Mission ended').count()) break;
+    if (await page.locator('text=Lesson complete').count() ) break;
     await page.waitForSelector('.sr-qtext', {timeout: 5000}).catch(async e => { await page.waitForTimeout(1100); await page.screenshot({path:'/tmp/claude-0/s/750673217794/scratchpad/fail.png'}); console.log('failed at q', i, (await page.locator('body').innerText()).slice(0,300)); throw e; });
     const info = await page.evaluate(() => { const d = window.SR_DEBUG(); return { stage: d.qs.stage, title: d.qs.tpl.title, ans: SR.show(d.qs.q), plain: d.qs.q.answer, steps: d.qs.steps.map(s => s.a), type: d.qs.q.type }; });
     seen.push(info.stage + ':' + info.title);
@@ -80,7 +80,7 @@ const srv = http.createServer((req, res) => {
     if (i === 1) await page.waitForTimeout(1100); await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/feedback.png' });
     await page.click('button:text-matches("Next question|Finish the lesson")');
   }
-  await page.waitForSelector('text=/Mission (complete|ended)/', {timeout: 5000}).catch(async e => { await page.waitForTimeout(1100); await page.screenshot({path:'/tmp/claude-0/s/750673217794/scratchpad/fail2.png'}); console.log('stuck:', seen.join(' | '), (await page.locator('body').innerText()).slice(0,500)); throw e; });
+  await page.waitForSelector('text=Lesson complete', {timeout: 5000}).catch(async e => { await page.waitForTimeout(1100); await page.screenshot({path:'/tmp/claude-0/s/750673217794/scratchpad/fail2.png'}); console.log('stuck:', seen.join(' | '), (await page.locator('body').innerText()).slice(0,500)); throw e; });
   await page.waitForTimeout(1100); await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/summary.png' });
   await page.click('text=Back to mission control');
   await page.waitForSelector('text=Hello');

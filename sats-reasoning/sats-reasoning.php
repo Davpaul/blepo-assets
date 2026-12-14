@@ -89,6 +89,8 @@ function srp_defaults() {
         'long_login'   => true,
         'money_on'     => true,
         'theme'        => 'space',
+        'stuck_after'  => 4,
+        'pin_hash'     => '',
         'money_per'    => 1,
         'money_cap'    => 30,
         'money_levelup' => 50,
@@ -128,6 +130,8 @@ function srp_clean_settings($in) {
         'review_rate'  => isset($in['review_rate']) ? min(0.6, max(0, (float) $in['review_rate'])) : $o['review_rate'],
         'long_login'   => isset($in['long_login']) ? (bool) $in['long_login'] : $o['long_login'],
         'money_on'     => isset($in['money_on']) ? (bool) $in['money_on'] : $o['money_on'],
+        'stuck_after'  => isset($in['stuck_after']) ? min(12, max(2, absint($in['stuck_after']))) : $o['stuck_after'],
+        'pin_hash'     => (isset($in['grownup_pin']) && is_string($in['grownup_pin']) && $in['grownup_pin'] !== '') ? wp_hash_password($in['grownup_pin']) : ((isset($in['clear_pin']) && $in['clear_pin']) ? '' : $o['pin_hash']),
         'theme'        => (isset($in['theme']) && in_array($in['theme'], array('space', 'paper'), true)) ? $in['theme'] : $o['theme'],
         'money_per'    => isset($in['money_per']) ? min(100, max(0, absint($in['money_per']))) : $o['money_per'],
         'money_cap'    => isset($in['money_cap']) ? min(2000, max(0, absint($in['money_cap']))) : $o['money_cap'],
@@ -159,6 +163,8 @@ function srp_public_settings() {
         'review_rate'  => (float) $s['review_rate'],
         'money_on'     => (bool) $s['money_on'],
         'theme'        => $s['theme'],
+        'stuck_after'  => (int) $s['stuck_after'],
+        'has_pin'      => !empty($s['pin_hash']),
     );
 }
 
@@ -178,12 +184,14 @@ function srp_register_assets() {
         'sr-engine'    => array('assets/sr-engine.js', array()),
         'sr-templates' => array('assets/sr-templates.js', array('sr-engine')),
         'sr-templates2' => array('assets/sr-templates2.js', array('sr-engine', 'sr-templates')),
+        'sr-templates3' => array('assets/sr-templates3.js', array('sr-engine', 'sr-templates')),
+        'sr-papers'    => array('assets/sr-papers.js', array('sr-engine')),
         'sr-meta'      => array('assets/sr-meta.js', array('sr-engine')),
         'sr-game'      => array('assets/sr-game.js', array('sr-engine')),
         'sr-tricks'    => array('assets/sr-tricks.js', array('sr-engine')),
         'sr-custom'    => array('assets/sr-custom.js', array('sr-engine')),
-        'sr-app'       => array('assets/sr-app.js', array('sr-engine', 'sr-templates', 'sr-templates2', 'sr-meta', 'sr-game', 'sr-custom', 'sr-tricks')),
-        'sr-admin'     => array('assets/sr-admin.js', array('sr-engine', 'sr-templates', 'sr-templates2', 'sr-meta', 'sr-tricks', 'sr-game', 'sr-custom')),
+        'sr-app'       => array('assets/sr-app.js', array('sr-engine', 'sr-templates', 'sr-templates2', 'sr-templates3', 'sr-meta', 'sr-game', 'sr-custom', 'sr-tricks')),
+        'sr-admin'     => array('assets/sr-admin.js', array('sr-engine', 'sr-templates', 'sr-templates2', 'sr-templates3', 'sr-papers', 'sr-meta', 'sr-tricks', 'sr-game', 'sr-custom')),
     );
     foreach ($files as $h => $f) {
         wp_register_script($h, SRP_URL . $f[0], $f[1], SRP_VER . '.' . filemtime(SRP_DIR . $f[0]), true);
@@ -241,6 +249,9 @@ add_action('rest_api_init', function () {
     register_rest_route($ns, '/state', array('methods' => 'GET', 'callback' => 'srp_rest_state', 'permission_callback' => $learner));
     register_rest_route($ns, '/attempt', array('methods' => 'POST', 'callback' => 'srp_rest_attempt', 'permission_callback' => $learner));
     register_rest_route($ns, '/game', array('methods' => 'POST', 'callback' => 'srp_rest_game', 'permission_callback' => $learner));
+    register_rest_route($ns, '/stuck', array('methods' => 'POST', 'callback' => 'srp_rest_stuck', 'permission_callback' => $learner));
+    register_rest_route($ns, '/stuck/clear', array('methods' => 'POST', 'callback' => 'srp_rest_stuck_clear', 'permission_callback' => $learner));
+    register_rest_route($ns, '/admin/stuck-clear', array('methods' => 'POST', 'callback' => 'srp_rest_admin_stuck_clear', 'permission_callback' => $admin));
     register_rest_route($ns, '/admin/overview', array('methods' => 'GET', 'callback' => 'srp_rest_overview', 'permission_callback' => $admin));
     register_rest_route($ns, '/admin/attempts', array('methods' => 'GET', 'callback' => 'srp_rest_attempts', 'permission_callback' => $admin));
     register_rest_route($ns, '/admin/settings', array('methods' => 'POST', 'callback' => 'srp_rest_settings', 'permission_callback' => $admin));
@@ -409,8 +420,66 @@ function srp_rest_state() {
         'custom'   => is_array($custom) ? $custom : array(),
         'stats'    => array('today' => $t['n'], 'ok' => $t['ok'], 'streak' => srp_streak($uid), 'history' => srp_day_history($uid, 14)),
         'money'    => srp_money_view($uid),
+        'stuck'    => srp_get_stuck($uid),
         'version'  => SRP_VER,
     );
+}
+
+/* "Stuck" means he has missed one kind of question again and again in a lesson. The lesson locks until
+ * a grown-up clears it, so the way through is to ask a person. */
+function srp_get_stuck($uid) {
+    $all = get_option('srp_stuck', array());
+    return (is_array($all) && isset($all[$uid])) ? $all[$uid] : null;
+}
+
+function srp_rest_stuck(WP_REST_Request $req) {
+    $uid = get_current_user_id();
+    $b = $req->get_json_params();
+    $tid = isset($b['tid']) ? $b['tid'] : '';
+    if (!srp_valid_tid($tid)) { return new WP_Error('bad_request', 'Bad id', array('status' => 400)); }
+    $all = get_option('srp_stuck', array());
+    $all = is_array($all) ? $all : array();
+    $isnew = !isset($all[$uid]);
+    $all[$uid] = array('tid' => $tid, 'title' => sanitize_text_field(isset($b['title']) ? $b['title'] : $tid), 'wrong' => min(99, absint(isset($b['wrong']) ? $b['wrong'] : 0)), 'at' => wp_date('Y-m-d H:i'));
+    update_option('srp_stuck', $all, false);
+    if ($isnew) {
+        srp_ntfy('Stuck on "' . $all[$uid]['title'] . '" after ' . $all[$uid]['wrong'] . ' wrong answers. Practice is paused until you clear it.', 'Maths practice needs you', 4, 'raised_hand');
+    }
+    return array('ok' => true);
+}
+
+function srp_clear_stuck($uid) {
+    $all = get_option('srp_stuck', array());
+    if (!is_array($all) || !isset($all[$uid])) { return array('ok' => true, 'tid' => null); }
+    $tid = $all[$uid]['tid'];
+    unset($all[$uid]);
+    update_option('srp_stuck', $all, false);
+    /* back to the first stage so he rebuilds it with support */
+    list($m) = srp_load_mastery($uid);
+    if (isset($m[$tid])) {
+        $st = $m[$tid];
+        $st['stage'] = 1;
+        $st['p'] = min(0.3, isset($st['p']) ? (float) $st['p'] : 0.3);
+        $st['stAtt'] = 0;
+        srp_store($uid, $tid, $st);
+    }
+    return array('ok' => true, 'tid' => $tid);
+}
+
+function srp_rest_stuck_clear(WP_REST_Request $req) {
+    $s = srp_settings();
+    $b = $req->get_json_params();
+    $pin = isset($b['pin']) && is_string($b['pin']) ? $b['pin'] : '';
+    if (empty($s['pin_hash'])) { return new WP_Error('no_pin', 'No grown-up code is set. Clear it from the WordPress dashboard.', array('status' => 400)); }
+    if ($pin === '' || !wp_check_password($pin, $s['pin_hash'])) { return new WP_Error('bad_pin', 'That code is not right.', array('status' => 403)); }
+    return srp_clear_stuck(get_current_user_id());
+}
+
+function srp_rest_admin_stuck_clear(WP_REST_Request $req) {
+    $b = $req->get_json_params();
+    $uid = absint(isset($b['user']) ? $b['user'] : 0);
+    if (!$uid) { return new WP_Error('bad_request', 'No user', array('status' => 400)); }
+    return srp_clear_stuck($uid);
 }
 
 function srp_rest_attempt(WP_REST_Request $req) {
@@ -479,12 +548,13 @@ function srp_rest_overview(WP_REST_Request $req) {
         'people'   => $people,
         'mastery'  => (object) $m,
         'game'     => $game,
+        'stuck'    => srp_get_stuck($uid),
         'recent'   => $recent,
         'daily'    => $daily,
         'streak'   => srp_streak($uid),
         'money'    => srp_money_get($uid),
         'calib'    => $wpdb->get_results($wpdb->prepare('SELECT conf, COUNT(*) n, SUM(correct) ok FROM ' . srp_t('srp_attempts') . " WHERE user_id = %d AND conf > 0 AND created >= %s GROUP BY conf ORDER BY conf", $uid, wp_date('Y-m-d', time() - 30 * DAY_IN_SECONDS) . ' 00:00:00')),
-        'settings' => srp_settings(),
+        'settings' => srp_admin_settings(),
         'custom'   => is_array($custom) ? $custom : array(),
         'cron'     => array('next' => wp_next_scheduled('srp_tick'), 'now' => time()),
         'version'  => SRP_VER,
@@ -502,7 +572,14 @@ function srp_rest_settings(WP_REST_Request $req) {
     $new = srp_clean_settings((array) $req->get_json_params());
     update_option('srp_settings', $new);
     srp_schedule();
-    return srp_settings();
+    return srp_admin_settings();
+}
+
+function srp_admin_settings() {
+    $s = srp_settings();
+    $s['has_pin'] = !empty($s['pin_hash']);
+    unset($s['pin_hash']);
+    return $s;
 }
 
 function srp_rest_stage(WP_REST_Request $req) {

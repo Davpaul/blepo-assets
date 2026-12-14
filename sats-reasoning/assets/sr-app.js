@@ -173,30 +173,6 @@
     return node;
   }
 
-  /* ---------- badges ---------- */
-  var BADGES = [
-    { id: 'launch', name: 'First launch', desc: 'Finish a lesson', test: function (c) { return c.lessons >= 1; } },
-    { id: 'clean', name: 'Clean flight', desc: 'A lesson with no wrong answers', test: function (c) { return c.perfect; } },
-    { id: 'streak3', name: 'Three in orbit', desc: 'Three days in a row', test: function (c) { return c.streak >= 3; } },
-    { id: 'streak7', name: 'Week in orbit', desc: 'Seven days in a row', test: function (c) { return c.streak >= 7; } },
-    { id: 'streak14', name: 'Deep space', desc: 'Fourteen days in a row', test: function (c) { return c.streak >= 14; } },
-    { id: 'ok100', name: '100 right', desc: '100 correct answers', test: function (c) { return c.okTotal >= 100; } },
-    { id: 'ok500', name: '500 right', desc: '500 correct answers', test: function (c) { return c.okTotal >= 500; } },
-    { id: 'seen25', name: 'Explorer', desc: 'Try 25 question types', test: function (c) { return c.seen >= 25; } },
-    { id: 'seen60', name: 'Cartographer', desc: 'Try 60 question types', test: function (c) { return c.seen >= 60; } },
-    { id: 'master', name: 'Locked in', desc: 'Secure any question type at the top stage', test: function (c) { return c.mastered >= 1; } }
-  ];
-  function badgeCtx(extra) {
-    var seen = 0, mastered = 0;
-    Object.keys(S.mastery).forEach(function (k) { var m = S.mastery[k]; if (m && m.att > 0 && k.indexOf('__') !== 0) { seen++; if (m.stage >= 5 && (m.mastered || 0) >= 1) mastered++; } });
-    return Object.assign({ lessons: S.game.lessons || 0, okTotal: S.game.okTotal || 0, streak: (S.stats && S.stats.streak) || 0, seen: seen, mastered: mastered, perfect: false }, extra || {});
-  }
-  function awardBadges(extra) {
-    var have = S.game.badges = S.game.badges || [], ctx = badgeCtx(extra), fresh = [];
-    BADGES.forEach(function (b) { if (have.indexOf(b.id) < 0 && b.test(ctx)) { have.push(b.id); fresh.push(b); } });
-    return fresh;
-  }
-
   /* ---------- home ---------- */
   function home() {
     clearInterval(timer); sess = null; qs = null;
@@ -216,8 +192,8 @@
         setTimeout(function () { home(); }, 1800);
       } else { msg.textContent = 'Not yet. Keep earning pixels and look again.'; }
     }
-    var met = okToday >= goal;
-    var startBtn = h('button', { class: 'sr-btn sr-primary sr-launch', onclick: startSession }, met ? 'Fly an extra mission' : 'Start today\'s mission');
+    var met = okToday >= goal, owedCount = Object.keys(S.game.open || {}).length;
+    var startBtn = S.game.stuck ? h('button', { class: 'sr-btn sr-primary sr-launch', onclick: stuckScreen }, 'Waiting for a grown-up') : h('button', { class: 'sr-btn sr-primary sr-launch', onclick: startSession }, met ? 'Fly an extra mission' : 'Start today\'s mission');
 
     var topics = {};
     S.templates.forEach(function (t) { (topics[t.topic] = topics[t.topic] || []).push(t); });
@@ -244,12 +220,10 @@
         planetSvg(o.key, o.avgScore / 100, o.avgStage, state),
         h('b', null, o.name), h('small', null, o.open ? (o.seen ? Math.round(o.avgScore) + '% sure · ' + o.seen + '/' + o.total : 'unexplored · ' + o.total + ' types') : 'locked')));
     });
-    var badges = g.badges || [];
-    var badgeRow = h('div', { class: 'sr-badges' }, BADGES.map(function (b) { return h('div', { class: 'sr-badge' + (badges.indexOf(b.id) >= 0 ? ' got' : ''), title: b.desc }, h('i', null, badges.indexOf(b.id) >= 0 ? '✦' : '·'), h('span', null, b.name), h('small', null, b.desc)); }));
 
     var node = h('div', { class: 'sr-wrap' },
       h('header', { class: 'sr-top' },
-        h('div', null, h('h2', null, 'Hello ' + (cfg.name || '')), h('p', { class: 'sr-sub' }, 'Rank ' + lv.level + ' · ' + lv.title + ' · ' + g.xp + ' XP')),
+        h('div', null, h('h2', null, 'Hello ' + (cfg.name || '')), h('p', { class: 'sr-sub' }, 'Rank ' + lv.level + ' · ' + lv.title)),
         ring(lv.into / lv.need, String(lv.level))),
       h('section', { class: 'sr-card sr-mission' },
         h('h3', null, 'Today\'s mission'),
@@ -274,7 +248,6 @@
         complete ? h('p', { class: 'sr-ok' }, 'The picture is complete. Name it to unlock the next one.') : null,
         h('div', { class: 'sr-row' }, guess, h('button', { class: 'sr-btn', onclick: doGuess }, 'Guess')),
         msg),
-      h('section', { class: 'sr-card' }, h('h3', null, 'Badges'), badgeRow),
       h('details', { class: 'sr-card' }, h('summary', null, 'All skills'), list));
     mount(node);
     var lastImg = recall('img'), lastN = recall('n');
@@ -294,8 +267,10 @@
 
   /* ---------- session ---------- */
   function startSession() {
+    if (S.game.stuck) return stuckScreen();
     var target = S.settings.session_len || 10;
-    sess = { i: 0, ok: 0, wrong: 0, n: target, cap: Math.max(target + 4, Math.ceil(target * 1.7)), results: [], used: {}, retry: [], changes: [], pix: 0, lastTid: null, lastTopic: null, spotFails: 0, startXp: S.game.xp, startOk: (S.stats && S.stats.ok) || 0 };
+    S.game.open = S.game.open || {};
+    sess = { i: 0, ok: 0, wrong: 0, n: target, open: S.game.open, openAt: {}, results: [], used: {}, retry: [], changes: [], pix: 0, lastTid: null, lastTopic: null, spotFails: 0, startXp: S.game.xp, startOk: (S.stats && S.stats.ok) || 0 };
     var every = Math.max(1, S.settings.spot_every || 1), count = S.game.sessions || 0;
     S.game.sessions = count + 1;
     var warm = S.settings.spot_warmup !== false && count % every === 0 && SR.chooseSpot(S.templates, S.mastery, null, Math.random, Date.now());
@@ -305,10 +280,21 @@
   function newSeed() { return Math.floor(Math.random() * 2147483000) + 1; }
   function stateFor(tpl) { return S.mastery[tpl.id] || SR.newState(tpl, S.mastery, S.templates); }
 
+  function owedIds() { return Object.keys(sess.open || {}); }
+  /* A lesson is over only when he has banked enough clean right answers AND has cleared every kind of
+     question he slipped on, three clean right answers each. There is no question limit and no safety net. */
   function nextQ() {
-    if (sess.ok >= sess.n || sess.i >= sess.cap) return summary();
-    var tpl = null, k;
-    for (k = 0; k < sess.retry.length; k++) if (sess.retry[k].due <= sess.i) { tpl = sess.retry.splice(k, 1)[0].tpl; break; }
+    if (S.game.stuck) return stuckScreen();
+    var owed = owedIds();
+    if (sess.ok >= sess.n && !owed.length) return summary();
+    var tpl = null, k, due = [];
+    owed.forEach(function (id) { if (sess.i - (sess.openAt[id] === undefined ? -9 : sess.openAt[id]) >= 2 || sess.ok >= sess.n) due.push(id); });
+    if (due.length && (sess.ok >= sess.n || Math.random() < 0.7 || sess.i - (sess.lastOwedAt || -9) >= 3)) {
+      var pickId = due[Math.floor(Math.random() * due.length)];
+      tpl = S.templates.filter(function (t) { return t.id === pickId; })[0] || null;
+      if (tpl) { sess.openAt[pickId] = sess.i; sess.lastOwedAt = sess.i; }
+      else delete sess.open[pickId];
+    }
     if (!tpl) tpl = SR.choose({ templates: S.templates, mastery: S.mastery, settings: S.settings, used: sess.used, lastTid: sess.lastTid, lastTopic: sess.lastTopic, now: Date.now(), rand: Math.random });
     sess.used[tpl.id] = (sess.used[tpl.id] || 0) + 1; sess.lastTid = tpl.id; sess.lastTopic = tpl.topic;
     var st = stateFor(tpl), stage = Math.max(st.stage, SR.minStage(tpl));
@@ -328,7 +314,7 @@
   function header(label) {
     return h('div', { class: 'sr-bar' },
       h('span', null, label),
-      h('button', { class: 'sr-link', onclick: function () { if (confirm('Stop this practice? Your answers so far are saved.')) { clearInterval(timer); home(); } } }, 'Stop'));
+      h('button', { class: 'sr-link', onclick: function () { if (confirm('Stop this practice? Your answers are saved, and anything you still need to prove stays on your list for next time.')) { clearInterval(timer); home(); } } }, 'Stop'));
   }
 
   function dataBlock(q) {
@@ -405,7 +391,7 @@
     var tl = h('span', { class: 'sr-timelabel' });
     qs.bar = bar.firstChild; qs.tl = tl;
     var node = h('div', { class: 'sr-wrap sr-q' },
-      header('Lesson: ' + sess.ok + ' of ' + sess.n + ' right answers banked'),
+      header('Banked ' + Math.min(sess.ok, sess.n) + ' of ' + sess.n + (owedIds().length ? ' · still to prove: ' + owedIds().length : '')),
       ticks(sess.ok, sess.n),
       h('div', { class: 'sr-timerow' }, bar, tl),
       h('div', { class: 'sr-chips' }, h('span', { class: 'sr-chip' }, qs.tpl.topic), h('span', { class: 'sr-chip alt' }, SR.STAGES[stage])),
@@ -587,8 +573,24 @@
       if (!had) S.mastery[qs.tpl.id] = st;
       var change = SR.update(st, qs.tpl, res, Date.now());
       var rewarded = false;
-      if (res.correct && !(qs.stage === 1 && qs.rushed)) { rewarded = true; SR.game.reward(S.game); sess.pix++; sess.ok++; S.stats.ok = (S.stats.ok || 0) + 1; S.game.okTotal = (S.game.okTotal || 0) + 1; }
-      else sess.wrong++;
+      var clean = res.correct && !res.hinted && res.conf !== 1;
+      if (res.correct && !(qs.stage === 1 && qs.rushed)) { rewarded = true; SR.game.reward(S.game); sess.pix++; S.stats.ok = (S.stats.ok || 0) + 1; S.game.okTotal = (S.game.okTotal || 0) + 1; }
+      var tid = qs.tpl.id, o = sess.open[tid];
+      if (!res.correct) sess.wrong++;
+      if (clean) {
+        sess.ok++;
+        if (o) { o.clean++; if (o.clean >= 3) delete sess.open[tid]; }
+      } else {
+        /* wrong, helped, guessed or rushed: this kind of question is now owed three clean answers */
+        o = sess.open[tid] = o || { clean: 0, wrong: 0, title: qs.tpl.title };
+        o.clean = 0;
+        if (!res.correct) o.wrong++;
+        if (o.wrong >= (S.settings.stuck_after || 4)) {
+          S.game.stuck = { tid: tid, title: qs.tpl.title, wrong: o.wrong };
+          api('stuck', 'POST', S.game.stuck).catch(function () { /* shown again next load */ });
+          delete sess.open[tid];
+        }
+      }
       if (change) sess.changes.push({ title: qs.tpl.title, change: change, stage: st.stage });
       S.stats.today = (S.stats.today || 0) + 1;
       (function () {
@@ -596,14 +598,14 @@
         if (t) { t.n++; if (rewarded) t.ok++; t.met = t.ok >= goal; }
       })();
       sess.results.push({ title: qs.tpl.title, correct: res.correct, inTime: res.inTime, secs: secs });
-      if (!res.correct && !qs.retried && sess.retry.length < 3) { qs.retried = true; sess.retry.push({ tpl: qs.tpl, due: sess.i + 3 }); }
       saveAttempt({
         tid: qs.tpl.id, mastery: st, game: S.game, level: SR.levelFor(S.game.xp).level,
         attempt: { tid: qs.tpl.id, topic: qs.tpl.topic, stage: qs.stage, seed: q.seed, correct: res.correct ? 1 : 0, in_time: res.inTime ? 1 : 0,
           hinted: res.hinted ? 1 : 0, secs: secs, limit_secs: qs.limit, given: String(res.given).slice(0, 200), expected: SR.show(q), conf: res.conf || 0, working: ((qs.firstGiven ? '[first try: ' + qs.firstGiven + '] ' : '') + (qs.workText || '')).slice(0, 1500) }
       });
       void before; void rewarded;
-      var next = h('button', { class: 'sr-btn sr-primary', onclick: function () { sess.i++; nextQ(); } }, (sess.ok >= sess.n || sess.i + 1 >= sess.cap) ? 'Finish the lesson' : 'Next question');
+      var nextLabel = S.game.stuck ? 'Continue' : (sess.ok >= sess.n && !owedIds().length ? 'Finish the lesson' : 'Next question');
+      var next = h('button', { class: 'sr-btn sr-primary', onclick: function () { sess.i++; nextQ(); } }, nextLabel);
       fb.appendChild(next); next.focus();
     }
     if (res.needsRating) {
@@ -664,32 +666,43 @@
     mount(wrap);
   }
 
+  /* ---------- stuck: only a person can clear this ---------- */
+  function stuckScreen() {
+    clearInterval(timer);
+    var st = S.game.stuck, pin = h('input', { type: 'password', inputmode: 'numeric', class: 'sr-input', placeholder: 'Grown-up code', autocomplete: 'off' }), msg = h('p', { class: 'sr-msg', 'aria-live': 'polite' });
+    function clear() {
+      api('stuck/clear', 'POST', { pin: pin.value }).then(function (r) {
+        if (r && r.tid && S.mastery[r.tid]) { S.mastery[r.tid].stage = 1; S.mastery[r.tid].p = Math.min(0.3, S.mastery[r.tid].p || 0.3); }
+        delete S.game.stuck; delete (S.game.open || {})[st.tid]; saveGame(); home();
+      }).catch(function (e) { msg.textContent = 'That did not work. Check the code, or ask a grown-up to clear it from the dashboard.'; void e; });
+    }
+    mount(h('div', { class: 'sr-wrap' },
+      h('h2', null, 'Time to ask for help'),
+      h('section', { class: 'sr-card' },
+        h('p', null, 'This kind of question is not clicking yet: ', h('b', null, st.title), '.'),
+        h('p', null, 'That is normal. It is the point where a person explaining it beats another go at it. Find a grown-up, work one through together, then they enter their code to carry on.'),
+        h('p', { class: 'sr-sub' }, 'The app has told them. This kind of question will restart from the first step so it rebuilds properly.'),
+        h('div', { class: 'sr-row' }, pin, h('button', { class: 'sr-btn sr-primary', onclick: clear }, 'Clear')), msg),
+      h('button', { class: 'sr-btn', onclick: home }, 'Back')));
+  }
+
   /* ---------- summary ---------- */
   function summary() {
     clearInterval(timer);
-    var r = sess.results, ok = sess.ok, goal = S.settings.daily_goal || 10, complete = ok >= sess.n;
+    var r = sess.results, goal = S.settings.daily_goal || 10;
     var fast = r.filter(function (x) { return x.correct && x.inTime; }).length;
     var avg = r.length ? Math.round(r.reduce(function (a, x) { return a + x.secs; }, 0) / r.length) : 0;
-    var perfect = complete && sess.wrong === 0 && sess.n >= 8;
-    if (complete) S.game.lessons = (S.game.lessons || 0) + 1;
-    if (perfect) S.game.xp += 2;
-    var crossed = (sess.startOk || 0) < goal && ((S.stats && S.stats.ok) || 0) >= goal;
-    if (crossed) S.stats.streak = ((S.stats.streak) || 0) + 1;
-    var fresh = awardBadges({ perfect: perfect });
-    var xpGain = S.game.xp - sess.startXp;
+    S.game.lessons = (S.game.lessons || 0) + 1;
     var ups = sess.changes.filter(function (c) { return c.change === 'up' || c.change === 'master'; }), downs = sess.changes.filter(function (c) { return c.change === 'down'; });
-    var done = SR.game.total(S.game) <= S.game.n;
+    var done = SR.game.total(S.game) <= S.game.n, okToday = (S.stats && S.stats.ok) || 0;
     var node = h('div', { class: 'sr-wrap' },
-      h('h2', null, complete ? 'Mission complete' : 'Mission ended'),
+      h('h2', null, 'Lesson complete'),
       h('section', { class: 'sr-card sr-mission' },
-        h('p', { class: 'sr-big' }, h('span', { class: 'sr-count', 'data-to': ok, 'data-from': 0, 'data-fmt': 'n' }, String(ok)), ' right answers banked'),
+        h('p', { class: 'sr-big' }, h('span', { class: 'sr-count', 'data-to': sess.ok, 'data-from': 0, 'data-fmt': 'n' }, String(sess.ok)), ' clean right answers'),
         h('p', null, r.length + ' question' + (r.length === 1 ? '' : 's') + ' asked' + (sess.wrong ? ', ' + sess.wrong + ' wrong' : ', none wrong') + '. ' + fast + ' right and on time. Average ' + avg + ' seconds.'),
-        !complete ? h('p', { class: 'sr-sub' }, 'The lesson stopped at ' + sess.cap + ' questions, so it never goes on forever. Tomorrow starts fresh.') : null,
-        h('p', { class: 'sr-xp' }, '+' + xpGain + ' XP' + (perfect ? ' (includes the clean-flight bonus)' : '')),
-        crossed ? h('p', { class: 'sr-ok' }, 'Daily goal met. ' + (S.stats.streak > 1 ? S.stats.streak + ' days in orbit.' : 'Streak started.')) : (((S.stats && S.stats.ok) || 0) >= goal ? null : h('p', { class: 'sr-sub' }, (goal - ((S.stats && S.stats.ok) || 0)) + ' more right answers to meet today\'s goal.')),
+        okToday >= goal ? h('p', { class: 'sr-ok' }, 'Daily goal met.') : h('p', { class: 'sr-sub' }, (goal - okToday) + ' more right answers to meet today\'s goal.'),
         h('p', null, sess.pix + ' pixel' + (sess.pix === 1 ? '' : 's') + ' added to the picture.' + (done ? ' The picture is complete. Name it on the home screen.' : '')),
         moneyLine()),
-      fresh.length ? h('section', { class: 'sr-card' }, h('h3', null, 'New badge' + (fresh.length > 1 ? 's' : '')), fresh.map(function (b) { return h('p', { class: 'sr-newbadge' }, h('b', null, '\u2726 ' + b.name), ' ' + b.desc); })) : null,
       ups.length ? h('section', { class: 'sr-card' }, h('h3', null, 'Moving up'), ups.map(function (c) { return h('p', null, c.title + (c.change === 'master' ? ': secure at the top stage' : ': now at ' + SR.STAGES[c.stage])); })) : null,
       downs.length ? h('section', { class: 'sr-card' }, h('h3', null, 'Needs another go'), downs.map(function (c) { return h('p', null, c.title + ': back to ' + SR.STAGES[c.stage]); })) : null,
       h('section', { class: 'sr-card' }, h('h3', null, 'Questions'),
@@ -706,6 +719,7 @@
   api('state').then(function (d) {
     S.settings = d.settings || {}; S.mastery = d.mastery || {}; S.custom = d.custom || []; S.stats = d.stats || {}; S.money = d.money || null;
     S.game = Object.assign(SR.game.fresh(), d.game || {});
+    if (d.stuck) S.game.stuck = d.stuck; else delete S.game.stuck;
     buildTemplates(); flush(); home();
   }).catch(function (e) {
     mount(h('div', { class: 'sr-card' }, h('p', null, 'Could not load. Check your connection and refresh. (' + e.message + ')')));

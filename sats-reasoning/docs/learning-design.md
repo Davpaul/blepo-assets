@@ -2,14 +2,17 @@
 
 What the app does and why. Each point is marked **Evidence** (from a source I could read or find in search results), or **Judgement** (my own call, not a research finding). Several key sources were not readable from the build environment, so treat the evidence column as a pointer for you to check, not as proof.
 
-## Lesson length
+## No safety net
 
-**Judgement, modelled on Duolingo's pattern.** A practice ends when he has banked a set number of right answers (default 10). A wrong answer does not count, and the same skill comes back a few questions later. It stops at about 1.7 times the target so he is never stuck. This answers the "will he stop at six?" worry: stopping is by right answers, not by question count.
+**Judgement, from you.** A practice has no question limit. It ends when he has banked N clean right answers and has cleared every kind of question he slipped on. A clean answer is right first time, unaided, and not tagged "guessing". Any kind of question he gets wrong, needs a hint for, or guesses on goes on an owed list, and it only comes off after three clean right answers in a row of that kind (different numbers each time). The list survives stopping and restarting, so quitting does not clear it.
 
-## Streaks and daily goals
+If he misses one kind four times (adjustable), practice locks, you get a notification, and only a grown-up can clear it. Clearing sends that skill back to the first stage. This is the "ask a human" rule.
 
-**Evidence (company data, not peer reviewed).** Duolingo has reported that making a streak easier to keep raised how many users held one, and its own blog describes the daily goal and streak as core habit tools. I found this in Duolingo's own blog posts about streaks. I have no link to give you, so search their blog for "streak".
-**Evidence (caution).** A 2022 case study of gamification found that lost streaks can demotivate. [arXiv 2203.16175](https://arxiv.org/abs/2203.16175). So a day counts when the goal is met, today never breaks the streak while it is still open, and there is no punishing screen for a missed day.
+There is research support for the general idea that effortful, error-prone practice sticks better than easy success (the "desirable difficulties" work of Bjork and colleagues), but I did not read a source on this exact rule, so call the three-clean rule my design.
+
+## What was taken out
+
+Engagement features that exist to bring people back rather than to teach have been removed: no badges, no bonus points for a perfect lesson, no streak counter or streak language. Kept: the daily goal and the week strip as a plain record, the rank levels and the mystery picture you asked for, and the pocket money record. The picture and ranks are still rewards, so if you want them gone too, say so.
 
 ## Spacing, mixing and retrieval
 

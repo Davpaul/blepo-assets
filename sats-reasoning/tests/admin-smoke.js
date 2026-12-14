@@ -1,7 +1,7 @@
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
-const srv = http.createServer((req, res) => { let f = req.url.split('?')[0]; if (f === '/') { res.writeHead(200, { 'Content-Type': 'text/html' }); return res.end('<div id="srp-admin"></div><script>window.SRP_ADMIN={rest:"/wp-json/sats/v1/",nonce:"x"}</script>' + ['sr-engine','sr-templates','sr-templates2','sr-meta','sr-tricks','sr-game','sr-custom','sr-admin'].map(n => '<script src="/assets/' + n + '.js"></script>').join('')); } const p = path.join(root, f); if (!fs.existsSync(p)) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'Content-Type': 'text/javascript' }); res.end(fs.readFileSync(p)); });
+const srv = http.createServer((req, res) => { let f = req.url.split('?')[0]; if (f === '/') { res.writeHead(200, { 'Content-Type': 'text/html' }); return res.end('<div id="srp-admin"></div><script>window.SRP_ADMIN={rest:"/wp-json/sats/v1/",nonce:"x"}</script>' + ['sr-engine','sr-templates','sr-templates2','sr-templates3','sr-papers','sr-meta','sr-tricks','sr-game','sr-custom','sr-admin'].map(n => '<script src="/assets/' + n + '.js"></script>').join('')); } const p = path.join(root, f); if (!fs.existsSync(p)) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'Content-Type': 'text/javascript' }); res.end(fs.readFileSync(p)); });
 (async () => {
   await new Promise(r => srv.listen(8767, r));
   const b = await chromium.launch(), page = await b.newPage({ viewport: { width: 1200, height: 900 } }), errs = [];

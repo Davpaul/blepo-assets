@@ -42,7 +42,7 @@ const srv = http.createServer((req, res) => { let f = req.url === '/' ? '/tests/
   const q3 = await page.evaluate(() => window.SR_DEBUG().qs.q.answer);
   await page.click('button:text-is("Guessing")'); await page.fill('.sr-input', String(q3)); await page.click('text=Check');
   await page.waitForSelector('text=you were guessing'); await page.click('button:text-matches("Next question|Finish the lesson")');
-  await page.waitForSelector('text=Saved up');
+  await page.waitForSelector('.sr-qtext'); if (!(await page.locator('text=still to prove').count())) throw new Error('owed questions not shown'); console.log('lesson continues: nothing banked yet, helped/guessed/wrong answers are owed');
   console.log('first title:', q1.title, '| estimation:', q1.est, '| trick tag shown:', trick > 0);
   console.log('attempts:', saved.map(a => `conf${a.conf}/${a.correct ? 'right' : 'wrong'}/${a.hinted ? 'helped' : 'clean'}`).join(', '));
   console.log('first try recorded in working:', /first try/.test(saved[0].working), '| money earned:', money.earned);

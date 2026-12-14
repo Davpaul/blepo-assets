@@ -2,6 +2,8 @@
 require('../assets/sr-engine.js');
 require('../assets/sr-templates.js');
 require('../assets/sr-templates2.js');
+require('../assets/sr-templates3.js');
+require('../assets/sr-papers.js');
 require('../assets/sr-tricks.js');
 require('../assets/sr-meta.js');
 const SR = globalThis.SR;
@@ -59,6 +61,12 @@ SR.update(c, tpl, { correct: true, inTime: true, hinted: false, conf: 1, secs: 1
 SR.update(d, tpl, { correct: true, inTime: true, hinted: false, conf: 3, secs: 10 });
 console.log('wrong+certain p=' + a.p.toFixed(2) + ' vs wrong+think so p=' + b.p.toFixed(2) + ' | right+guess p=' + c.p.toFixed(2) + ' vs right+certain p=' + d.p.toFixed(2));
 if (!(a.p < b.p && c.p < d.p)) { bad++; console.log('FAIL confidence weighting'); }
+/* real paper items */
+{
+  const ids = new Set(SR.templates.map((t) => t.id));
+  SR.paperItems.forEach((i) => { if (i.family && !ids.has(i.family)) fail('paper item ' + i.year + ' P' + i.paper + ' Q' + i.q + ' points at unknown family ' + i.family); });
+  console.log('paper items: ' + SR.paperItems.length + ', with a family: ' + SR.paperItems.filter((i) => i.family).length);
+}
 /* coverage map */
 {
   const codes = new Set(SR.coverage.map((c) => c[0]));

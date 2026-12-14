@@ -19,3 +19,5 @@
 #srp-admin .srp-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
 
 .srp-flag td{background:#fff7e6}.srp-sample{max-width:420px}.srp-ans{font-weight:600;margin-top:4px}.srp-note{background:#f0f6ff;border:1px solid #c5d8f2;border-radius:6px;padding:4px 14px;margin:10px 0}
+
+.srp-stuck{background:#fff0f0;border:1px solid #e3a3a3;border-radius:6px;padding:6px 14px;margin:10px 0}
