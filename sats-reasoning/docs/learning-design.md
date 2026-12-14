@@ -78,3 +78,15 @@ A mission should check the whole syllabus he has met, not only the tier he has j
 Failure is kept cheap on purpose. Every scene is a checkpoint, a lost flight is retried with an extra shield, and a console that overheats restarts with new numbers. The only costs are a few minutes and the loss of a perk. Hints are free to start with and cost a little hull after that. The flying and puzzles are a break from calculating, and each puzzle still needs arithmetic (sums to a target, and a sequence rule).
 
 Sound is on by default after his first tap and can be switched off from the corner button. It is synthesised, original, and kept quiet enough to sit under a voice in the room.
+
+## Pace to the tests (1.5.0 estimate)
+
+A tier opens when 85 percent of its families reach stage 4, and each tier then needs its mission. The families per tier are 11, 53, 79, 34 and 2, so tier 3 is the long one. A simulation using the real engine (the same question picker, stage rules and tier gate; a child who answers 82 to 95 percent right at tier 1 falling to 62 to 74 percent at tier 4; five practice days a week; arithmetic mixed in) gives these median dates from 14 December 2026:
+
+| Questions a day, 5 days a week | Tier 1 open to 2 | Tier 2 to 3 | Tier 3 to 4 | Where he is on 15 April |
+|---|---|---|---|---|
+| 10 | mid Dec to early Jan | mid Feb to mid Mar | after SATs | tier 3, 10 to 19 of 68 |
+| 15 | late Dec | early Feb to mid Feb | Jun | tier 3, 34 to 50 of 68 |
+| 20 | late Dec | late Jan to Feb | Apr to May | tier 3, 53 to 63 of 68 |
+
+So the bank does not run out before April. The reverse is the risk: at ten a day he is still inside tier 3 at the test, and tiers 4 and 5 and their missions are out of reach. This is a model with assumed accuracy, not his data, so check the admin dashboard after a few weeks and re-run the estimate. The levers are the daily goal, the 85 percent bar, and the mission gate setting.

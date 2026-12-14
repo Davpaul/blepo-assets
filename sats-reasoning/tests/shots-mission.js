@@ -6,12 +6,12 @@ const SR = globalThis.SR, TIER = +(process.env.TIER || 3), dir = process.env.SHO
 const srv = http.createServer((q, r) => { const f = q.url.split('?')[0] === '/' ? '/tests/harness.html' : q.url.split('?')[0]; const p = path.join(root, f); if (!fs.existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : p.endsWith('.woff2') ? 'font/woff2' : 'text/html' }); r.end(fs.readFileSync(p)); });
 const mastery = {}; SR.templates.filter(t => t.paper !== 'arith' && t.paper !== 'spot' && t.tier <= TIER).forEach(t => { mastery[t.id] = { stage: 4, p: .9, stAtt: 0, att: 8, ok: 7, recent: [], avg: 20, last: Date.now(), mastered: true }; });
 const grad = {}; for (let t = 1; t < TIER; t++) grad[t] = 1;
-const SIZES = { phone: { width: 390, height: 844 }, ipad: { width: 820, height: 1180 } };
-const SCENES = [[0, 'story'], [2, 'roam'], [3, 'console'], [5, 'flight'], [7, 'fuse'], [15, 'exam']];
+const SIZES = process.env.ONLY ? { [process.env.ONLY]: { phone: { width: 390, height: 844 }, ipad: { width: 820, height: 1180 }, land: { width: 1180, height: 820 } }[process.env.ONLY] } : { phone: { width: 390, height: 844 }, ipad: { width: 820, height: 1180 } };
+const SCENES = process.env.QUICK ? [[0, 'story'], [3, 'console']] : [[0, 'story'], [2, 'roam'], [3, 'console'], [5, 'flight'], [7, 'fuse'], [15, 'exam']];
 (async () => {
   await new Promise(r => srv.listen(8797, r)); const b = await chromium.launch();
   for (const [sz, vp] of Object.entries(SIZES)) for (const [i, name] of SCENES) {
-    const ctx = await b.newContext({ viewport: vp, deviceScaleFactor: 1, reducedMotion: 'reduce' }), pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
+    const ctx = await b.newContext({ viewport: vp, deviceScaleFactor: 1, reducedMotion: process.env.MOTION ? 'no-preference' : 'reduce' }), pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
     await pg.route('**/wp-json/sats/v1/**', async r => { const u = r.request().url();
       if (u.endsWith('/state')) return r.fulfill({ json: { settings: { session_len: 2, daily_goal: 3, spot_warmup: false, strict_stage: 6, disabled: [], grad_gate: true }, mastery, game: { grad, msn: i ? { v: 2, tier: TIER, i, perks: {}, at: Date.now() } : null }, custom: [], stats: {}, money: null, help: [] } });
       return r.fulfill({ json: { ok: true, items: [] } }); });

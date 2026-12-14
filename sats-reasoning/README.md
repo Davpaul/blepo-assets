@@ -81,7 +81,7 @@ Mastering a tier does not open the next one on its own. A full-screen alert brea
 
 ## Sound (1.4.0)
 
-All sound is synthesised in the browser, so there are no audio files. The music is an original loop in D minor at 76 bpm: slow pads, a low arpeggio and a rumbling bass, in the dark synth style of 80s film scores. It tightens during missions and flights. Buttons, keys, the confidence taps, right and wrong answers and screen changes each have a small effect. Nothing plays until his first tap. The button in the bottom right cycles music and effects, effects only, and off, and remembers the choice on that device.
+All sound is synthesised in the browser, so there are no audio files. The music is an original loop in D minor at 76 bpm: slow pads, a low arpeggio and a rumbling bass, in the dark synth style of 80s film scores. Practice screens and the first story scene use that slow piece. From the alert onward (1.5.0) the mission plays a second score: a choir-like pad, a driving string ostinato, taiko and snare, and a rising heroic theme, at 92 to 124 bpm depending on the scene (gentle for open space, fullest for flights). Buttons, keys, the confidence taps, right and wrong answers and screen changes each have a small effect. Nothing plays until his first tap. The button in the bottom right cycles music and effects, effects only, and off, and remembers the choice on that device.
 
 ## Different routes to an answer
 

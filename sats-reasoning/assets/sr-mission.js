@@ -23,18 +23,18 @@
     return [
       { t: 'story', id: 'a', lines: m.a, choice: m.choiceA, mood: 'calm' },
       { t: 'story', id: 'b', lines: m.b, choice: m.choiceB, mood: 'tense' },
-      { t: 'roam', id: 'r1', dest: rm[0] || 'the first marker', mood: 'calm', name: 'Open space' },
+      { t: 'roam', id: 'r1', dest: rm[0] || 'the first marker', mood: 'explore', name: 'Open space' },
       { t: 'math', id: 'c1', intro: m.c1, kinds: m.kinds.c1, mood: 'tense', name: 'Console one' },
       { t: 'story', id: 'c', lines: m.c, mood: 'alert' },
       { t: 'flight', id: 'f1', which: 1, mood: 'flight', name: 'Scout run' },
       { t: 'story', id: 'd', lines: m.d, choice: m.choiceD, mood: 'tense' },
       { t: 'puzzle', id: 'p1', kind: 'grid', intro: m.p1, mood: 'tense' },
-      { t: 'roam', id: 'r2', dest: rm[1] || 'the second marker', mood: 'calm', name: 'Open space' },
+      { t: 'roam', id: 'r2', dest: rm[1] || 'the second marker', mood: 'explore', name: 'Open space' },
       { t: 'math', id: 'c2', intro: m.c2, kinds: m.kinds.c2, mood: 'tense', name: 'Console two' },
       { t: 'story', id: 'e', lines: m.e, mood: 'alert' },
       { t: 'flight', id: 'f2', which: 2, mood: 'flight', name: m.name === 'Last Light' || SR.flight.config(tier, 2).boss ? 'Break the core' : 'Final approach' },
       { t: 'puzzle', id: 'p2', kind: 'code', intro: m.p2, mood: 'alert' },
-      { t: 'roam', id: 'r3', dest: rm[2] || 'the last marker', mood: 'tense', name: 'Open space' },
+      { t: 'roam', id: 'r3', dest: rm[2] || 'the last marker', mood: 'explore', name: 'Open space' },
       { t: 'story', id: 'f', lines: m.f, choice: m.choiceF, mood: 'tense' },
       { t: 'math', id: 'x', exam: true, intro: ['wren|Full systems check before the last stretch. One question from each corner of the ship.'], mood: 'tense', name: 'Systems check' },
       { t: 'math', id: 'c3', intro: m.c3, kinds: m.kinds.c3, mood: 'alert', final: true, name: 'Final calculations' },
@@ -64,14 +64,28 @@
 
   /* ---------- the fake instruments around the screen ---------- */
   function buildHud(h, calm) {
-    var radar = '<svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" stroke-opacity=".35"/><circle cx="60" cy="60" r="38" fill="none" stroke="currentColor" stroke-opacity=".25"/><circle cx="60" cy="60" r="19" fill="none" stroke="currentColor" stroke-opacity=".2"/><path d="M60 4V116M4 60H116" stroke="currentColor" stroke-opacity=".2"/><g class="sr-sweep"><path d="M60 60 L60 4 A56 56 0 0 1 100 20 Z" fill="currentColor" fill-opacity=".14"/><path d="M60 60 L60 4" stroke="currentColor" stroke-opacity=".8"/></g><circle cx="82" cy="38" r="2" fill="#e10600"/><circle cx="38" cy="78" r="1.6" fill="currentColor"/><circle cx="70" cy="86" r="1.6" fill="currentColor"/></svg>';
+    function rr(a, b) { return a + Math.random() * (b - a); }
+    function anim(d, o) { return 'style="--d:' + rr(d[0], d[1]).toFixed(2) + 's;--o:-' + rr(0, 4).toFixed(2) + 's' + (o || '') + '"'; }
+    var radar = '<svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" stroke-opacity=".35"/><circle cx="60" cy="60" r="38" fill="none" stroke="currentColor" stroke-opacity=".25"/><circle cx="60" cy="60" r="19" fill="none" stroke="currentColor" stroke-opacity=".2"/><path d="M60 4V116M4 60H116" stroke="currentColor" stroke-opacity=".2"/><g class="sr-sweep"><path d="M60 60 L60 4 A56 56 0 0 1 100 20 Z" fill="currentColor" fill-opacity=".14"/><path d="M60 60 L60 4" stroke="currentColor" stroke-opacity=".8"/></g><circle cx="82" cy="38" r="2" fill="currentColor"/><circle cx="38" cy="78" r="1.6" fill="currentColor"/><circle cx="70" cy="86" r="1.6" fill="currentColor"/></svg>';
+    function bars(n, lab) { var i = '', k; for (k = 0; k < n; k++) i += '<i ' + anim([1.1, 3.4], ';--h:' + Math.round(rr(30, 90)) + '%') + '></i>'; return '<div class="sr-hbox"><span>' + lab + '</span><div class="sr-bars">' + i + '</div></div>'; }
+    function gauge(lab) {
+      var ticks = '', k; for (k = 0; k <= 8; k++) { var a = (-70 + k * 17.5) * Math.PI / 180; ticks += '<line x1="' + (40 + Math.sin(a) * 30).toFixed(1) + '" y1="' + (42 - Math.cos(a) * 30).toFixed(1) + '" x2="' + (40 + Math.sin(a) * 35).toFixed(1) + '" y2="' + (42 - Math.cos(a) * 35).toFixed(1) + '"/>'; }
+      return '<div class="sr-hbox"><span>' + lab + '</span><svg viewBox="0 0 80 48" width="80" height="48" class="sr-gauge" aria-hidden="true"><path d="M8 42 A32 32 0 0 1 72 42" fill="none" stroke="currentColor" stroke-opacity=".4"/><g stroke="currentColor" stroke-opacity=".5">' + ticks + '</g><line class="sr-needle" ' + anim([2.2, 5.5]) + ' x1="40" y1="42" x2="40" y2="14" stroke="currentColor" stroke-width="1.4"/><circle cx="40" cy="42" r="2.4" fill="currentColor"/></svg></div>';
+    }
+    function scope(lab) {
+      var d = 'M0 15', k; for (k = 0; k < 8; k++) d += ' q6.25 ' + (k % 2 ? 12 : -12) + ' 12.5 0 t12.5 0'.replace('t12.5 0', 'q6.25 ' + (k % 3 ? -9 : 9) + ' 12.5 0');
+      return '<div class="sr-hbox"><span>' + lab + '</span><svg viewBox="0 0 100 30" width="100" height="30" class="sr-scope" aria-hidden="true"><g class="sr-scroll" ' + anim([3, 6]) + '><path d="' + d + ' ' + d.replace('M0 15', '') + '" fill="none" stroke="currentColor" stroke-opacity=".8" transform="scale(.5 1)"/></g></svg></div>';
+    }
+    function levels(lab) { var i = '', k; for (k = 0; k < 4; k++) i += '<b><i ' + anim([2, 6], ';--w:' + Math.round(rr(25, 95)) + '%') + '></i></b>'; return '<div class="sr-hbox"><span>' + lab + '</span><div class="sr-levels">' + i + '</div></div>'; }
+    function ring(lab) { return '<div class="sr-hbox"><span>' + lab + '</span><svg viewBox="0 0 60 60" width="60" height="60" aria-hidden="true"><circle class="sr-ring a" cx="30" cy="30" r="26" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-dasharray="3 5"/><circle class="sr-ring b" cx="30" cy="30" r="18" fill="none" stroke="currentColor" stroke-opacity=".6" stroke-dasharray="28 12"/><circle cx="30" cy="30" r="3" fill="currentColor"/></svg></div>'; }
     var tele = h('div', { class: 'sr-tele' }), rows = [['BRG', 3], ['VEL', 4], ['PWR', 3], ['TMP', 3], ['O2', 3]].map(function (r) { var v = h('b', null, '000'); tele.appendChild(h('p', null, h('span', null, r[0]), v)); return { el: v, n: r[1] }; });
     function tick() { rows.forEach(function (r) { r.el.textContent = String(Math.floor(Math.random() * Math.pow(10, r.n))).padStart(r.n, '0'); }); }
     tick();
+    var left = withHtml(h('div', { class: 'sr-hside l' }), '<div class="sr-hradar">' + radar + '</div>' + bars(14, 'FLUX') + gauge('LOAD') + levels('CELLS') + ring('GYRO'));
+    var right = h('div', { class: 'sr-hside r' }); right.appendChild(tele); right.insertAdjacentHTML('beforeend', scope('SENSOR 04') + gauge('THERM') + bars(10, 'SPECTRA') + levels('BUFFER') + scope('SENSOR 07'));
     var el = h('div', { class: 'sr-hud', 'aria-hidden': 'true' },
       h('i', { class: 'sr-hc tl' }), h('i', { class: 'sr-hc tr' }), h('i', { class: 'sr-hc bl' }), h('i', { class: 'sr-hc br' }),
-      h('div', { class: 'sr-hruler' }), h('p', { class: 'sr-hlab' }, 'ISV MERIDIAN  /  COMMS  /  SECTOR 7'),
-      withHtml(h('div', { class: 'sr-hradar' }), radar), tele);
+      h('div', { class: 'sr-hruler' }), h('p', { class: 'sr-hlab' }, 'ISV MERIDIAN  /  COMMS  /  SECTOR 7'), left, right);
     var iv = calm ? 0 : setInterval(tick, 1100);
     document.body.appendChild(el);
     return { el: el, stop: function () { clearInterval(iv); el.remove(); } };
