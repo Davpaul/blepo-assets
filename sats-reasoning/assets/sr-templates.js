@@ -714,8 +714,8 @@
   def({
     id: 'num_common_multiple', topic: 'Number and place value', tier: 3, title: 'Common multiples in context',
     gen: function (r) {
-      var pool = [4, 5, 6, 8, 9, 10, 12, 15, 18, 20], a, b, L, guard = 0;
-      do { a = r.pick(pool); b = r.pick(pool); L = U.lcm(a, b); guard++; } while ((a === b || a % b === 0 || b % a === 0 || L > 120) && guard < 100);
+      var pool = [3, 4, 5, 6, 8, 9, 10, 12], a, b, L, guard = 0;
+      do { a = r.pick(pool); b = r.pick(pool); L = U.lcm(a, b); guard++; } while ((a === b || a % b === 0 || b % a === 0 || L > 60) && guard < 100);
       if (a === b || a % b === 0 || b % a === 0) { a = 6; b = 8; L = 24; }
       var v = r.pick([['Bus A', 'Bus B', 'leaves the station'], ['Light A', 'Light B', 'flashes'], ['Alarm A', 'Alarm B', 'rings']]);
       return {

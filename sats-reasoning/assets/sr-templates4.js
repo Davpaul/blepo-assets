@@ -296,7 +296,7 @@
   def({
     id: 'tick_common_factors', tier: 3, title: 'Tick the common factors',
     gen: function (r) {
-      var pairs = [[12, 18], [24, 36], [30, 45], [16, 24], [20, 30], [36, 48], [42, 56], [54, 72], [28, 42]], p = r.pick(pairs);
+      var pairs = [[12, 18], [24, 36], [30, 45], [16, 24], [20, 30], [36, 48], [18, 24], [28, 42]], p = r.pick(pairs);
       var fa = factors(p[0]), fb = factors(p[1]), common = fa.filter(function (x) { return fb.indexOf(x) >= 0; });
       var pool = uniqNums(r.shuffle(common.filter(function (x) { return x > 1; })).slice(0, 3).concat(r.shuffle(fa.concat(fb).filter(function (x) { return common.indexOf(x) < 0; })).slice(0, 3)));
       pool = r.shuffle(pool).slice(0, 6).sort(function (a, b) { return a - b; });

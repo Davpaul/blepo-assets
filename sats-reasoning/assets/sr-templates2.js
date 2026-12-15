@@ -92,7 +92,8 @@
   def({
     id: 'cal_prime_factor', topic: 'Number and place value', tier: 3, title: 'Prime factors',
     gen: function (r) {
-      var primes = [5, 7, 11, 13], p = r.pick(primes), q = r.pick([2, 3]), s = r.pick([2, 3, 5].filter(function (x) { return x !== q; })), N = p * q * s;
+      var primes = [5, 7, 11, 13], p, q, s, N, tries = 0;
+      do { p = r.pick(primes); q = r.pick([2, 3]); s = r.pick([2, 3, 5].filter(function (x) { return x !== q; })); N = p * q * s; tries++; } while (N > 70 && tries < 50);
       var ans = Math.max(p, q, s);
       return {
         text: 'What is the largest prime factor of ' + N + '?',
@@ -107,7 +108,7 @@
   def({
     id: 'cal_common_factor', topic: 'Number and place value', tier: 3, title: 'Highest common factor',
     gen: function (r) {
-      var g = r.pick([4, 6, 8, 9, 12, 15]), m = r.pick([2, 3, 5, 7]), n = r.pick([3, 4, 5, 8, 9].filter(function (x) { return x !== m && U.gcd(m, x) === 1; })), a = g * m, b = g * n;
+      var g = r.pick([3, 4, 5, 6]), m = r.pick([2, 3, 4, 5]), n = r.pick([3, 4, 5, 7].filter(function (x) { return x !== m && U.gcd(m, x) === 1; })), a = g * m, b = g * n;
       var who = r.name(), th = r.thing();
       return {
         text: who + ' has ' + a + ' ' + th.p + ' and ' + b + ' ' + th.p + '. ' + who + ' wants to put them into equal piles with no ' + th.p + ' left over and the same number in each pile. What is the largest number that can go in each pile?',
