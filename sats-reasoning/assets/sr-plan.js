@@ -60,7 +60,7 @@
   /* ---------- can this question be planned as a calculation? ---------- */
   var OP_LINE = /\d[^=]*[×÷+−\-*][^=]*=/;
   /* families whose answer is reasoned out or read off, not calculated */
-  P.NO = { num_digit_value: 1, alg_balance: 1, frac_divide: 1, num_rounding_limits: 1, logic_digit_clue: 1, read_scale: 1, frac_last_container: 1 };
+  P.NO = { stats_pictogram: 1, num_digit_value: 1, alg_balance: 1, frac_divide: 1, num_rounding_limits: 1, logic_digit_clue: 1, read_scale: 1, frac_last_container: 1 };
   P.planable = function (q, tid) {
     if (!q || q.fmt || q.estimate || (tid && P.NO[tid])) return false;
     if (typeof q.answer !== 'number' || !isFinite(q.answer)) return false;
