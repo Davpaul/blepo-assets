@@ -48,11 +48,11 @@
       var digits = [r.int(1, 9)]; for (var i = 0; i < 6; i++) digits.push(r.int(0, 9));
       var n = +digits.join(''), names = ['millions', 'hundred thousands', 'ten thousands', 'thousands', 'hundreds', 'tens', 'ones'], vals = [1000000, 100000, 10000, 1000, 100, 10, 1];
       var opts = [], right = [], used = {};
-      while (opts.length < 4) {
+      for (var guard = 0; opts.length < 4 && guard < 200; guard++) {
         var p = r.int(0, 6); if (used[p]) continue; used[p] = 1;
         var truth = r.chance(0.5), d = digits[p], v = d * vals[p], claimed = truth ? v : d * vals[p === 6 ? 5 : p + 1] || d * 10;
-        if (!truth && claimed === v) continue;
         if (d === 0) { if (truth) { opts.push('The ' + names[p] + ' digit is 0'); right.push(opts.length - 1); } else { opts.push('The ' + names[p] + ' digit is ' + (r.int(1, 9))); } continue; }
+        if (!truth && claimed === v) continue;
         opts.push('The digit ' + d + ' in the ' + names[p] + ' place is worth ' + num(claimed));
         if (truth) right.push(opts.length - 1);
       }

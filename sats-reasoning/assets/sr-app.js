@@ -716,11 +716,42 @@
   }
 
   function affix(item, input) {
-    return h('div', { class: 'sr-ans' }, item.prefix ? h('span', { class: 'sr-aff' }, item.prefix) : null, input, item.suffix ? h('span', { class: 'sr-aff' }, item.suffix) : null);
+    var row = h('div', { class: 'sr-ans' }, item.prefix ? h('span', { class: 'sr-aff' }, item.prefix) : null, input, input._minus || null, item.suffix ? h('span', { class: 'sr-aff' }, item.suffix) : null);
+    return input._pad ? h('div', { class: 'sr-ansbox' }, row, input._pad) : row;
   }
-  function mkInput(item, ph) {
+  /* the phone number pad has no minus key, so families that can have a negative answer get a button for it */
+  var negMemo = {};
+  function negOK(tpl) {
+    if (!tpl) return false;
+    if (negMemo[tpl.id] === undefined) {
+      var yes = false, s0;
+      for (s0 = 1; s0 <= 40 && !yes; s0++) {
+        try { var q = SR.makeQuestion(tpl, s0 * 7919); yes = (typeof q.answer === 'number' && q.answer < 0) || (q.wrong || []).some(function (w) { return typeof w === 'number' && w < 0; }) || (q.steps || []).some(function (st) { return st.a < 0; }); } catch (e) { /* skip */ }
+      }
+      negMemo[tpl.id] = yes;
+    }
+    return negMemo[tpl.id];
+  }
+  function mkInput(item, ph, neg) {
     var mode = item.type === 'time' || item.type === 'frac' ? 'text' : 'decimal';
-    return h('input', { type: 'text', inputmode: mode, class: 'sr-input', autocomplete: 'off', autocapitalize: 'none', placeholder: ph || '' });
+    var inp = h('input', { type: 'text', inputmode: mode, class: 'sr-input', autocomplete: 'off', autocapitalize: 'none', placeholder: ph || '' });
+    /* fractions (3/8) and times (14:35) need keys the phone number pad does not have, so they get their own */
+    if (item.type === 'frac' || item.type === 'time') {
+      var pad = h('div', { class: 'sr-fpad' }), ks = ['1', '2', '3', '4', '5', '6', '7', '8', '9', item.type === 'frac' ? '/' : ':', '0', '⌫'];
+      inp.setAttribute('inputmode', 'none');
+      ks.forEach(function (k) {
+        var b = h('button', { class: 'sr-pk', type: 'button', 'aria-label': k === '⌫' ? 'Delete' : (k === '/' ? 'Fraction line' : (k === ':' ? 'Colon' : k)) }, k);
+        b.addEventListener('click', function () { inp.value = k === '⌫' ? inp.value.slice(0, -1) : inp.value + k; inp.dispatchEvent(new Event('input')); });
+        pad.appendChild(b);
+      });
+      inp._pad = pad;
+    }
+    if (neg && mode === 'decimal') {
+      var m = h('button', { class: 'sr-btn sr-minus', type: 'button', 'aria-label': 'Minus sign: below zero' }, '−');
+      m.addEventListener('click', function () { var v = inp.value.replace(/^[−-]/, ''), had = v !== inp.value; inp.value = had ? v : '−' + v; inp.focus(); inp.dispatchEvent(new Event('input')); });
+      inp._minus = m;
+    }
+    return inp;
   }
 
   var PLAN_HELP = {
@@ -927,7 +958,7 @@
     var useSteps = stage === 4 && qs.steps.length > 0;
     if (useSteps) {
       qs.steps.forEach(function (s, i) {
-        var inp = mkInput(s, '?'); stepInputs.push(inp);
+        var inp = mkInput(s, '?', negOK(qs.tpl)); stepInputs.push(inp);
         act.appendChild(h('div', { class: 'sr-step' }, h('label', null, (i + 1) + '. ' + s.q), affix(s, inp)));
       });
     }
@@ -936,7 +967,7 @@
       act.appendChild(h('label', { class: 'sr-label' }, 'Your working'));
       act.appendChild(work);
     }
-    var fin = mkInput(q, 'Answer');
+    var fin = mkInput(q, 'Answer', negOK(qs.tpl));
     act.appendChild(h('label', { class: 'sr-label' }, useSteps ? 'Final answer' : 'Your answer'));
     act.appendChild(affix(q, fin));
     var go = rope(h('button', { class: 'sr-btn sr-primary', type: 'button' }, 'Check'), { red: true });

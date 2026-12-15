@@ -203,13 +203,23 @@
         if (items) { q = items[done].q; label = items[done].label; okMsg = 'Check passed.'; }
         else { var kind = sc.kinds[done]; q = D().make(kind, D().level(tier), SR.rng((Math.random() * 4294967295) >>> 0)); label = D().KINDS[kind].label; okMsg = D().KINDS[kind].ok; }
         if (env.debug) SR.mission._cur.q = q;
-        var inp = h('input', { class: 'sr-input sr-minput', type: 'text', inputmode: q.type === 'time' ? 'text' : 'decimal', autocomplete: 'off', 'aria-label': 'Your answer', placeholder: q.type === 'time' ? '14:35' : '' });
+        var inp = h('input', { class: 'sr-input sr-minput', type: 'text', inputmode: (q.type === 'time' || q.type === 'frac') ? 'none' : 'decimal', autocomplete: 'off', 'aria-label': 'Your answer', placeholder: q.type === 'time' ? '14:35' : '' });
         var fb = h('div', { class: 'sr-mfb', 'aria-live': 'polite' });
         var go = h('button', { class: 'sr-btn sr-primary', type: 'button' }, 'Check');
         var hint = h('button', { class: 'sr-btn sr-ask', type: 'button' }, hintsLeft > 0 ? 'Ask Wren · ' + hintsLeft + ' free' : 'Ask Wren · −15 hull');
         card.appendChild(h('p', { class: 'sr-kicker' }, label + '  ·  ' + (done + 1) + ' of ' + need));
         card.appendChild(h('p', { class: 'sr-mq' }, q.text));
         card.appendChild(h('div', { class: 'sr-mans' }, q.prefix ? h('span', { class: 'sr-msuf' }, q.prefix) : null, inp, h('span', { class: 'sr-msuf' }, q.suffix ? q.suffix.trim() : '')));
+        if (q.type === 'time' || q.type === 'frac') {
+          /* the phone number pad has no colon or fraction line, so these answers get their own keys */
+          var mpad = h('div', { class: 'sr-fpad sr-mfpad' });
+          ['1', '2', '3', '4', '5', '6', '7', '8', '9', q.type === 'frac' ? '/' : ':', '0', '⌫'].forEach(function (k) {
+            var kb = h('button', { class: 'sr-pk', type: 'button', 'aria-label': k === '⌫' ? 'Delete' : k }, k);
+            kb.addEventListener('click', function () { inp.value = k === '⌫' ? inp.value.slice(0, -1) : inp.value + k; });
+            mpad.appendChild(kb);
+          });
+          card.appendChild(mpad);
+        }
         card.appendChild(h('div', { class: 'sr-mbtns' }, go, hint)); card.appendChild(fb);
         hint.addEventListener('click', function () {
           if (answered) return; ms.hints++;

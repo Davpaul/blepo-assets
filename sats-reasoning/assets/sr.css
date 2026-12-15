@@ -618,3 +618,7 @@ html.sr-msn-on .sr-frame { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .sr-hud *, .sr-hud { animation: none !important; } .sr-alert, .sr-alert-b { animation: none; } .sr-cl.cur { animation: none; } .sr-sweep { animation: none; } .sr-tminus.last { animation: none; } }
 
 .sr-nb-canvas.erasing{cursor:cell}
+
+.sr-minus { min-width: 44px; padding: 8px 12px; font-size: 1.2rem; line-height: 1; }
+
+.sr-ansbox { display: block; } .sr-fpad { background: #2a2a2a; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin: 10px 0 4px; max-width: 320px; } .sr-fpad .sr-pk { min-height: 48px; font-size: 1.25rem; }
