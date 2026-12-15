@@ -25,8 +25,8 @@ const srv = http.createServer((q, r) => { const f = q.url.split('?')[0] === '/' 
   const msg = await pg.locator('.sr-flight-msg.on').innerText();
   await pg.click('.sr-flight-msg.on .sr-btn');
   await pg.waitForSelector('.sr-tiles', { timeout: 6000 });
-  const sim = await pg.evaluate(() => window.SR_DEBUG().S.game.sim);
+  const sim = await pg.evaluate(() => Object.assign({ credits: window.SR_DEBUG().S.game.credits }, window.SR_DEBUG().S.game.sim));
   console.log('end panel:', JSON.stringify(msg.replace(/\s+/g, ' ')), '| sim saved:', JSON.stringify(sim), '| errors:', errs.length ? errs : 'none');
   await b.close(); srv.close();
-  process.exit(sim && sim.runs === 1 && /Score/.test(msg) && !errs.length ? 0 : 1);
+  process.exit(sim && sim.runs === 1 && sim.credits > 0 && /space credits/.test(msg) && /Score/.test(msg) && !errs.length ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(1); });

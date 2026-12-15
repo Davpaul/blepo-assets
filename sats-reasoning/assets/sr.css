@@ -472,7 +472,8 @@ body.sr-sheeted .sr-notebook { display: none; }
 html.sr-msn-on .sr-frame { opacity: 0; }
 .sr-app.sr-full.sr-msn { --ice: #e8eef5; --steel: #8a97a8; --hair: rgba(232,238,245,.18); --ink: #e8eef5; --ink-2: #c8d1dc; --muted: #8a97a8; }
 .sr-app.sr-full.sr-msn > * { max-width: 560px; }
-.sr-msn .sr-msc { padding: 58px 26px 90px; }
+.sr-app.sr-full.sr-msn { top: 46px; }
+.sr-msn .sr-msc { padding: 12px 26px 90px; }
 .sr-msn ::selection { background: var(--red); color: #fff; }
 
 /* the fake instruments in the margins */
@@ -625,3 +626,43 @@ html.sr-msn-on .sr-frame { opacity: 0; }
 
 .sr-nref { font: inherit; background: none; border: 0; border-bottom: 1px dashed currentColor; color: inherit; cursor: pointer; padding: 6px 4px; min-height: 32px; }
 .sr-simres { text-align: center; padding: 30px 0; } .sr-simres .sr-mq { font-size: 1.4rem; margin: 10px 0; } .sr-simcard .sr-btn { margin-top: 6px; }
+/* flight extras: the nova bomb button, what the lesson armed, credits earned */
+.sr-nova { display: none; position: absolute; right: 10px; bottom: 10px; z-index: 2; min-width: 84px; min-height: 44px; padding: 10px 14px; font: 600 .68rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #fff; background: rgba(225,6,0,.22); border: 1px solid #e10600; border-radius: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sr-nova.on { display: block; }
+.sr-nova:active { background: rgba(225,6,0,.5); }
+.sr-fkit { color: #7fd6ff; font-size: .9rem; }
+.sr-fcred { color: #f1c14b; font: 600 .9rem/1.2 var(--mono); letter-spacing: .06em; }
+/* the hangar */
+.sr-hangar .sr-mrow { gap: 12px; }
+.sr-hcred { font: 600 .68rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #f1c14b; }
+.sr-hbay { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: center; margin: 10px 0 6px; }
+.sr-hprev { width: 100%; max-width: 320px; aspect-ratio: 1; margin: 0 auto; display: block; border: 1px solid rgba(232,238,245,.14); }
+.sr-hside2 { text-align: center; }
+.sr-hpname { font: 500 1.15rem/1.2 var(--sans, inherit); letter-spacing: .06em; text-transform: uppercase; color: #e8eef5; margin: 0 0 10px; }
+.sr-hact { min-width: 170px; }
+.sr-hact:disabled { opacity: .55; }
+.sr-hpop { animation: sr-hpop .45s ease-out; }
+@keyframes sr-hpop { 0% { transform: scale(1); } 40% { transform: scale(1.08); } 100% { transform: scale(1); } }
+.sr-hwhy { margin: 8px 0 0; min-height: 1.2em; }
+.sr-htabs { display: flex; gap: 2px; overflow-x: auto; -webkit-overflow-scrolling: touch; border-bottom: 1px solid rgba(232,238,245,.14); margin: 14px 0 12px; scrollbar-width: none; }
+.sr-htabs::-webkit-scrollbar { display: none; }
+.sr-htab { flex: none; font: 500 .66rem/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: #8a97a8; background: none; border: 0; border-bottom: 2px solid transparent; padding: 12px 10px; min-height: 44px; cursor: pointer; }
+.sr-htab.on { color: #fff; border-bottom-color: #e10600; }
+.sr-hgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.sr-hitem { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px 8px; background: rgba(232,238,245,.03); border: 1px solid rgba(232,238,245,.14); color: #e8eef5; cursor: pointer; font: inherit; border-radius: 0; }
+.sr-hitem.sel { border-color: #e8eef5; background: rgba(232,238,245,.08); }
+.sr-hitem.on::after { content: ''; position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; background: #e10600; }
+.sr-hitem.dear .sr-hpic { opacity: .55; }
+.sr-hpic svg { display: block; }
+.sr-hsw { position: absolute; top: 6px; left: 6px; width: 12px; height: 12px; border: 1px solid rgba(232,238,245,.5); }
+.sr-hin { font-size: .78rem; text-align: center; line-height: 1.2; }
+.sr-hst { font: 500 .6rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: #8a97a8; }
+.sr-hitem.on .sr-hst { color: #e10600; }
+.sr-hfoot { margin-top: 16px; }
+@media (min-width: 760px) { .sr-hbay { grid-template-columns: 1.2fr 1fr; } .sr-hside2 { text-align: left; } }
+/* the simulator card at the end of a lesson */
+.sr-kit { display: grid; gap: 6px; margin: 10px 0; }
+.sr-kit p { margin: 0; display: flex; justify-content: space-between; gap: 10px; font-size: .9rem; }
+.sr-kit .got { color: var(--ink); } .sr-kit .no { color: var(--muted); }
+.sr-kit small { font-family: var(--mono); font-size: .66rem; letter-spacing: .08em; color: var(--muted); text-align: right; }
+.sr-msn .sr-btn.sr-primary.sr-hact:disabled { background: rgba(232,238,245,.06); color: #8a97a8; }

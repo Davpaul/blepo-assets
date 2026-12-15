@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SATs Reasoning Practice
  * Description: Daily Year 6 maths reasoning practice for one learner. Adaptive questions, estimation, spot-the-facts warm-up, ntfy reminders and a parent dashboard. Use the shortcode [sats_reasoning].
- * Version: 1.5.16
+ * Version: 1.5.17
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('SRP_VER', '1.5.16');
+define('SRP_VER', '1.5.17');
 define('SRP_DB_VER', '2');
 define('SRP_DIR', plugin_dir_path(__FILE__));
 define('SRP_URL', plugin_dir_url(__FILE__));
@@ -208,7 +208,8 @@ function srp_register_assets() {
         'sr-puzzle'    => array('assets/sr-puzzle.js', array('sr-engine')),
         'sr-missions-data' => array('assets/sr-missions-data.js', array('sr-engine')),
         'sr-mission'   => array('assets/sr-mission.js', array('sr-engine', 'sr-flight', 'sr-roam', 'sr-puzzle', 'sr-missions-data')),
-        'sr-app'       => array('assets/sr-app.js', array('sr-engine', 'sr-templates', 'sr-templates2', 'sr-templates3', 'sr-templates4', 'sr-templates5', 'sr-papers', 'sr-types', 'sr-ui', 'sr-game', 'sr-custom', 'sr-tricks', 'sr-fx', 'sr-ink', 'sr-plan', 'sr-audio', 'sr-mission')),
+        'sr-hangar'    => array('assets/sr-hangar.js', array('sr-ship', 'sr-mission')),
+        'sr-app'       => array('assets/sr-app.js', array('sr-engine', 'sr-templates', 'sr-templates2', 'sr-templates3', 'sr-templates4', 'sr-templates5', 'sr-papers', 'sr-types', 'sr-ui', 'sr-game', 'sr-custom', 'sr-tricks', 'sr-fx', 'sr-ink', 'sr-plan', 'sr-audio', 'sr-mission', 'sr-hangar')),
         'sr-admin'     => array('assets/sr-admin.js', array('sr-engine', 'sr-templates', 'sr-templates2', 'sr-templates3', 'sr-templates4', 'sr-templates5', 'sr-papers', 'sr-types', 'sr-tricks', 'sr-game', 'sr-custom')),
     );
     foreach ($files as $h => $f) {

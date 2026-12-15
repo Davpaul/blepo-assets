@@ -62,7 +62,7 @@ Answers live in two database tables (`srp_attempts`, `srp_mastery`). Replace the
 node tests/generate.test.js     # generates 400 questions per family and checks answers, options and text
 node tests/catalogue.js         # rebuilds docs/question-catalogue.md
 ```
-`tests/e2e.js`, `tests/e2e-lock.js`, `tests/e2e-formats.js`, `tests/e2e-typed.js` and `tests/admin-smoke.js` drive the app (with reduced motion; set `MOTION=1` for full motion), and `tests/visual.js` takes screenshots of the space layer. They run in a headless browser against a mock server and need Playwright.
+`tests/e2e.js`, `tests/e2e-lock.js`, `tests/e2e-formats.js`, `tests/e2e-typed.js`, `tests/e2e-sim.js`, `tests/e2e-hangar.js` and `tests/admin-smoke.js` drive the app (with reduced motion; set `MOTION=1` for full motion), and `tests/visual.js` takes screenshots of the space layer. They run in a headless browser against a mock server and need Playwright.
 
 ## Graduation missions (1.4.0, redesigned in 1.5.0)
 
@@ -74,10 +74,19 @@ Mastering a tier does not open the next one on its own. A full-screen alert brea
 * **Free roam.** Three times per mission he flies the scout across an open field toward a named gate. Drag to fly (the nose follows the finger, further away means more thrust), hold FIRE to break rocks, which split and leave ore. Scan beacons by hovering beside them for a hint or a shield. Nothing here can be failed: rocks only bounce the ship.
 * **Maths consoles.** Two small consoles and a final two, one level above the tier (tier 1 meets two-digit multiplying, tier 4 meets ratio and mean). Scanning a distance, time to impact, lifting cargo, repairs, power, helm angles, escape pods. A wrong answer costs hull, shows the working, and gives a fresh question. Three wrong answers overheat the console, which restarts with new numbers.
 * **Systems check.** Before the last console, five questions from five different topics, drawn from the typed practice families of every tier up to one above the mission and weighted toward the top two tiers. This is where each mission tests the syllabus so far, not just the tier.
-* **Arcade flights.** Two scout runs with the same ship, rocks, drone crabs and (from tier 3) a boss rock. Drag to steer, the ship fires by itself. Losing is allowed. Each loss adds a shield, and after three the rocks slow down.
+* **Arcade flights.** Two scout runs in waves: a rock field, then a drone squadron flying in formation, then (from tier 3) crossfire or a meteor storm, and on the second run a boss core with two phases. Drag to steer, the ship fires by itself. Quick kills build a combo up to times four. A console cleared with no wrong answers arms spread shot and two nova bombs for the next run; one or two wrong answers still earn one nova. Losing is allowed. Each loss adds a shield, and after three the rocks slow down.
 * **Puzzles.** A fuse board (fill a 3 by 3 grid so every row and column hits its target; any board that adds up is accepted) and a reactor code (find the rule in a sequence and key in the next three terms).
 * **Checkpoints.** Every scene saves. "Save and leave" puts an Incoming banner on the home screen that picks up where he stopped.
 * **The gate.** Clearing the mission opens the next tier. Untick "Graduation missions gate the tiers" in the settings to let mastery alone open tiers again.
+
+## Time in the simulator, space credits and the hangar (1.5.16, 1.5.17)
+
+After each lesson the summary offers one short flight. It never touches mastery, money or the daily goal, it is offered once per lesson, and there is no fly-again button.
+
+* **Levels.** The simulator has eight levels. Each is a few waves (rock field, drones, crossfire, meteor storm) and from level 3 a boss core that switches to a spiral attack at half health and calls in drones. A win moves him up a level. The best score is kept.
+* **Power-ups come from the lesson.** Spread shot for three clean answers (right, no hint, not "don't know"), rapid fire for five clean answers inside the time, an extra shield at four clean and another at eight, and one nova bomb for each clean answer he marked Certain, up to three. The summary card lists what he has earned and what the rest need, before he flies.
+* **Space credits.** A flight pays its score divided by ten, five for each gold chip picked up, forty for breaking the core and ten for a win. A graduation mission pays 100 plus 50 per tier the first time it is cleared.
+* **Hangar.** A tile on the home screen opens the ship builder. Seven parts to change: frame (5), wings (6), engines (4), paint (9), trim (7), exhaust (5) and decal (6). The first of each is free; the rest cost 30 to 450 credits. A part is bought once and can be swapped back any time. Every part is a look only, so a better lesson flies a stronger ship but a richer hangar never does. The fitted ship is used in the simulator, the missions and free roam.
 
 ## First visit taster (1.5.3)
 
@@ -90,5 +99,3 @@ All sound is synthesised in the browser, so there are no audio files. The music 
 ## Different routes to an answer
 
 In the plan builder (stages 1 and 2) the app checks where the plan lands, not how it is written. 7 × 4 then 50 − the line above, 50 − 7 × 4 in one line, and 4 × 7 first all pass. Any line of the plan may reach the answer. At "work it out" and "show your working" only the final answer is marked, so any method is fine. Stage 4 is the exception: it asks for particular intermediate values, so it follows one route by design.
-
-* **Time in the simulator.** After each lesson the summary offers one short flight (45 seconds, tier set by the missions he has passed). It is for fun: it never touches mastery, money or the daily goal, it is offered once per lesson, and there is no fly-again button. The best score is kept.

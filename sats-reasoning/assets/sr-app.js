@@ -555,6 +555,7 @@
           done.length ? h('p', { class: 'sr-label' }, 'Cleared') : null,
           done.map(function (d) { return h('p', { class: 'sr-sub' }, '✓ ' + d.title); })));
       }, weak.length ? 'hot' : ''),
+      SR.hangar ? tile('Hangar', String(g.credits || 0), 'credits', openHangar, 'sr-hangtile') : null,
       tile('Space fact', String(Math.round((g.n || 0) / SR.game.PER * 100)), '%', factSheet),
       tile('Difficulty', 'Tier ' + tp.tier, '', function (el) {
         var tiers = [1, 2, 3, 4, 5].map(function (t) {
@@ -1072,7 +1073,7 @@
       S.stats.today = (S.stats.today || 0) + 1;
       var hs = S.stats.history, t = hs && hs[hs.length - 1];
       if (t) { t.n++; if (rewarded) t.ok++; t.met = t.ok >= (S.settings.daily_goal || 20); }
-      sess.results.push({ title: tpl.title, correct: res.correct, dk: !!res.dk, inTime: res.inTime, secs: secs });
+      sess.results.push({ title: tpl.title, correct: res.correct, dk: !!res.dk, inTime: res.inTime, secs: secs, hinted: !!res.hinted, conf: res.conf || 0 });
       saveAttempt({
         tid: tid, mastery: st, game: S.game, level: SR.levelFor(S.game.xp).level,
         attempt: { tid: tid, topic: tpl.topic, stage: qs.stage, seed: q.seed, correct: res.correct ? 1 : 0, in_time: res.inTime ? 1 : 0,
@@ -1233,15 +1234,26 @@
   }
   function simCard() {
     if (!SR.mission || !SR.mission.sim || !SR.flight || S.lock || !sess || !sess.results.length) return null;
+    var kit = SR.flight.loadout(sess.results), lvl = (S.game.sim && S.game.sim.level) || 1;
     var btn = rope(h('button', { class: 'sr-btn sr-primary', type: 'button' }, 'Start the simulator'), { red: true });
-    var card = h('section', { class: 'sr-card sr-simcard' }, h('p', { class: 'sr-label' }, 'Time in the simulator'),
-      h('p', null, 'One short flight, just for fun. Nothing here changes your levels.'), btn);
+    var rows = SR.flight.POWERS.map(function (p) {
+      var v = kit[p.k], got = !!v;
+      return h('p', { class: got ? 'got' : 'no' }, h('span', null, (got ? '✓ ' : '· ') + p.name + (p.k === 'nova' && v ? ' ×' + v : (p.k === 'shield' && v ? ' +' + v : ''))), h('small', null, got ? 'earned' : p.how));
+    });
+    var card = h('section', { class: 'sr-card sr-simcard' }, h('p', { class: 'sr-label' }, 'Time in the simulator · level ' + lvl),
+      h('p', null, 'One flight, just for fun. Your score earns space credits for the hangar. What this lesson armed you with:'),
+      h('div', { class: 'sr-kit' }, rows), btn);
     btn.addEventListener('click', function () {
       btn.disabled = true; clearInterval(timer);
-      var e = missionEnv(simTier()); e.exit = home;
+      var e = missionEnv(simTier()); e.exit = home; e.loadout = kit;
       SR.mission.sim(e);
     });
     return card;
+  }
+  function openHangar() {
+    if (!SR.hangar) return;
+    clearInterval(timer);
+    SR.hangar.open({ h: h, S: S, root: root, mount: mount, save: saveGame, calm: calm, exit: home });
   }
 
   /* ---------- summary ---------- */
@@ -1275,7 +1287,7 @@
     maybeSurprise(2600);
   }
 
-  if (cfg.debug) window.SR_DEBUG = function () { return { S: S, qs: qs, sess: sess }; };
+  if (cfg.debug) window.SR_DEBUG = function () { return { S: S, qs: qs, sess: sess, sim: function (kit) { var e = missionEnv(simTier()); e.exit = home; e.loadout = kit || {}; SR.mission.sim(e); } }; };
 
   /* ---------- boot ---------- */
   root.innerHTML = '';
@@ -1286,6 +1298,7 @@
   api('state').then(function (d) {
     S.settings = d.settings || {}; S.mastery = d.mastery || {}; S.custom = d.custom || []; S.stats = d.stats || {}; S.money = d.money || null;
     S.game = Object.assign(SR.game.fresh(), d.game || {});
+    if (SR.ship && SR.ship.setLook) SR.ship.setLook(S.game.ship);
     if (!S.game.open || Array.isArray(S.game.open)) S.game.open = {};
     S.help = (d.help || []).map(function (i) { i.saved = true; return i; });
     S.lock = d.lock ? Object.assign(d.lock, { sent: true }) : null;

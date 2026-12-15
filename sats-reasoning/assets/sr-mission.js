@@ -103,6 +103,13 @@
   function withHtml(el, markup) { el.innerHTML = markup; return el; }
   var INIT = { sys: '◆', rook: 'CR', tobbo: 'TB', sef: 'SF', wren: 'WR', dag: 'FD', mira: 'MR', you: 'YOU' };
 
+  /* the dark mission dress (starfield, HUD brackets, instrument columns) for screens outside a mission, like the hangar */
+  M.chrome = function (h, root, calm) {
+    var hud = buildHud(h, calm);
+    document.documentElement.classList.add('sr-msn-on'); root.classList.add('sr-msn');
+    return { stop: function () { document.documentElement.classList.remove('sr-msn-on'); root.classList.remove('sr-msn'); hud.stop(); } };
+  };
+
   /* ---------- time in the simulator: one short flight after a lesson, for fun, nothing riding on it ---------- */
   M.sim = function (env) {
     var h = env.h, S = env.S, root = env.root, hud = buildHud(h, env.calm), stopFn = null, over = false;
@@ -110,21 +117,25 @@
     document.documentElement.classList.add('sr-msn-on'); root.classList.add('sr-msn');
     if (SR.audio) SR.audio.mood('flight');
     function end() { if (over) return; over = true; if (stopFn) { try { stopFn(); } catch (e) { /* gone */ } } document.documentElement.classList.remove('sr-msn-on'); root.classList.remove('sr-msn'); hud.stop(); if (SR.audio) SR.audio.mood('calm'); env.exit(); }
-    var sim = S.game.sim = S.game.sim || { runs: 0, best: 0 };
-    var host = h('div', { class: 'sr-fhost' }), note = h('p', { class: 'sr-sub sr-fnote' }, sim.best ? 'Best so far: ' + sim.best + '.' : 'Drag to steer. The ship fires by itself.');
+    var sim = S.game.sim = Object.assign({ runs: 0, best: 0, level: 1 }, S.game.sim || {});
+    var kit = env.loadout || {}, F = SR.flight, cfg = Object.assign(F.simConfig(sim.level, tier), { h: h, title: 'Simulator · level ' + sim.level, sim: true, best: sim.best, loadout: kit, creditsFor: F.credits, god: !!env.god, fast: env.fastFlight || 1 });
+    var host = h('div', { class: 'sr-fhost' });
+    var note = h('p', { class: 'sr-sub sr-fnote' }, 'Level ' + sim.level + ' of 8: ' + cfg.waves.map(function (w) { return F.WAVE_NAMES[w.kind].toLowerCase(); }).join(', ') + (cfg.boss ? ', then the core' : '') + '.' + (sim.best ? ' Best score ' + sim.best + '.' : ''));
     var leave = h('button', { class: 'sr-mleave', type: 'button' }, 'Leave');
     leave.addEventListener('click', end);
     var node = h('div', { class: 'sr-wrap sr-msc sr-simwrap' },
-      h('div', { class: 'sr-mhead' }, h('div', { class: 'sr-mrow' }, withHtml(h('span', { class: 'sr-mship' }), SR.ship ? SR.ship.svg(24) : ''), h('span', { class: 'sr-mrank' }, 'Simulator'), leave),
+      h('div', { class: 'sr-mhead' }, h('div', { class: 'sr-mrow' }, withHtml(h('span', { class: 'sr-mship' }), SR.ship ? SR.ship.svg(24) : ''), h('span', { class: 'sr-mrank' }, 'Simulator · ' + (S.game.credits || 0) + ' credits'), leave),
         h('h2', { class: 'sr-mname' }, 'Time in the simulator')),
       host, note);
     env.mount(node, 'Simulator');
-    var cfg = Object.assign(SR.flight.config(tier, 1), { h: h, title: 'Simulator', sim: true, best: sim.best, seconds: 45, assist: false, bonusShield: 1, god: !!env.god, fast: env.fastFlight || 1 });
-    var inst = SR.flight.run(host, cfg, function (res) {
+    var inst = F.run(host, cfg, function (res) {
       inst.stop(); stopFn = null;
+      var got = F.credits(res);
       sim.runs++; if (res.score > sim.best) sim.best = res.score;
-      S.game.sim = sim; env.save();
-      if (env.debug) SR.mission._sim = { res: res };
+      if (res.win && sim.level < 8) sim.level++;
+      S.game.sim = sim; S.game.credits = (S.game.credits || 0) + got; S.game.creditsEarned = (S.game.creditsEarned || 0) + got;
+      env.save();
+      if (env.debug) SR.mission._sim = { res: res, credits: got };
       end();
     });
     stopFn = inst.stop;
@@ -297,7 +308,7 @@
       if (ms.bonus[sc.id] === undefined) { ms.bonus[sc.id] = ms.perks.shield; ms.perks.shield = 0; }
       function launch() {
         host.innerHTML = '';
-        var fails = ms.fails[sc.id] || 0, cfg = Object.assign(SR.flight.config(tier, sc.which), { h: h, title: sc.name, assist: fails >= 3, bonusShield: ms.bonus[sc.id] + Math.min(2, fails), god: !!env.god, fast: env.fastFlight || 1 });
+        var fails = ms.fails[sc.id] || 0, kit = { spread: ms.wrongs === 0 ? 1 : 0, nova: ms.wrongs === 0 ? 2 : (ms.wrongs <= 2 ? 1 : 0) }, cfg = Object.assign(SR.flight.config(tier, sc.which), { h: h, title: sc.name, loadout: kit, assist: fails >= 3, bonusShield: ms.bonus[sc.id] + Math.min(2, fails), god: !!env.god, fast: env.fastFlight || 1 });
         if (fails) note.textContent = 'Attempt ' + (fails + 1) + '. +' + Math.min(2, fails) + ' shield from Wren' + (fails >= 3 ? '. Assist is on: slower rocks.' : '.');
         var inst = SR.flight.run(host, cfg, function (res) {
           inst.stop();
@@ -344,13 +355,16 @@
         return show(sc, tn).then(function () { snd('unlock'); });
       }
       var up = tier < 5, newRank = up ? D().RANKS[tier] : 'Captain';
+      var paid = !(S.game.grad && S.game.grad[tier]), bonus = paid ? 100 + tier * 50 : 0;
       S.game.grad = S.game.grad || {}; S.game.grad[tier] = Date.now(); S.game.msn = null; S.game.msnSeen = S.game.msnSeen || {};
+      if (bonus) { S.game.credits = (S.game.credits || 0) + bonus; S.game.creditsEarned = (S.game.creditsEarned || 0) + bonus; }
       var node = h('div', { class: 'sr-wrap sr-msc' }, head(),
         h('p', { class: 'sr-kicker' }, 'Mission complete'),
         h('h2', { class: 'sr-type sr-keep' }, up ? 'Promoted to ' + newRank + '.' : 'Academy complete.'),
         h('section', { class: 'sr-card' },
           h('p', null, m.name + ' is done. ' + (up ? 'Tier ' + (tier + 1) + ' is open, and the next mission will find you when you are ready.' : 'You have mastered every tier.')),
-          h('p', { class: 'sr-sub' }, ms.wrongs + ' calculation' + (ms.wrongs === 1 ? '' : 's') + ' went wrong on the way, and each one showed how it works. ' + ms.hints + ' hint' + (ms.hints === 1 ? '' : 's') + ' used.')),
+          h('p', { class: 'sr-sub' }, ms.wrongs + ' calculation' + (ms.wrongs === 1 ? '' : 's') + ' went wrong on the way, and each one showed how it works. ' + ms.hints + ' hint' + (ms.hints === 1 ? '' : 's') + ' used.'),
+          bonus ? h('p', { class: 'sr-fcred' }, '+' + bonus + ' space credits for the hangar') : null),
         h('button', { class: 'sr-btn sr-primary', type: 'button', onclick: function () { end(); env.exit(); } }, 'Back to the ship'));
       env.save();
       show(sc, node).then(function () { snd('unlock'); });

@@ -79,6 +79,12 @@ Failure is kept cheap on purpose. Every scene is a checkpoint, a lost flight is 
 
 Sound is on by default after his first tap and can be switched off from the corner button. It is synthesised, original, and kept quiet enough to sit under a voice in the room.
 
+## Credits and power-ups (1.5.17)
+
+Power-ups in the simulator come only from how the lesson went, and only from the habits worth having: answering without a hint, inside the time, and being sure when right. Marking Certain on a right answer earns a nova bomb, so honest confidence pays and guessing Certain on a wrong one earns nothing. The card shows what is still to earn before he flies, which makes the link visible.
+
+Credits buy looks, not strength. If parts made the ship stronger, flying well would matter more than answering well, and the incentive would point the wrong way. Credits come from the flight score and the missions, so the hangar rewards turning up and finishing. There is still one flight per lesson, so the arcade cannot crowd out the maths.
+
 ## Pace to the tests (1.5.0 estimate)
 
 A tier opens when 85 percent of its families reach stage 4, and each tier then needs its mission. The families per tier are 11, 53, 79, 34 and 2, so tier 3 is the long one. A simulation using the real engine (the same question picker, stage rules and tier gate; a child who answers 82 to 95 percent right at tier 1 falling to 62 to 74 percent at tier 4; five practice days a week; arithmetic mixed in) gives these median dates from 14 December 2026:

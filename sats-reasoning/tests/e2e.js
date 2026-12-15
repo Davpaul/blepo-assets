@@ -88,8 +88,9 @@ async function buildPlan(page, wrong) {
       continue;
     }
     if (i === 0) { // answering without saying how sure must be blocked
+      if (!(await page.locator('.sr-planner').count())) await page.locator('.sr-input').first().fill(String(info.plain != null ? info.plain : info.ans)).catch(() => {});
       await page.locator('button:text-matches("^Check")').first().click().catch(() => {});
-      if (!(await page.locator('text=First say how sure you are.').count())) throw new Error('confidence gate missing');
+      if (!(await page.locator('text=First say how sure you are.').count())) { await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/gate.png' }); throw new Error('confidence gate missing: ' + JSON.stringify(info)); };
     }
     await page.click('button:text-is("Certain")');
     const planning = await page.locator('.sr-planner').count();
@@ -106,7 +107,7 @@ async function buildPlan(page, wrong) {
       if (!wrong && !(await page.locator('text=/That plan works|It works out at|Correct/').count())) {
         await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/plan-fail.png' });
         const dbg = await page.evaluate(() => { const d = window.SR_DEBUG(); return JSON.stringify({ text: d.qs.q.text, ans: d.qs.q.answer, lines: d.qs.builder.lines(), qn: SR.plan.questionNumbers(d.qs.q) }); });
-        throw new Error('a right plan was not accepted: ' + info.title + ' ' + (await page.locator('.sr-plan-note').innerText()) + ' ' + dbg);
+        throw new Error('a right plan was not accepted: ' + info.title + ' ' + (await page.locator('.sr-plan-note').first().innerText({timeout: 2000}).catch(() => '(no note)')) + ' ' + dbg);
       }
     }
     if (info.stage >= 2 || !planning) {
@@ -117,10 +118,14 @@ async function buildPlan(page, wrong) {
       await inputs.nth(cnt - 1).fill(wrong ? '-1' : String(info.plain));
       await page.click('button:text-is("Check")');
       if (await page.locator('text=/Mine showed these steps|Mine says the same/').count()) await page.click('text=/Mine showed these steps|Mine says the same/');
+      if (await page.locator('text=/Have one more go/').count()) { // stage 1 typed questions allow a second try
+        await page.locator('.sr-input').last().fill('-2');
+        await page.click('button:text-is("Check")');
+      }
     }
     await page.waitForSelector('text=/Correct|Not quite|Time is up/');
     if (i === 1) await page.waitForTimeout(1100); await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/feedback.png' });
-    await page.click('button:text-matches("Next question|Finish the lesson")');
+    await page.click('button:text-matches("Next question|Finish the lesson")', {timeout: 8000}).catch(async e => { await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/nonext.png', fullPage: true }); console.log('NONEXT', JSON.stringify(info), wrong, (await page.locator('body').innerText()).slice(0, 900)); throw e; });
   }
   await page.waitForSelector('h2[aria-label^="Lesson"]', {timeout: 5000}).catch(async e => { await page.waitForTimeout(1100); await page.screenshot({path:'/tmp/claude-0/s/750673217794/scratchpad/fail2.png'}); console.log('stuck:', seen.join(' | '), (await page.locator('body').innerText()).slice(0,500)); throw e; });
   await page.waitForTimeout(1100); await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/summary.png' });
