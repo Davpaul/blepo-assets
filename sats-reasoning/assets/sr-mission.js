@@ -103,6 +103,34 @@
   function withHtml(el, markup) { el.innerHTML = markup; return el; }
   var INIT = { sys: '◆', rook: 'CR', tobbo: 'TB', sef: 'SF', wren: 'WR', dag: 'FD', mira: 'MR', you: 'YOU' };
 
+  /* ---------- time in the simulator: one short flight after a lesson, for fun, nothing riding on it ---------- */
+  M.sim = function (env) {
+    var h = env.h, S = env.S, root = env.root, hud = buildHud(h, env.calm), stopFn = null, over = false;
+    var tier = Math.max(1, Math.min(5, env.tier || 1));
+    document.documentElement.classList.add('sr-msn-on'); root.classList.add('sr-msn');
+    if (SR.audio) SR.audio.mood('flight');
+    function end() { if (over) return; over = true; if (stopFn) { try { stopFn(); } catch (e) { /* gone */ } } document.documentElement.classList.remove('sr-msn-on'); root.classList.remove('sr-msn'); hud.stop(); if (SR.audio) SR.audio.mood('calm'); env.exit(); }
+    var sim = S.game.sim = S.game.sim || { runs: 0, best: 0 };
+    var host = h('div', { class: 'sr-fhost' }), note = h('p', { class: 'sr-sub sr-fnote' }, sim.best ? 'Best so far: ' + sim.best + '.' : 'Drag to steer. The ship fires by itself.');
+    var leave = h('button', { class: 'sr-mleave', type: 'button' }, 'Leave');
+    leave.addEventListener('click', end);
+    var node = h('div', { class: 'sr-wrap sr-msc sr-simwrap' },
+      h('div', { class: 'sr-mhead' }, h('div', { class: 'sr-mrow' }, withHtml(h('span', { class: 'sr-mship' }), SR.ship ? SR.ship.svg(24) : ''), h('span', { class: 'sr-mrank' }, 'Simulator'), leave),
+        h('h2', { class: 'sr-mname' }, 'Time in the simulator')),
+      host, note);
+    env.mount(node, 'Simulator');
+    var cfg = Object.assign(SR.flight.config(tier, 1), { h: h, title: 'Simulator', sim: true, best: sim.best, seconds: 45, assist: false, bonusShield: 1, god: !!env.god, fast: env.fastFlight || 1 });
+    var inst = SR.flight.run(host, cfg, function (res) {
+      inst.stop(); stopFn = null;
+      sim.runs++; if (res.score > sim.best) sim.best = res.score;
+      S.game.sim = sim; env.save();
+      if (env.debug) SR.mission._sim = { res: res };
+      end();
+    });
+    stopFn = inst.stop;
+    if (env.debug) SR.mission._simInst = inst;
+  };
+
   /* ---------- the mission ---------- */
   M.start = function (env) {
     var h = env.h, S = env.S, tier = env.tier, m = D().missions[tier], list = sceneList(tier), snd = function (n) { if (SR.audio) SR.audio.sfx(n); };

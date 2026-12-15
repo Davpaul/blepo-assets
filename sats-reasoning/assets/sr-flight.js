@@ -157,9 +157,14 @@
       if (over) return; over = true; running = false; cancelAnimationFrame(raf); draw();
       snd(win ? 'unlock' : 'fail');
       msg.classList.add('on'); msg.innerHTML = '';
-      msg.appendChild(h('p', { class: 'sr-kicker' }, win ? 'Clear' : 'Ship lost'));
-      msg.appendChild(h('p', null, win ? 'You made it through.' : 'The shield ran out. Nobody was hurt. Go again.'));
-      var go = h('button', { class: 'sr-btn sr-primary', type: 'button' }, win ? 'Carry on' : 'Retry from the checkpoint');
+      if (cfg.sim) {
+        msg.appendChild(h('p', { class: 'sr-kicker' }, win ? 'Simulation complete' : 'Simulated ship lost'));
+        msg.appendChild(h('p', null, 'Score ' + st.score + (st.score > (cfg.best || 0) ? '. A new best.' : '.') + (win ? ' Clean flying.' : ' No harm done. It was only the simulator.')));
+      } else {
+        msg.appendChild(h('p', { class: 'sr-kicker' }, win ? 'Clear' : 'Ship lost'));
+        msg.appendChild(h('p', null, win ? 'You made it through.' : 'The shield ran out. Nobody was hurt. Go again.'));
+      }
+      var go = h('button', { class: 'sr-btn sr-primary', type: 'button' }, cfg.sim ? 'Back to the ship' : (win ? 'Carry on' : 'Retry from the checkpoint'));
       go.addEventListener('click', function () { stop(); done({ win: win, score: st.score }); });
       msg.appendChild(go);
     }

@@ -90,3 +90,5 @@ All sound is synthesised in the browser, so there are no audio files. The music 
 ## Different routes to an answer
 
 In the plan builder (stages 1 and 2) the app checks where the plan lands, not how it is written. 7 × 4 then 50 − the line above, 50 − 7 × 4 in one line, and 4 × 7 first all pass. Any line of the plan may reach the answer. At "work it out" and "show your working" only the final answer is marked, so any method is fine. Stage 4 is the exception: it asks for particular intermediate values, so it follows one route by design.
+
+* **Time in the simulator.** After each lesson the summary offers one short flight (45 seconds, tier set by the missions he has passed). It is for fun: it never touches mastery, money or the daily goal, it is offered once per lesson, and there is no fly-again button. The best score is kept.

@@ -1225,6 +1225,25 @@
       fb), 'Warm-up');
   }
 
+  /* ---------- time in the simulator: a short flight offered once after each lesson ---------- */
+  function simTier() {
+    var g = S.game.grad || {}, top = 0, k;
+    for (k in g) if (g[k] && +k > top) top = +k;
+    return Math.max(1, Math.min(5, top + 1));
+  }
+  function simCard() {
+    if (!SR.mission || !SR.mission.sim || !SR.flight || S.lock || !sess || !sess.results.length) return null;
+    var btn = rope(h('button', { class: 'sr-btn sr-primary', type: 'button' }, 'Start the simulator'), { red: true });
+    var card = h('section', { class: 'sr-card sr-simcard' }, h('p', { class: 'sr-label' }, 'Time in the simulator'),
+      h('p', null, 'One short flight, just for fun. Nothing here changes your levels.'), btn);
+    btn.addEventListener('click', function () {
+      btn.disabled = true; clearInterval(timer);
+      var e = missionEnv(simTier()); e.exit = home;
+      SR.mission.sim(e);
+    });
+    return card;
+  }
+
   /* ---------- summary ---------- */
   function summary() {
     clearInterval(timer);
@@ -1250,6 +1269,7 @@
       downs.length ? h('section', { class: 'sr-card' }, h('p', { class: 'sr-label' }, 'Needs another go'), downs.map(function (c) { return h('p', null, c.title + ': back to ' + SR.STAGES[c.stage]); })) : null,
       h('section', { class: 'sr-card' }, h('p', { class: 'sr-label' }, 'Questions'),
         r.map(function (x) { return h('p', { class: 'sr-res' }, h('span', { class: x.correct ? 'sr-good' : 'sr-badt' }, x.dk ? 'Saved' : (x.correct ? 'Right' : 'Wrong')), ' ' + x.title); })),
+      simCard(),
       h('button', { class: 'sr-btn sr-primary', type: 'button', onclick: home }, 'Home')), S.help.length ? 'Lesson paused' : 'Lesson complete');
     saveGame();
     maybeSurprise(2600);

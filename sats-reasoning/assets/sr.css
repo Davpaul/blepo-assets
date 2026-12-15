@@ -624,3 +624,4 @@ html.sr-msn-on .sr-frame { opacity: 0; }
 .sr-ansbox { display: block; } .sr-fpad { background: #2a2a2a; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin: 10px 0 4px; max-width: 320px; } .sr-fpad .sr-pk { min-height: 48px; font-size: 1.25rem; }
 
 .sr-nref { font: inherit; background: none; border: 0; border-bottom: 1px dashed currentColor; color: inherit; cursor: pointer; padding: 6px 4px; min-height: 32px; }
+.sr-simres { text-align: center; padding: 30px 0; } .sr-simres .sr-mq { font-size: 1.4rem; margin: 10px 0; } .sr-simcard .sr-btn { margin-top: 6px; }
