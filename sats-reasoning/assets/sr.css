@@ -486,7 +486,7 @@ html.sr-msn-on .sr-frame { opacity: 0; }
 .sr-hside.l { left: 20px; } .sr-hside.r { right: 20px; }
 .sr-hradar { width: 100px; height: 100px; } .sr-hradar svg { width: 100%; height: 100%; }
 .sr-hbox > span { display: block; font-size: .5rem; letter-spacing: .24em; margin-bottom: 6px; border-top: 1px solid rgba(154,163,174,.4); padding-top: 6px; }
-.sr-bars { display: flex; gap: 2px; align-items: flex-end; height: 34px; } .sr-bars i { flex: 1; background: currentColor; opacity: .75; height: var(--h); animation: sr-bar var(--d) ease-in-out var(--o) infinite alternate; }
+.sr-hbox .sr-bars { display: flex; gap: 2px; align-items: flex-end; height: 34px; margin: 0; } .sr-hbox .sr-bars i { flex: 1; background: currentColor; opacity: .75; height: var(--h); animation: sr-bar var(--d) ease-in-out var(--o) infinite alternate; }
 @keyframes sr-bar { from { height: 12%; } to { height: var(--h); } }
 .sr-gauge, .sr-scope { display: block; width: 100%; height: auto; overflow: hidden; }
 .sr-needle { transform-origin: 40px 42px; animation: sr-needle var(--d) ease-in-out var(--o) infinite alternate; }
