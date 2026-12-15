@@ -108,9 +108,9 @@
   function build() {
     var wrap = el('div', 'sr-notebook'), pad = el('div', 'sr-nb-paper'), cv = el('canvas', 'sr-nb-canvas');
     var bar = el('div', 'sr-nb-bar'), title = el('span', 'sr-label', 'Working out');
-    var und = el('button', 'sr-link', 'Undo'), clr = el('button', 'sr-link', 'New page'), ers = el('button', 'sr-link', 'Eraser'), pen = el('button', 'sr-link on', 'White'), red = el('button', 'sr-link', 'Red'), shrink = el('button', 'sr-btn sr-primary', 'Shrink');
-    [und, clr, ers, pen, red, shrink].forEach(function (x) { x.type = 'button'; });
-    var tools = el('span', 'sr-nb-tools'); [pen, red, ers, und, clr].forEach(function (x) { tools.appendChild(x); });
+    var und = el('button', 'sr-link', 'Undo'), clr = el('button', 'sr-link', 'New page'), bk = el('button', 'sr-link', 'Back page'), fw = el('button', 'sr-link', 'Next page'), pg = el('span', 'sr-nb-pg', 'Page 1'), ers = el('button', 'sr-link', 'Eraser'), pen = el('button', 'sr-link on', 'White'), red = el('button', 'sr-link', 'Red'), shrink = el('button', 'sr-btn sr-primary', 'Shrink');
+    [und, clr, bk, fw, ers, pen, red, shrink].forEach(function (x) { x.type = 'button'; });
+    var tools = el('span', 'sr-nb-tools'); [pen, red, ers, und, bk, pg, fw, clr].forEach(function (x) { tools.appendChild(x); });
     bar.appendChild(title); bar.appendChild(tools); bar.appendChild(shrink);
     pad.appendChild(cv); wrap.appendChild(bar); wrap.appendChild(pad); wrap.appendChild(el('span', 'sr-nb-tag', 'Notes'));
     wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-label', 'Working-out notebook');
@@ -126,14 +126,29 @@
     function up(e) { if (e.pointerId !== id) return; id = null; if (!erasing) surf.end(); }
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     und.addEventListener('click', function () { surf.undo(); });
-    clr.addEventListener('click', function () { surf.clear(); col = INK; setTool('w'); });
+    /* pages: New page keeps the old one, Back page and Next page flip between them */
+    var pages = [[]], at = 0;
+    function show() {
+      surf.strokes = pages[at]; surf.redraw();
+      pg.textContent = 'Page ' + (at + 1) + (pages.length > 1 ? ' of ' + pages.length : '');
+      bk.disabled = at === 0; fw.disabled = at === pages.length - 1;
+    }
+    function flip(to) { pages[at] = surf.strokes; at = to; show(); }
+    bk.addEventListener('click', function () { if (at > 0) flip(at - 1); });
+    fw.addEventListener('click', function () { if (at < pages.length - 1) flip(at + 1); });
+    clr.addEventListener('click', function () {
+      pages[at] = surf.strokes;
+      if (!surf.strokes.length) return;                     /* a blank page is already a new page */
+      pages.splice(at + 1, 0, []); at++; col = INK; setTool('w'); show();
+    });
+    show();
     pen.addEventListener('click', function () { col = INK; setTool('w'); });
     ers.addEventListener('click', function () { setTool('e'); });
     red.addEventListener('click', function () { col = RED; setTool('r'); });
     shrink.addEventListener('click', function () { ink.shrink(); });
     wrap.addEventListener('click', function (e) { if (wrap.classList.contains('mini')) { e.stopPropagation(); ink.grow(); } }, true);
     document.body.appendChild(wrap);
-    return { wrap: wrap, cv: cv, pad: pad, surf: surf };
+    return { wrap: wrap, cv: cv, pad: pad, surf: surf, reset: function () { pages = [[]]; at = 0; surf.strokes = pages[0]; show(); } };
   }
   function sizeBook() {
     var r = book.pad.getBoundingClientRect();
@@ -162,8 +177,9 @@
     book.wrap.classList.remove('mini');
   };
   /* a fresh page for each question */
-  ink.closeBook = function () { if (book) { book.surf.clear(); book.wrap.classList.remove('open', 'mini'); } };
+  ink.closeBook = function () { if (book) { book.reset(); book.surf.clear(); book.wrap.classList.remove('open', 'mini'); } };
   ink.bookStrokes = function () { return book ? book.surf.strokes.length : 0; };
+  ink.bookPages = function () { return book ? book.wrap.querySelector('.sr-nb-pg').textContent : ''; };
   ink.bookOpen = function () { return !!(book && book.wrap.classList.contains('open')); };
   void host;
 })();

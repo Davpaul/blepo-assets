@@ -62,8 +62,12 @@ const srv = http.createServer((req, res) => {
   await pg.mouse.move(box.x + 100, box.y + 60); await pg.mouse.down(); await pg.mouse.move(box.x + 100, box.y + 70); await pg.mouse.up();
   const n1 = await n();
   await pg.click('.sr-nb-tools button:has-text("New page")');
-  const n0 = await n();
-  console.log('strokes', n2, '->', n1, '->', n0, errs.length ? errs : 'no errors');
+  const n0 = await n(), p2 = await pg.evaluate(() => SR.ink.bookPages());
+  await pg.click('.sr-nb-tools button:has-text("Back page")');
+  const nb = await n(), p1 = await pg.evaluate(() => SR.ink.bookPages());
+  await pg.click('.sr-nb-tools button:has-text("Next page")');
+  const nf = await n();
+  console.log('strokes', n2, '->', n1, '->', n0, '| back', nb, '| forward', nf, '|', p2, p1, errs.length ? errs : 'no errors');
   await b.close(); srv.close();
-  process.exit(n2 === 2 && n1 === 1 && n0 === 0 && !errs.length ? 0 : 1);
+  process.exit(n2 === 2 && n1 === 1 && n0 === 0 && nb === 1 && nf === 0 && p2 === 'Page 2 of 2' && p1 === 'Page 1 of 2' && !errs.length ? 0 : 1);
 })();

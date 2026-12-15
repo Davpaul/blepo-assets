@@ -70,7 +70,7 @@
 
   /* ---------- evaluating his plan ---------- */
   /* a line is a list of tokens: {k:'n', v, s, src}, {k:'op', v:'+'|'−'|'×'|'÷'|'of'}, {k:'(' }, {k:')'}, {k:'ref'}, {k:'%'}, {k:'round', v:'up'|'down'} */
-  function evalLine(toks, prev) {
+  function evalLine(toks, prev, values) {
     var i = 0, round = null;
     if (toks.length && toks[toks.length - 1].k === 'round') { round = toks[toks.length - 1].v; toks = toks.slice(0, -1); }
     function peek() { return toks[i]; }
@@ -79,7 +79,7 @@
       if (!t) throw new Error('end');
       var v;
       if (t.k === 'n') v = t.v;
-      else if (t.k === 'ref') { if (prev === null) throw new Error('ref'); v = prev; }
+      else if (t.k === 'ref') { var rv = t.n !== undefined && values ? values[t.n] : prev; if (rv === null || rv === undefined) throw new Error('ref'); v = rv; }
       else if (t.k === '(') { v = expr(); if (!toks[i] || toks[i].k !== ')') throw new Error('paren'); i++; }
       else if (t.k === 'op' && t.v === '−') v = -atom();
       else throw new Error('atom');
@@ -110,7 +110,7 @@
     lines = lines.filter(function (l) { return l.length; });
     if (!lines.length) return { problem: 'empty' };
     for (var j = 0; j < lines.length; j++) {
-      try { prev = evalLine(lines[j], prev); values.push(prev); } catch (e) { return { problem: e.message === 'ref' ? 'ref' : 'unfinished', line: j }; }
+      try { prev = evalLine(lines[j], prev, values); values.push(prev); } catch (e) { return { problem: e.message === 'ref' ? 'ref' : 'unfinished', line: j }; }
     }
     return { value: prev, values: values };
   };
@@ -151,7 +151,7 @@
   P.text = function (lines) {
     return lines.filter(function (l) { return l.length; }).map(function (l) {
       return l.map(function (t) {
-        if (t.k === 'n') return t.s; if (t.k === 'ref') return '[line above]'; if (t.k === 'round') return '→ round ' + t.v;
+        if (t.k === 'n') return t.s; if (t.k === 'ref') return t.n !== undefined ? '[line ' + (t.n + 1) + ']' : '[line above]'; if (t.k === 'round') return '→ round ' + t.v;
         if (t.k === '%') return '%'; return t.k === 'op' ? t.v : t.k;
       }).join(' ').replace(/\( /g, '(').replace(/ \)/g, ')').replace(/ %/g, '%');
     }).join('  then  ');
@@ -184,14 +184,23 @@
     function flash(t) { note.textContent = t; note.classList.remove('on'); void note.offsetWidth; note.classList.add('on'); }
     function key(label, fn, cls) { var b = h('button', { class: 'sr-pk ' + (cls || ''), type: 'button' }, label); b.addEventListener('click', function () { note.textContent = ''; fn(); }); return b; }
     function op(v) { return function () { var l = cur(); var last = l[l.length - 1]; if (!last && v !== '−') return flash('Start with a number.'); if (last && last.k === 'op' && v !== '−') { l.pop(); } pushTok({ k: 'op', v: v }); }; }
+    /* the answer of any earlier line can be used again: tap its number, or use line ↑ for the one just above */
+    function useLine(ix) {
+      var l = cur(), last = l[l.length - 1];
+      if (last && (last.k === 'n' || last.k === ')' || last.k === 'ref' || last.k === '%')) return flash('Add a sign first.');
+      pushTok({ k: 'ref', n: ix === lines.length - 2 ? undefined : ix });
+    }
     function draw() {
       tape.innerHTML = '';
       lines.forEach(function (l, i) {
-        var row = h('div', { class: 'sr-tline' + (i === lines.length - 1 ? ' now' : '') }, h('span', { class: 'sr-n' }, (i < 9 ? '0' : '') + (i + 1)));
+        var done = i < lines.length - 1 && l.length > 0, lab = (i < 9 ? '0' : '') + (i + 1);
+        var nEl = done ? h('button', { class: 'sr-n sr-nref', type: 'button', 'aria-label': 'Use the answer of line ' + (i + 1) }, lab) : h('span', { class: 'sr-n' }, lab);
+        if (done) nEl.addEventListener('click', (function (ix) { return function () { useLine(ix); }; })(i));
+        var row = h('div', { class: 'sr-tline' + (i === lines.length - 1 ? ' now' : '') }, nEl);
         var body = h('span', { class: 'sr-tbody' });
         l.forEach(function (t) {
           if (t.k === 'n') body.appendChild(h('span', { class: 'sr-tk-n' + (t.src === 'q' ? ' q' : '') }, rich(t.s)));
-          else if (t.k === 'ref') body.appendChild(h('span', { class: 'sr-tk-ref' }, 'line ' + i));
+          else if (t.k === 'ref') body.appendChild(h('span', { class: 'sr-tk-ref' }, 'line ' + (t.n !== undefined ? t.n + 1 : i)));
           else if (t.k === 'round') body.appendChild(h('span', { class: 'sr-tk-ref' }, 'round ' + t.v));
           else body.appendChild(h('span', { class: 'sr-tk-op' }, t.k === 'op' ? t.v : t.k));
         });
@@ -220,7 +229,7 @@
       h('ol', { class: 'sr-plan-how' },
         h('li', null, 'Tap the numbers you need in the question.'),
         h('li', null, 'Use the keys for signs and any other numbers, like 60 or 100.'),
-        h('li', null, 'Tap Then ↵ to start the next step. “line ↑” means the result of the line above.')),
+        h('li', null, 'Tap Then ↵ to start the next step. “line ↑” means the result of the line above. Tap an earlier line’s number to use its answer.')),
       tape, note, pad);
     return {
       el: el,
