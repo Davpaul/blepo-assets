@@ -1,0 +1,170 @@
+{
+  "_help": "ESP32 version. pin = GPIO number of the servo signal wire (null = no servo fitted, joint ignored). center_us = pulse at 0 deg, calibrate first. range_deg = servo travel for 500-2500 us. gear = servo degrees per joint degree. min/max = software limits. Set wifi ssid and password, or leave blank to run as an access point called Twist.",
+  "wifi": {
+    "ssid": "",
+    "password": ""
+  },
+  "update_hz": 50,
+  "neck_mix": true,
+  "start_relaxed": false,
+  "joints": {
+    "yaw": {
+      "center_us": 1500,
+      "range_deg": 180,
+      "min": -80,
+      "max": 80,
+      "speed": 120,
+      "invert": false,
+      "gear": 1.0,
+      "pin": 13
+    },
+    "lean_roll": {
+      "center_us": 1500,
+      "range_deg": 180,
+      "min": -22,
+      "max": 22,
+      "speed": 60,
+      "invert": false,
+      "gear": 1.0,
+      "pin": null
+    },
+    "lean_pitch": {
+      "center_us": 1500,
+      "range_deg": 180,
+      "min": -22,
+      "max": 22,
+      "speed": 60,
+      "invert": false,
+      "gear": 1.0,
+      "pin": 14
+    },
+    "head_yaw": {
+      "center_us": 1500,
+      "range_deg": 180,
+      "min": -80,
+      "max": 80,
+      "speed": 240,
+      "invert": false,
+      "gear": 1.0,
+      "pin": 16
+    },
+    "head_roll": {
+      "center_us": 1500,
+      "range_deg": 180,
+      "min": -25,
+      "max": 25,
+      "speed": 180,
+      "invert": false,
+      "gear": 1.95,
+      "pin": 17
+    },
+    "head_pitch": {
+      "center_us": 1500,
+      "range_deg": 180,
+      "min": -28,
+      "max": 28,
+      "speed": 180,
+      "invert": false,
+      "gear": 1.95,
+      "pin": 18
+    },
+    "jaw": {
+      "center_us": 1500,
+      "range_deg": 180,
+      "min": -3,
+      "max": 40,
+      "speed": 600,
+      "invert": false,
+      "gear": 1.5,
+      "pin": 19
+    },
+    "pan_l": {
+      "center_us": 1500,
+      "range_deg": 180,
+      "min": -80,
+      "max": 80,
+      "speed": 200,
+      "invert": false,
+      "gear": 1.0,
+      "pin": 21
+    },
+    "tilt_l": {
+      "center_us": 1500,
+      "range_deg": 180,
+      "min": -48,
+      "max": 48,
+      "speed": 200,
+      "invert": false,
+      "gear": 1.0,
+      "pin": 22
+    },
+    "ext_l": {
+      "center_us": 1500,
+      "range_deg": 180,
+      "min": -70,
+      "max": 90,
+      "speed": 300,
+      "invert": false,
+      "gear": 1.0,
+      "pin": 23
+    },
+    "pan_r": {
+      "center_us": 1500,
+      "range_deg": 180,
+      "min": -80,
+      "max": 80,
+      "speed": 200,
+      "invert": true,
+      "gear": 1.0,
+      "pin": 25
+    },
+    "tilt_r": {
+      "center_us": 1500,
+      "range_deg": 180,
+      "min": -48,
+      "max": 48,
+      "speed": 200,
+      "invert": false,
+      "gear": 1.0,
+      "pin": 26
+    },
+    "ext_r": {
+      "center_us": 1500,
+      "range_deg": 180,
+      "min": -70,
+      "max": 90,
+      "speed": 300,
+      "invert": false,
+      "gear": 1.0,
+      "pin": null
+    }
+  },
+  "poses": {
+    "home": {},
+    "look_left": {
+      "head_yaw": 50,
+      "yaw": 15
+    },
+    "look_right": {
+      "head_yaw": -50,
+      "yaw": -15
+    },
+    "curious": {
+      "head_roll": 18,
+      "head_pitch": 10,
+      "lean_pitch": 8
+    },
+    "wave": {
+      "tilt_r": 40,
+      "ext_r": 80,
+      "pan_r": 20
+    },
+    "shrug": {
+      "ext_l": 80,
+      "ext_r": 80,
+      "tilt_l": 30,
+      "tilt_r": 30,
+      "head_roll": 10
+    }
+  }
+}

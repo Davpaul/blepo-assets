@@ -1,0 +1,282 @@
+# Twist servo controller for an ESP32 (MicroPython). Drives the servos straight from the ESP32's PWM pins.
+# Web panel on http://twist.local or the IP address printed on the serial console.
+import json
+import math
+import time
+
+try:
+    import uasyncio as asyncio
+except ImportError:                      # lets the same file run under normal Python for testing
+    import asyncio
+from machine import Pin, PWM
+
+try:
+    import network
+except ImportError:
+    network = None
+
+CONFIG = 'config.json'
+
+
+def now_ms():
+    return time.ticks_ms() if hasattr(time, 'ticks_ms') else int(time.monotonic() * 1000)
+
+
+def rnd():
+    try:
+        import urandom
+        return urandom.getrandbits(16) / 65535.0
+    except ImportError:
+        import random
+        return random.random()
+
+
+class Rig:
+    """Named joints, calibration, limits, easing and the neck mixing. Same maths as the Pi version."""
+
+    def __init__(self, cfg):
+        self.cfg = cfg
+        self.joints = cfg['joints']
+        self.pos = {n: 0.0 for n in self.joints}
+        self.target = dict(self.pos)
+        self.direct = set()
+        self.enabled = not cfg.get('start_relaxed', False)
+        self.idle_on = False
+        self.pwm = {}
+        for n, j in self.joints.items():
+            if j.get('pin') is not None:
+                self.pwm[n] = PWM(Pin(j['pin']), freq=50)
+        self._release_all()
+
+    # ------------------------------------------------------------ maths
+    def clamp(self, name, deg):
+        j = self.joints[name]
+        return max(j['min'], min(j['max'], float(deg)))
+
+    def pulse(self, name, deg):
+        j = self.joints[name]
+        us_per_deg = 2000.0 / j['range_deg']
+        us = j['center_us'] + (-1 if j.get('invert') else 1) * deg * j.get('gear', 1.0) * us_per_deg
+        return max(500.0, min(2500.0, us))
+
+    def mechanism(self, pos):
+        """Angles the puppeteer thinks in -> angles the mechanism needs (nod and tilt share a turned head)."""
+        out = dict(pos)
+        if not self.cfg.get('neck_mix'):
+            return out
+        y, p, r = (math.radians(pos[k]) for k in ('head_yaw', 'head_pitch', 'head_roll'))
+        cy, sy, cp, sp, cr, sr = math.cos(y), math.sin(y), math.cos(p), math.sin(p), math.cos(r), math.sin(r)
+        r00, r01, r02 = cy * cr - sy * sp * sr, -sy * cp, cy * sr + sy * sp * cr
+        r12, r22 = sy * sr - cy * sp * cr, cp * cr
+        tilt = math.asin(max(-1.0, min(1.0, r02)))
+        nod = math.atan2(-r12, r22)
+        twist = math.atan2(-r01, r00)
+        for k, v in (('head_pitch', nod), ('head_roll', tilt), ('head_yaw', twist)):
+            out[k] = self.clamp(k, math.degrees(v))
+        return out
+
+    # ---------------------------------------------------------- control
+    def set(self, name, deg, direct=False):
+        if name not in self.joints:
+            raise KeyError(name)
+        self.target[name] = self.clamp(name, deg)
+        if direct:
+            self.direct.add(name)
+        else:
+            self.direct.discard(name)
+
+    def pose(self, values):
+        for n, v in values.items():
+            self.set(n, v)
+
+    def home(self):
+        self.pose({n: 0 for n in self.joints})
+
+    def _release_all(self):
+        for p in self.pwm.values():
+            p.duty_ns(0)
+
+    def relax(self):
+        self.enabled = False
+        self.idle_on = False
+        self._release_all()
+
+    def wake(self):
+        self.enabled = True
+
+    def step(self, dt):
+        for n, j in self.joints.items():
+            err = self.target[n] - self.pos[n]
+            if n in self.direct:
+                self.pos[n] = self.target[n]
+            else:
+                move = err * min(1.0, 8.0 * dt)
+                cap = j['speed'] * dt
+                self.pos[n] += max(-cap, min(cap, move))
+        if self.enabled:
+            out = self.mechanism(self.pos)
+            for n, p in self.pwm.items():
+                p.duty_ns(int(self.pulse(n, out[n]) * 1000))
+
+    def save(self):
+        with open(CONFIG, 'w') as f:
+            json.dump(self.cfg, f)
+
+
+# ------------------------------------------------------------------ idle
+async def idle_loop(rig):
+    t0 = now_ms()
+    nxt, look = 0.0, (0.0, 0.0, 0.0)
+    while True:
+        await asyncio.sleep(0.05)
+        if not rig.idle_on:
+            continue
+        t = (now_ms() - t0) / 1000.0
+        if t > nxt:
+            nxt = t + 2.0 + 4.0 * rnd()
+            look = (rnd() * 70 - 35, rnd() * 20 - 8, rnd() * 16 - 8)
+        for name, val in (('lean_pitch', 2.5 * math.sin(t * 1.3)), ('lean_roll', 1.5 * math.sin(t * 0.7)),
+                          ('head_yaw', look[0]), ('head_pitch', look[1] + 1.5 * math.sin(t * 1.3 + 1)),
+                          ('head_roll', look[2]), ('yaw', look[0] * 0.25)):
+            if name in rig.joints and name in rig.pwm:
+                rig.set(name, val)
+
+
+async def servo_loop(rig):
+    dt = 1.0 / rig.cfg.get('update_hz', 50)
+    last = now_ms()
+    while True:
+        await asyncio.sleep(dt)
+        t = now_ms()
+        rig.step(min(0.1, (t - last) / 1000.0))
+        last = t
+
+
+# ------------------------------------------------------------------ web
+async def send(writer, code, body, ctype='application/json'):
+    if not isinstance(body, bytes):
+        body = json.dumps(body).encode()
+    head = 'HTTP/1.0 %d OK\r\nContent-Type: %s\r\nContent-Length: %d\r\nConnection: close\r\n\r\n' % (code, ctype, len(body))
+    writer.write(head.encode())
+    writer.write(body)
+    await writer.drain()
+
+
+def state(rig):
+    return {'joints': {n: dict(j, present=n in rig.pwm, pos=round(rig.pos[n], 1), target=round(rig.target[n], 1))
+                       for n, j in rig.joints.items()},
+            'poses': sorted(rig.cfg['poses']), 'sounds': [], 'idle': rig.idle_on, 'enabled': rig.enabled}
+
+
+def route(rig, path, d):
+    if path == '/api/set':
+        rig.pose({k: v for k, v in d.items()})
+    elif path == '/api/pose':
+        rig.idle_on = False
+        if d['name'] == 'home':
+            rig.home()
+        else:
+            rig.pose(rig.cfg['poses'][d['name']])
+    elif path == '/api/save_pose':
+        rig.cfg['poses'][d['name']] = {k: round(v, 1) for k, v in rig.target.items() if abs(v) > 0.5}
+        rig.save()
+    elif path == '/api/idle':
+        rig.idle_on = bool(d['on'])
+    elif path == '/api/relax':
+        rig.relax()
+    elif path == '/api/wake':
+        rig.wake()
+    elif path == '/api/trim':
+        j = rig.joints[d['name']]
+        for k in ('center_us', 'min', 'max', 'invert'):
+            if k in d:
+                j[k] = d[k]
+        rig.set(d['name'], rig.target[d['name']])
+    elif path == '/api/save_config':
+        rig.save()
+    else:
+        raise KeyError(path)
+    return {'ok': True}
+
+
+def make_handler(rig):
+    async def handle(reader, writer):
+        try:
+            line = await reader.readline()
+            parts = line.decode().split()
+            if len(parts) < 2:
+                return
+            method, path = parts[0], parts[1].split('?')[0]
+            length = 0
+            while True:
+                h = await reader.readline()
+                if h in (b'\r\n', b'\n', b''):
+                    break
+                if h.lower().startswith(b'content-length:'):
+                    length = int(h.split(b':')[1])
+            body = await reader.readexactly(length) if length else b''
+            if method == 'GET' and path == '/':
+                with open('panel.html', 'rb') as f:
+                    await send(writer, 200, f.read(), 'text/html')
+            elif method == 'GET' and path == '/api/state':
+                await send(writer, 200, state(rig))
+            elif method == 'POST':
+                try:
+                    await send(writer, 200, route(rig, path, json.loads(body) if body else {}))
+                except Exception as e:
+                    await send(writer, 400, {'error': '%s: %s' % (type(e).__name__, e)})
+            else:
+                await send(writer, 404, {'error': 'not found'})
+        except Exception as e:
+            print('request error', e)
+        finally:
+            try:
+                writer.close()
+                if hasattr(writer, 'wait_closed'):
+                    await writer.wait_closed()
+            except Exception:
+                pass
+    return handle
+
+
+# ------------------------------------------------------------------ wifi
+def connect_wifi(cfg):
+    if network is None:
+        return None
+    w = cfg.get('wifi', {})
+    try:
+        network.hostname('twist')
+    except Exception:
+        pass
+    if w.get('ssid'):
+        sta = network.WLAN(network.STA_IF)
+        sta.active(True)
+        sta.connect(w['ssid'], w.get('password', ''))
+        for _ in range(30):
+            if sta.isconnected():
+                print('Twist panel: http://%s  (or http://twist.local)' % sta.ifconfig()[0])
+                return sta.ifconfig()[0]
+            time.sleep(0.5)
+        print('wifi failed, starting access point')
+    ap = network.WLAN(network.AP_IF)
+    ap.active(True)
+    ap.config(essid='Twist', password='twistpuppet', authmode=3)
+    print('Twist panel: join wifi "Twist" (password twistpuppet), then http://192.168.4.1')
+    return '192.168.4.1'
+
+
+async def run(port=80, cfg=None, started=None):
+    cfg = cfg or json.load(open(CONFIG))
+    rig = Rig(cfg)
+    connect_wifi(cfg)
+    srv = await asyncio.start_server(make_handler(rig), '0.0.0.0', port)
+    asyncio.create_task(servo_loop(rig))
+    asyncio.create_task(idle_loop(rig))
+    if started:
+        started(rig, srv)
+    while True:
+        await asyncio.sleep(3600)
+
+
+if __name__ == '__main__':
+    asyncio.run(run())

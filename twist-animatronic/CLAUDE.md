@@ -21,7 +21,8 @@ Written from the user's earlier chats. Update it when something changes. Anythin
 - Current design is version 2 (cable-driven head, 13 servo axes). Version 1 is at commit `ba3692b`.
 - User wants it cheap: scrap motors and parts welcome (noise is fine), timber and pipe over printing, and printed replacements for cheap hardware (M5 washers, knobs, standoffs, sheath clips, GT2 pulleys). No speaker mount in the small-parts set.
 - Scrap source being considered: a lot of three stage moving heads (two Equinox Fusion 100 Spot style, one Chauvet Intimidator), a Chauvet Funfetti Shot and an ADJ Entour Faze fog machine for about 60 to 80 pounds. Unknown whether it was bought, whether it works, and what motors are inside. Ask for motor photos and labels (size, shaft, wire count) before designing a stepper version.
-- Servo stack so far: 11 MG996R 180 degree and 2 DS3218 for the body lean. A stepper version was discussed but not drawn. If drawn, keep the two DS3218 on the lean.
+- What the user actually has (Dec 2026): 10 MG996R, one 25 kg servo, an ESP32-DevKitC-32 (ESP-WROOM-32, CH340C, classic ESP32 with 16 PWM channels), and a 2-wire DC motor from a desk printer (so not a stepper). No A4988. That covers 11 of the 13 axes: the 25 kg servo on lean_pitch, MG996R on the rest, with lean_roll and ext_r missing. Firmware for that is in `esp32/`. A lean_roll lock spacer is not drawn yet.
+- Servo stack planned originally: 11 MG996R 180 degree and 2 DS3218 for the body lean. A stepper version was discussed but not drawn. If drawn, keep the two DS3218 on the lean.
 - Power: a salvaged supply was mentioned but its type and voltage are unknown. The barrel jack is only needed for a matching brick.
 
 ## How the user likes answers

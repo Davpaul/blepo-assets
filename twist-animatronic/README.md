@@ -73,6 +73,8 @@ Bought instead of printed, because it is cheaper, stiffer and faster:
 3. [Assembly](docs/BUILD.md): nine stages with labelled pictures. There is also an IKEA-style picture manual, [Twist_assembly_manual.pdf](docs/Twist_assembly_manual.pdf): 36 steps, one per page, drawn from the same CAD model as the parts (rebuild it with `xvfb-run -a python3 cad/manual.py`).
 4. [Wiring](docs/WIRING.md).
 
+There is also an ESP32 controller in [esp32/](esp32/README.md) that drives the servos directly with no Pi and no PCA9685 (no speech yet).
+
 Files: `print/stl/` printable parts, `print/twist_core_assembly.step.zip` whole rig, `cad/` parametric source, `software/` Raspberry Pi control panel.
 
 ![posed](docs/img/overview_posed.png)
