@@ -26,6 +26,7 @@ SX = 10.25                 # shaft offset from body centre along x
 HORN_Z = 46.0              # bottom of case to outer face of 25T disc horn
 
 CL = 0.3                   # clearance around servo body
+EAR_PILOT = 3.3            # pilot hole for the servo ear screws (4.2 mm self-tapping)
 TW = 4.6                   # general wall thickness
 CAGE_HX, CAGE_HY = 28.0, 15.0
 CAV_HX, CAV_HY = SL / 2 + CL, SW / 2 + CL
@@ -166,7 +167,8 @@ def cage(back=(BACK0, BACK1), pivot=True):
     c = c.cut(box(-CAGE_HX - 1, CAGE_HX + 1, -CAV_HY, CAV_HY, back[1], EAR_Z - TW))
     for sx in (-1, 1):
         for sy in (-1, 1):
-            c = c.cut(cylz(2.2, EAR_Z - TW - 1, EAR_Z + 1, sx * EAR_HX, sy * EAR_HY))
+            # 3.3 mm pilot hole: a 4.2 mm self-tapping screw cuts its own thread, so no nut is needed
+            c = c.cut(cylz(EAR_PILOT / 2, EAR_Z - TW - 1, EAR_Z + 1, sx * EAR_HX, sy * EAR_HY))
     if pivot:
         c = c.cut(cylz(2.65, back[0] - 1, back[1] + 1, SX, 0))
         c = c.cut(hexz(8.3, back[1] - 5.2, back[1] + 0.1).translate((SX, 0, 0)))

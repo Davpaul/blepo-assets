@@ -1,39 +1,52 @@
-# Fasteners: copy and paste shopping list
+# Fasteners: the one list to buy
 
-One line per thing to buy. Type the search words into Amazon UK, eBay UK or AliExpress, pick a pack that has at least the quantity shown, and tick it off. Counts already include about 10% spare.
+This replaces the earlier lists. The servo ears now use self-tapping screws straight into the printed cages, so there are **no M4 nyloc nuts** and far fewer M4 bolts. Counts include about 15% spare. Cross-checked against the build steps.
 
-Stainless (A2) or zinc plated is fine. Socket cap (hex socket) head is what the build uses. For the screws marked "any", button or pan head is fine too.
+## The short version: 3 kits and 5 extras
 
-| Tick | Search words | Need | Used for |
+| Buy | Search words | What it covers |
+|---|---|---|
+| 1 | "M3 hex socket cap screw assortment kit" with 6, 8, 12 and 16 mm lengths | All the M3 bolts |
+| 2 | "M4 M5 M6 hex socket screw assortment" with M4 10, 12, 16, M5 16, 25 and M6 30 | Most of the M4, M5 and one M6 |
+| 3 | "nyloc nut and hex nut assortment M3 M4 M5 M6" | All the nuts |
+| 4 | "ST4.2 self tapping screw pan head assortment" including 4.2 x 16 | The 52 servo-ear screws |
+| 5 | "3.5mm wood screw assortment" including 10, 12, 16 and 20 mm | All the wood screws |
+| 6 | "M3 threaded rod 1m" | The three M3 hinge pins, cut 35, 40 and 45 mm |
+| 7 | "M6 x 35 hex bolt" and "M6 x 50 hex bolt" | Usually missing from kits |
+| 8 | "M5 x 25 socket cap screw" if kit 2 has under 16 | The pipe clamp pinch bolts |
+
+If a kit's photo doesn't list the lengths in the table below, don't buy it. Check the length list in the photo, not the total piece count.
+
+## The exact list (tick as you buy)
+
+| Tick | Fastener | Buy | Used for |
 |---|---|---|---|
-| [ ] | M4 x 16 socket cap screw A2 | 70 | Servo ears, paddles |
-| [ ] | M4 nyloc nut A2 | 60 | Servo ears, paddles |
-| [ ] | M4 hex nut A2 | 20 | Pressed into printed pockets |
-| [ ] | M4 x 10 socket cap screw | 10 | Arm slide stages |
-| [ ] | M4 x 12 socket cap screw | 5 | Carriage |
-| [ ] | M3 x 6 socket cap screw | 14 | Brackets, neck top |
-| [ ] | M3 x 8 socket cap screw | 26 | Yokes, hub |
-| [ ] | M3 x 12 socket cap screw | 26 | Drums, pinions |
-| [ ] | M3 x 16 socket cap screw | 8 | Rod clamps, rack stops |
-| [ ] | M3 threaded rod 1 m | 1 | Cut three pins: 35, 40 and 45 mm |
-| [ ] | M3 nyloc nut | 8 | Pins and rod clamps |
-| [ ] | M3 hex nut | 10 | Rod clamps, rack stops |
-| [ ] | M5 x 16 socket cap screw | 5 | Yoke pivots |
-| [ ] | M5 x 25 socket cap screw | 16 | Pipe clamp pinch bolts |
-| [ ] | M5 nyloc nut | 20 | Pivots, pinch bolts |
-| [ ] | M6 x 30 socket or hex bolt | 5 | Arm bases, speaker mount |
+| [ ] | 4.2 x 16 self-tapping pan head | 60 | Servo ears: 13 servos x 4 |
+| [ ] | 3.5 mm wood screws: 10, 12, 16, 20 mm | 60 (about 10, 20, 10, 5 minimum) | Bearing, base, boards, pull units |
+| [ ] | M4 x 16 socket cap | 12 | Paddles, rack guides, neck fork |
+| [ ] | M4 x 12 socket cap | 5 | Carriage |
+| [ ] | M4 x 10 socket cap | 10 | Arm slide stages |
+| [ ] | M4 hex nut (plain) | 26 | Pressed into pockets, paddles |
+| [ ] | M3 x 6 socket cap | 14 | Brackets, neck top |
+| [ ] | M3 x 8 socket cap | 24 | Yokes, hub, line clamps |
+| [ ] | M3 x 12 socket cap | 24 | Drums, pinions |
+| [ ] | M3 x 16 socket cap | 8 | Rod clamps, rack stops |
+| [ ] | M3 threaded rod, 1 m | 1 | Three pins: 35, 40 and 45 mm |
+| [ ] | M3 hex nut | 8 | Rod clamps, rack stops |
+| [ ] | M3 nyloc nut | 5 | Pins |
+| [ ] | M5 x 16 socket cap | 5 | Yoke pivots |
+| [ ] | M5 x 25 socket cap | 16 | Pipe clamp pinch bolts (14 needed) |
+| [ ] | M5 nyloc nut | 22 | Pivots and pinch bolts |
+| [ ] | M6 x 30 hex or socket bolt | 4 | Arm bases, speaker mount |
 | [ ] | M6 x 35 hex bolt | 2 | Neck leg |
 | [ ] | M6 x 50 hex bolt | 4 | Knuckle pairs |
-| [ ] | M6 hex nut | 12 | Knuckle pairs, bases, knobs |
-| [ ] | 3.5 x 10 wood screw (any) | 10 | Bearing |
-| [ ] | 3.5 x 12 wood screw (any) | 20 | Pull units, saddles |
-| [ ] | 3.5 x 20 wood screw (any) | 5 | Turntable to hub |
-| [ ] | 4 x 16 wood screw (any) | 10 | Base to deck, brackets |
-| [ ] | 3.5 x 13 self tapping screw (any) | 16 | Locking clamps to the pipe |
+| [ ] | M6 hex nut | 8 | Inside the three knobs, arm bases, speaker, neck leg |
+| [ ] | 1/4"-20 hex nut | 1 | Tripod thread (hardware shop) |
 
-## Ways to make it easier
+M5 washers, the three knobs and the M2.5 standoffs are printed, so they're not here. The small locking screws for the pipe clamps are optional and not on this list.
 
-- **Buy each size as its own listing** ("M4 x 16 pack of 100", not a mixed box). A mixed box often has too few of the size you need.
-- **Screwfix and Toolstation** stock most M4, M5 and M6 bolts, nuts and wood screws in small packs. You can collect the same day and check the size in your hand.
-- **Fewer sizes if you want to simplify:** the three M3 hinge pins and the long M6 bolts can all be cut from threaded rod with a nut at each end.
-- **If a listing is out by a millimetre** (a 15 mm instead of 16 mm bolt, for example), it will still work for most things. The ones that matter are the pivot bolts: M5 x 16 and the three M3 pins.
+## Notes
+
+- **Screws into plastic:** tighten self-tapping screws until snug and stop. A quarter turn too many strips the thread in the printed plate.
+- **If a length is a millimetre out**, it still works for most things. The pivot bolts (M5 x 16 and the three M3 pins) matter most.
+- **Already printed and unchanged:** jaw_lever, drum, neck_cross, rod_cap, knuckle and neck_leg are exactly the same as before. Only the servo cages and the parts that hold servos changed (the ear holes are smaller pilot holes).

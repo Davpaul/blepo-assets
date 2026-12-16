@@ -26,6 +26,13 @@ rows = [r for r in rows if ('pipe_' not in r['file'] or 'pipe_' + a.pipe in r['f
 if a.only:
     rows = [dict(r, qty=1) for r in rows if r['part'] == a.only]
 
+PRINTED = {}
+if os.path.exists(os.path.join(HERE, 'printed.json')) and not a.only:
+    PRINTED = json.load(open(os.path.join(HERE, 'printed.json')))      # parts the user has already printed
+for r in rows:
+    r['qty'] = max(0, r['qty'] - PRINTED.get(r['part'], 0))
+rows = [r for r in rows if r['qty'] > 0]
+
 items = []
 for r in rows:
     m = trimesh.load(os.path.join(HERE, r['file']))
@@ -83,3 +90,15 @@ for i, pl in enumerate(plates, 1):
     print(json.dumps(summary[-1]), flush=True)
 if not a.only:
     json.dump(summary, open(os.path.join(HERE, 'gcode', 'plates.json'), 'w'), indent=1)
+    import re
+    def hrs(x):
+        return sum(int(n) * {'d': 24, 'h': 1, 'm': 1 / 60, 's': 1 / 3600}[u] for n, u in re.findall(r'(\d+)([dhms])', x))
+    H, G = sum(hrs(p['time']) for p in summary), sum(p['grams'] for p in summary)
+    md = ("# Plates for the main rig\n\nSliced for an Artillery Sidewinder X1 (300 x 300 mm bed) running Klipper, PETG, pipe parts for %s. "
+          "Profile: `../artillery_x1_PETG_parts.ini`. Regenerate with `python3 ../slice_all.py --profile ../artillery_x1_PETG_parts.ini`.\n\n"
+          "Parts listed in `../printed.json` are left out because they are already printed.\n\n"
+          "Every plate is under 12 hours.\n\n| Plate | Time | PETG | Parts |\n|---|---|---|---|\n" % a.pipe)
+    for p in summary:
+        md += "| `%s.gcode` | %s | %.0f g | %s |\n" % (p['plate'], p['time'], p['grams'], ', '.join('%s x%d' % kv for kv in p['parts'].items()))
+    md += "\n**Total: %d plates, about %.0f hours, about %.1f kg of PETG.**\n\nSupports (bed only) are generated where needed. `roll_yoke` and `slide_stage` need real ones.\n" % (len(summary), H, G / 1000)
+    open(os.path.join(HERE, 'gcode', 'PLATES.md'), 'w').write(md)

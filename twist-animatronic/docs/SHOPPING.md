@@ -63,33 +63,7 @@ This is where timber and pipe save a lot of print time.
 
 ## Fasteners
 
-All metric. A boxed M3/M4/M5 assortment covers most of this.
-
-| Qty | Fastener | Where |
-|---|---|---|
-| 62 | M4 x 16 button head | Servo ears (52), paddles (4), rack guides (4), neck fork to neck leg (2) |
-| 56 | M4 nyloc nut | Servo ears, paddles |
-| 18 | M4 plain nut | Captive nuts in pitch and tilt yokes (12), rack guides (4), neck leg (2) |
-| 4 | M4 x 12 socket head | Carriage onto its yoke |
-| 8 | M4 x 10 socket head | Slide stages onto tilt yokes |
-| 12 | M3 x 6 button head | bracket_L onto horns (8), neck_top onto its horn (4) |
-| 23 | M3 x 8 socket head | Yoke arms and yaw hub onto horns (20), line clamps on the drums (3) |
-| 20 | M3 x 12 socket head | Drums and pinions onto horns |
-| 6 | M3 x 16 socket head + M3 nut | Rod clamps, rack end stops |
-| 3 | M3 x 35, M3 x 40, M3 x 45 (one each) + M3 nyloc nut | Neck tilt pin, neck nod pin, jaw hinge |
-| 6 | M3 washer | Line clamps, pins |
-| 4 | M5 x 16 socket head + M5 nyloc nut | Idle-side pivots of the four yokes |
-| 14 | M5 x 25 socket head + M5 nyloc nut | Clamp pinch bolts |
-| 40 | M5 washer | Pivots (3 each) and pinch bolts (2 each) |
-| 3 | M6 x 50 hex bolt + M6 wing nut | Knuckle pairs |
-| 4 | M6 x 30 hex bolt + M6 nut | Arm bases, speaker, accessory mount (captive nut) |
-| 1 | M6 x 35 hex bolt + M6 nut | Neck leg |
-| 16 | M6 washer | |
-| 14 | Self-tapping screw 3.5 x 13 pan head | Locks each clamp to its pipe once you're happy with the fit |
-| 8 | Wood screw 4 x 16 | tripod_base to deck (4), bracket_L to turntable (4) |
-| 8 | Wood screw 3.5 x 10 | Lazy susan to both decks |
-| 4 | Wood screw 3.5 x 20 | Turntable deck down into the yaw hub |
-| 16 | Wood screw 3.5 x 12 | Pipe saddles (4) and pull units (12) to the electronics board |
+See [FASTENERS.md](FASTENERS.md). It is the one list to buy, with search words and counts.
 
 ## Printed instead of bought
 

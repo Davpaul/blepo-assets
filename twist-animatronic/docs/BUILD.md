@@ -5,19 +5,19 @@ Allow a weekend once the parts are printed. Tools: 2, 2.5, 3, 4 mm hex keys, 7 /
 Three habits that save grief:
 
 - **Centre every servo before fitting its horn.** Do the electronics (stage 6) on the bench first, run `python3 center.py`, and leave it running while you fit horns. Each joint is then built in its middle position.
-- **Remove the rubber grommets from the servo ears.** The M4 screws go straight through the ears for a rigid mount.
+- **Remove the rubber grommets from the servo ears.** The screws go straight through the ears into the printed cage for a rigid mount.
 - **Don't overtighten pivots.** The M5 pivot bolts are hinges. Snug, then back off a quarter turn. The nyloc nut keeps them there.
 
 ## How a joint goes together
 
 Every moving joint is the same idea, so learn it once.
 
-A servo sits in a printed **cage** and is held by four M4 x 16 screws with nyloc nuts through its ears. A **yoke** straddles the cage. One arm of the yoke bolts to the servo's disc horn with four M3 x 8 screws through the slots. The other arm pivots on an M5 x 16 bolt that screws into an M5 nyloc nut trapped in the back of the cage.
+A servo sits in a printed **cage** and is held by four 4.2 x 16 self-tapping screws that go through its ears and cut their own thread in the printed plate. No nuts. A **yoke** straddles the cage. One arm of the yoke bolts to the servo's disc horn with four M3 x 8 screws through the slots. The other arm pivots on an M5 x 16 bolt that screws into an M5 nyloc nut trapped in the back of the cage.
 
 Order matters:
 
 1. Press the M5 nyloc nut into the hex pocket inside the back of the cage (nylon end first, facing the servo).
-2. Drop the servo in and fit its four M4 screws.
+2. Drop the servo in and fit its four self-tapping screws. Snug is enough: do not crank them, the plastic strips.
 3. Push the disc horn onto the spline (servo centred) and fit the horn's centre screw.
 4. Spring the yoke over. On the pivot side put one M5 washer (printed `washer_m5` is fine) between yoke and cage and two under the bolt head, then fit the M5 x 16.
 5. Fit the four M3 screws through the yoke's slots into the horn.
@@ -66,11 +66,11 @@ The head no longer carries a stack of servos. A small two-way joint lets it nod 
 
 1. Press two M4 nuts into the pockets under the tab of `neck_leg`. Sit `neck_fork` on the tab and fix it with two M4 x 16 from above.
 2. Drop `neck_cross` into the fork, low hole side to side. Push the M3 x 40 through fork and cross, add a nyloc nut, snug it and back off a quarter turn. This is the nod pin.
-3. Head-twist servo into the cage of `head_frame2`, pushed in from below with its shaft pointing down. Four M4 x 16. Fit a disc horn (servo centred).
+3. Head-twist servo into the cage of `head_frame2`, pushed in from below with its shaft pointing down. Four self-tapping screws. Fit a disc horn (servo centred).
 4. Bolt `neck_top` to that horn from underneath with four M3 x 6, posts pointing down.
 5. Lower `neck_top` over the cross so its two tabs straddle it front and back. Push the M3 x 35 through front to back. This is the tilt pin.
 6. Hold `jaw_lever` under the front of `head_frame2`, cheeks outside the hinge block, lever on the same side as the small sheath block. M3 x 45 through as the hinge, nyloc nut, leave it free.
-7. Bolt one paddle under the front of `head_frame2` and one on top of the jaw's tongue, two M4 x 16 each through the long slot.
+7. Bolt one paddle under the front of `head_frame2` and one on top of the jaw's tongue, two M4 x 16 each through the long slot, with a plain M4 nut and a dab of thread lock.
 
 The head should now flop freely in every direction and the jaw should swing. If anything binds, loosen that pin a touch.
 
@@ -82,7 +82,7 @@ Size inside the puppet: 65 mm across at the neck joint, 41 mm across at the head
 
 Do this after stage 6 so you can power the servos.
 
-**Pull units.** Screw the three `pull_unit` parts across the top of the back of the electronics board, sheath sockets pointing up, with four 3.5 x 12 screws each. Drop a servo in each (four M4 x 16). With the servos held at centre by `center.py`, fit a horn and bolt a `drum` to it with four M3 x 12, the slot in the drum's rim pointing away from the sockets.
+**Pull units.** Screw the three `pull_unit` parts across the top of the back of the electronics board, sheath sockets pointing up, with four 3.5 x 12 screws each. Drop a servo in each (four self-tapping screws). With the servos held at centre by `center.py`, fit a horn and bolt a `drum` to it with four M3 x 12, the slot in the drum's rim pointing away from the sockets.
 
 **Sheaths.** Cut five lengths of PTFE tube with a sharp blade, square ends. Run each from a pull-unit socket, up the mast, along the entry pipe, to its socket:
 

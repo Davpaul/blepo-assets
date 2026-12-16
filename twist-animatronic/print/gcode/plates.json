@@ -4,8 +4,8 @@
   "parts": {
    "tripod_base": 1
   },
-  "time": "9h 40m 14s",
-  "grams": 105.78,
+  "time": "9h 40m 57s",
+  "grams": 105.91,
   "support_pct": 4.0,
   "mb": 8.2
  },
@@ -14,8 +14,8 @@
   "parts": {
    "pull_unit": 2
   },
-  "time": "11h 3m 52s",
-  "grams": 113.95,
+  "time": "11h 5m 18s",
+  "grams": 114.16,
   "support_pct": 0.0,
   "mb": 6.9
  },
@@ -25,8 +25,8 @@
    "pull_unit": 1,
    "carriage": 1
   },
-  "time": "10h 40m 59s",
-  "grams": 116.51,
+  "time": "10h 41m 16s",
+  "grams": 116.61,
   "support_pct": 0.0,
   "mb": 7.8
  },
@@ -35,8 +35,8 @@
   "parts": {
    "slide_stage": 2
   },
-  "time": "9h 30m 1s",
-  "grams": 102.86,
+  "time": "9h 31m 16s",
+  "grams": 103.06,
   "support_pct": 7.9,
   "mb": 6.9
  },
@@ -46,10 +46,10 @@
    "roll_yoke": 1,
    "head_frame2": 1
   },
-  "time": "8h 46m 23s",
-  "grams": 92.01,
+  "time": "8h 49m 7s",
+  "grams": 92.33,
   "support_pct": 6.7,
-  "mb": 6.4
+  "mb": 6.5
  },
  {
   "plate": "plate_06",
@@ -85,103 +85,70 @@
  {
   "plate": "plate_09",
   "parts": {
-   "knuckle": 2
+   "knuckle": 2,
+   "servo_base": 1
   },
-  "time": "7h 8m 26s",
-  "grams": 90.28,
-  "support_pct": 3.6,
-  "mb": 11.1
+  "time": "10h 51m 20s",
+  "grams": 127.4,
+  "support_pct": 2.6,
+  "mb": 14.6
  },
  {
   "plate": "plate_10",
   "parts": {
-   "knuckle": 2
+   "servo_base": 1,
+   "bracket_L": 2
   },
-  "time": "7h 8m 27s",
-  "grams": 90.28,
-  "support_pct": 3.6,
-  "mb": 11.1
+  "time": "10h 23m 1s",
+  "grams": 102.62,
+  "support_pct": 0.0,
+  "mb": 9.5
  },
  {
   "plate": "plate_11",
   "parts": {
-   "knuckle": 1,
-   "servo_base": 2
+   "bracket_L": 1,
+   "tilt_yoke": 2
   },
-  "time": "10h 53m 41s",
-  "grams": 119.03,
-  "support_pct": 1.3,
-  "mb": 12.6
+  "time": "9h 17m 17s",
+  "grams": 87.56,
+  "support_pct": 0.0,
+  "mb": 7.0
  },
  {
   "plate": "plate_12",
   "parts": {
-   "bracket_L": 3
+   "neck_top": 1,
+   "pitch_yoke": 1,
+   "pipe_saddle": 2
   },
-  "time": "9h 57m 41s",
-  "grams": 97.69,
-  "support_pct": 0.0,
-  "mb": 8.9
+  "time": "10h 20m 30s",
+  "grams": 104.33,
+  "support_pct": 1.6,
+  "mb": 11.3
  },
  {
   "plate": "plate_13",
   "parts": {
-   "tilt_yoke": 2,
-   "neck_top": 1
+   "rack": 2,
+   "pinion": 2
   },
-  "time": "9h 0m 3s",
-  "grams": 76.46,
-  "support_pct": 1.0,
-  "mb": 7.5
+  "time": "9h 59m 53s",
+  "grams": 107.62,
+  "support_pct": 0.3,
+  "mb": 16.1
  },
  {
   "plate": "plate_14",
   "parts": {
-   "pitch_yoke": 1,
-   "pipe_saddle": 2,
-   "rack": 1
-  },
-  "time": "9h 50m 54s",
-  "grams": 110.16,
-  "support_pct": 1.3,
-  "mb": 11.9
- },
- {
-  "plate": "plate_15",
-  "parts": {
-   "rack": 1,
-   "pinion": 2,
-   "speaker_mount": 1
-  },
-  "time": "9h 46m 52s",
-  "grams": 101.81,
-  "support_pct": 0.2,
-  "mb": 14.9
- },
- {
-  "plate": "plate_16",
-  "parts": {
+   "speaker_mount": 1,
    "paddle": 2,
-   "neck_leg": 1,
    "rack_guide": 2,
    "yaw_hub": 1
   },
-  "time": "10h 25m 5s",
-  "grams": 98.42,
-  "support_pct": 0.2,
-  "mb": 10.1
- },
- {
-  "plate": "plate_17",
-  "parts": {
-   "jaw_lever": 1,
-   "drum": 3,
-   "neck_cross": 1,
-   "rod_cap": 2
-  },
-  "time": "4h 41m 59s",
-  "grams": 42.76,
+  "time": "10h 45m 52s",
+  "grams": 100.76,
   "support_pct": 0.0,
-  "mb": 6.1
+  "mb": 10.5
  }
 ]
