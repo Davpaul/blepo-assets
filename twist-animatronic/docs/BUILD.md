@@ -19,7 +19,7 @@ Order matters:
 1. Press the M5 nyloc nut into the hex pocket inside the back of the cage (nylon end first, facing the servo).
 2. Drop the servo in and fit its four M4 screws.
 3. Push the disc horn onto the spline (servo centred) and fit the horn's centre screw.
-4. Spring the yoke over. On the pivot side put one M5 washer between yoke and cage and two under the bolt head, then fit the M5 x 16.
+4. Spring the yoke over. On the pivot side put one M5 washer (printed `washer_m5` is fine) between yoke and cage and two under the bolt head, then fit the M5 x 16.
 5. Fit the four M3 screws through the yoke's slots into the horn.
 
 ## Stage 1: Base and body twist
@@ -48,7 +48,7 @@ Order matters:
 Cut the pipe: boom 320 mm, mast 300 mm, entry pipe 240 mm, outrigger 470 mm. These suit a puppet about 450 mm tall. Longer is fine, you can always slide a clamp along.
 
 1. Slide the boom through the carriage and nip up its two M5 x 25 pinch bolts.
-2. A **knuckle pair** is two knuckles face to face with an M6 x 50 bolt and wing nut through the middle. The teeth lock every 15°. Loosen the wing nut two turns to change the angle.
+2. A **knuckle pair** is two knuckles face to face with an M6 x 50 bolt through the middle and a printed `knob_m6` on the end (a plain M6 nut sits inside the knob). The teeth lock every 15°. Loosen the knob two turns to change the angle. A screwdriver fits the cross slot on top if it gets stiff.
 3. Knuckle pair at the back of the boom, mast standing up from it.
 4. Knuckle pair at the top of the mast, entry pipe heading forward and up at about 30°.
 5. One knuckle on the front end of the entry pipe. Bolt `neck_leg` to it with the M6 x 35 (nut in the hex pocket on the outside of the leg). The leg hangs to one side of the knuckle so the neck ends up on the centre line.
@@ -94,7 +94,7 @@ Do this after stage 6 so you can power the servos.
 | Tilt, right | Tilt unit | Right socket |
 | Jaw | Jaw unit, either socket | Block on the side of `head_frame2` |
 
-Leave gentle curves and no kinks. The jaw sheath needs a loose loop where it passes the neck, because the head turns 80° each way above it. Tie the sheaths to the pipes with cable ties, snug but not crushing.
+Leave gentle curves and no kinks. The jaw sheath needs a loose loop where it passes the neck, because the head turns 80° each way above it. Hold the sheaths to the pipes with the printed `sheath_clip` parts (they snap on and take up to five tubes), snug but not crushing.
 
 **Neck lines.** For each of the four:
 
