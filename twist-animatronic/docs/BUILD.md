@@ -28,7 +28,7 @@ Order matters:
 
 1. Cut two plywood decks: 170 x 170 mm (fixed) and 180 x 180 mm (turntable). Cut a 68 to 76 mm hole through the centre of the fixed deck.
 2. Press the 1/4"-20 nut into the hex pocket in the floor of `tripod_base`. Drop the twist servo in on top of it (shaft toward the middle of the square flange) and fit its four M4 screws. Use button heads here: they must sit below the flange face.
-3. Screw `tripod_base` to the underside of the fixed deck with four 4 x 16 wood screws, servo poking up through the hole.
+3. Screw `tripod_base` to the underside of the fixed deck with four 3.5 x 16 wood screws, servo poking up through the hole.
 4. Sit the lazy susan on the fixed deck, centred on the servo shaft, and fix it with 3.5 x 10 screws.
 5. Fit a disc horn to the servo, then bolt `yaw_hub` to the horn with four M3 x 8 (heads sit in the counterbores).
 6. Lay the turntable deck on the lazy susan. Screw the bearing's top ring to it from below through the access holes most bearings have, or from above if yours lacks them. Then drive four 3.5 x 20 screws down through the deck into the pilot holes of `yaw_hub`.
@@ -36,7 +36,7 @@ Order matters:
 
 ## Stage 2: Body lean
 
-1. Screw a `bracket_L` to the middle of the turntable deck with four 4 x 16 wood screws, so the centre of its slotted horn pattern sits over the twist axis. Fit a DS3218 in it, shaft pointing forward.
+1. Screw a `bracket_L` to the middle of the turntable deck with four 3.5 x 16 wood screws, so the centre of its slotted horn pattern sits over the twist axis. Fit a DS3218 in it, shaft pointing forward.
 2. Build the joint with a `roll_yoke` over it. Fit the second DS3218 in the cage on top of the roll yoke.
 3. Press four M4 plain nuts into the pockets under the top plate of a `pitch_yoke`, then build that joint over the second servo.
 4. Bolt the `carriage` on top with four M4 x 12.

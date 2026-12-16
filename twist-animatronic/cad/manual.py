@@ -37,7 +37,7 @@ STEPS = [
     ('1  BASE', 'Tripod base and body twist servo', ['tripod_base', 'servo_yaw'],
      [F('nut', '1/4"-20', 1, 'press into the floor first'), F('wood', 'ST4.2 x 16', 4, 'servo ears, no nut')],
      'Servo shaft toward the middle of the square flange. Rubber grommets off.', {}),
-    ('1  BASE', 'Fixed deck on top of the base', ['deck_fixed'], [F('wood', '4 x 16', 4)],
+    ('1  BASE', 'Fixed deck on top of the base', ['deck_fixed'], [F('wood', '3.5 x 16', 4)],
      'Plywood 12 mm. Hole 70 mm for the servo.', {}),
     ('1  BASE', 'Lazy susan bearing', ['lazy_susan'], [F('wood', '3.5 x 10', 4)], 'Centre it on the servo shaft.', {}),
     ('1  BASE', 'Yaw hub on the servo horn', ['yaw_hub'], [F('bolt', 'M3 x 8', 4)],
@@ -45,7 +45,7 @@ STEPS = [
     ('1  BASE', 'Turntable deck', ['deck_turntable'], [F('wood', '3.5 x 10', 4), F('wood', '3.5 x 20', 4)],
      'Short screws fix the bearing. Long screws go down into the hub.', {}),
     ('2  LEAN', 'Bracket and first lean servo', ['lean_bracket_L', 'servo_lean_roll'],
-     [F('wood', '4 x 16', 4), F('wood', 'ST4.2 x 16', 4, 'servo ears'), F('nyloc', 'M5', 1)],
+     [F('wood', '3.5 x 16', 4), F('wood', 'ST4.2 x 16', 4, 'servo ears'), F('nyloc', 'M5', 1)],
      'Press the M5 nyloc nut into the hex pocket inside the back of the cage first.', {}),
     ('2  LEAN', 'Roll yoke', ['lean_roll_yoke'],
      [F('bolt', 'M5 x 16', 1), F('nyloc', 'M5', 1), F('washer', 'M5', 3), F('bolt', 'M3 x 8', 4)],
@@ -124,17 +124,17 @@ STEPS = [
      [F('standoff', 'M2.5 x 8', 20)], 'Wire it up using the wiring guide before you power it.', {'view': 'back'}),
 ]
 
-HARDWARE = [  # (kind, size, total, where)
-    ('wood', 'ST4.2 x 16', 58, 'servo ears, self-tapping'), ('bolt', 'M4 x 16', 12, 'paddles, rack guides, fork'),
-    ('nut', 'M4', 24, 'pressed into parts'), ('bolt', 'M4 x 10', 10, 'slide stages'), ('bolt', 'M4 x 12', 5, 'carriage'),
-    ('bolt', 'M3 x 6', 14, 'brackets, neck top'), ('bolt', 'M3 x 8', 26, 'yokes, hub, clamps'),
-    ('bolt', 'M3 x 12', 24, 'drums, pinions'), ('bolt', 'M3 x 16', 8, 'rod clamps, stops'),
-    ('bolt', 'M3 rod', 3, 'cut 35, 40, 45 mm pins'), ('nyloc', 'M3', 8, ''), ('nut', 'M3', 10, ''),
-    ('bolt', 'M5 x 16', 5, 'yoke pivots'), ('bolt', 'M5 x 25', 16, 'clamp pinch bolts'), ('nyloc', 'M5', 21, ''),
-    ('washer', 'M5', 40, 'print them'), ('bolt', 'M6 x 30', 5, 'arm bases, speaker'), ('bolt', 'M6 x 35', 2, 'neck leg'),
-    ('bolt', 'M6 x 50', 4, 'knuckle pairs'), ('nut', 'M6', 12, 'incl. knobs'), ('knob', 'knob_m6', 3, 'print them'),
-    ('wood', '3.5 x 10', 10, 'bearing'), ('wood', '3.5 x 12', 20, 'board, pull units'),
-    ('wood', '3.5 x 20', 5, 'hub'), ('wood', '4 x 16', 10, 'base, bracket'), ('standoff', 'M2.5 x 8', 20, 'print them'),
+HARDWARE = [  # (kind, size, total, where). Counts for the whole build; FASTENERS.md has the buying counts with spares
+    ('wood', 'ST4.2 x 16', 52, 'servo ears, no nut'), ('bolt', 'M4 x 16', 10, 'paddles, rack guides, fork'),
+    ('nut', 'M4', 22, 'pressed into parts'), ('bolt', 'M4 x 10', 8, 'slide stages'), ('bolt', 'M4 x 12', 4, 'carriage'),
+    ('bolt', 'M3 x 6', 12, 'brackets, neck top'), ('bolt', 'M3 x 8', 20, 'yokes, hub, clamps'),
+    ('bolt', 'M3 x 12', 20, 'drums, pinions'), ('bolt', 'M3 x 16', 6, 'rod clamps, stops'),
+    ('bolt', 'M3 rod', 3, 'pins 35, 40, 45 mm'), ('nut', 'M3', 6, 'rod clamps, stops'), ('nyloc', 'M3', 3, 'pins'),
+    ('bolt', 'M5 x 16', 4, 'yoke pivots'), ('bolt', 'M5 x 25', 14, 'clamp pinch bolts'), ('nyloc', 'M5', 18, ''),
+    ('washer', 'M5', 40, 'print them'), ('bolt', 'M6 x 30', 3, 'arm bases, speaker'), ('bolt', 'M6 x 35', 1, 'neck leg'),
+    ('bolt', 'M6 x 50', 3, 'knuckle pairs'), ('nut', 'M6', 7, 'knobs, bases, neck leg'), ('knob', 'knob_m6', 3, 'print them'),
+    ('wood', '3.5 x 10', 8, 'bearing, deck'), ('wood', '3.5 x 12', 16, 'board, pull units'),
+    ('wood', '3.5 x 16', 8, 'base, bracket'), ('wood', '3.5 x 20', 4, 'hub'), ('standoff', 'M2.5 x 8', 20, 'print them'),
 ]
 
 
@@ -407,8 +407,8 @@ def page_hardware():
     p = blank()
     d = ImageDraw.Draw(p)
     d.text((60, 60), 'Hardware', font=font(70), fill=INK)
-    d.text((60, 155), 'Counts for the whole build, spares not included.', font=font(28, False), fill=(90, 90, 90))
-    cols, cw, ch = 5, 232, 262
+    d.text((60, 155), 'Counts for the whole build, no spares. FASTENERS.md has the buying list.', font=font(28, False), fill=(90, 90, 90))
+    cols, cw, ch = 5, 232, 238
     for i, (k, size, n, where) in enumerate(HARDWARE):
         x, y = 55 + (i % cols) * cw, 230 + (i // cols) * ch
         d.rounded_rectangle([x, y, x + cw - 16, y + ch - 25], 14, outline=INK, width=2)
