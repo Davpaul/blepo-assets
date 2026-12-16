@@ -2,6 +2,15 @@
 (function () {
   'use strict';
   var SR = window.SR, cfg = window.SR_CFG || {}, U = SR.util;
+  /* no pinch zoom (double-tap zoom is off through touch-action in the page style): a stray two-finger touch while steering or writing would zoom the page.
+     iOS Safari ignores user-scalable=no in the viewport, so its gesture events are stopped here as well. */
+  (function () {
+    function no(e) { e.preventDefault(); }
+    document.addEventListener('gesturestart', no, { passive: false });
+    document.addEventListener('gesturechange', no, { passive: false });
+    document.addEventListener('gestureend', no, { passive: false });
+    document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  })();
   var root = document.getElementById('sr-app');
   if (!root) return;
   var h = SR.ui.h, rich = SR.ui.rich;

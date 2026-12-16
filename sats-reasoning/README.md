@@ -62,7 +62,7 @@ Answers live in two database tables (`srp_attempts`, `srp_mastery`). Replace the
 node tests/generate.test.js     # generates 400 questions per family and checks answers, options and text
 node tests/catalogue.js         # rebuilds docs/question-catalogue.md
 ```
-`tests/e2e.js`, `tests/e2e-lock.js`, `tests/e2e-formats.js`, `tests/e2e-typed.js`, `tests/e2e-sim.js`, `tests/e2e-hangar.js` and `tests/admin-smoke.js` drive the app (with reduced motion; set `MOTION=1` for full motion), and `tests/visual.js` takes screenshots of the space layer. They run in a headless browser against a mock server and need Playwright.
+`tests/e2e.js`, `tests/e2e-lock.js`, `tests/e2e-formats.js`, `tests/e2e-typed.js`, `tests/e2e-sim.js`, `tests/e2e-hangar.js`, `tests/e2e-touch.js` and `tests/admin-smoke.js` drive the app (with reduced motion; set `MOTION=1` for full motion), and `tests/visual.js` takes screenshots of the space layer. They run in a headless browser against a mock server and need Playwright.
 
 ## Graduation missions (1.4.0, redesigned in 1.5.0)
 

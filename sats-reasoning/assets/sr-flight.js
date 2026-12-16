@@ -133,7 +133,9 @@
       if (st.boss) { st.boss.hp = Math.max(1, st.boss.hp - Math.ceil(st.boss.max * .18)); }
     }
     function showNova() { nova.textContent = st && st.nova ? 'Nova ×' + st.nova : ''; nova.classList.toggle('on', !!(st && st.nova)); }
-    nova.addEventListener('click', function (e) { e.stopPropagation(); fireNova(); });
+    /* pointerdown, not click: with one finger already steering, iOS often drops the click from a second finger */
+    nova.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); fireNova(); });
+    nova.addEventListener('click', function (e) { e.stopPropagation(); if (e.detail === 0) fireNova(); }); /* keyboard Enter or Space */
 
     function spawnWave(dt) {
       var wv = wave(), k = wv.kind, rate = cfg.rate * (assist ? .8 : 1);
@@ -159,7 +161,16 @@
       st.spawn = 1 / (rate * (st.boss ? .6 : 1)) * rnd(.6, 1.4);
       var dr = k === 'mixed' ? Math.max(.3, cfg.drones * 2) : (k === 'field' ? cfg.drones * .5 : cfg.drones);
       if (Math.random() < dr) st.drones.push({ x: rnd(40, W - 40), y: -20, t: rnd(0, 6), fire: rnd(.8, 1.6), hp: 2 });
-      else st.rocks.push(rock(rnd(20, W - 20), -34, Math.random() < .45 ? 3 : 2, rnd(-22, 22), cfg.speed * slow * rnd(.75, 1.3)));
+      else {
+        var vy = cfg.speed * slow * rnd(.75, 1.3), x0 = rnd(20, W - 20), vx = rnd(-22, 22);
+        /* some rocks are on a line for where the ship is now, more at higher tiers, so sitting still is not safe */
+        if (Math.random() < [0, .12, .22, .34, .44, .5][cfg.tier || 1]) {
+          /* they come in slanted from one side, out of the line of the guns */
+          x0 = st.x + (Math.random() < .5 ? -1 : 1) * rnd(110, 170); if (x0 < 20 || x0 > W - 20) x0 = 2 * st.x - x0;
+          x0 = Math.max(20, Math.min(W - 20, x0)); vx = Math.max(-110, Math.min(110, (st.x - x0) * vy / (st.y + 34)));
+        }
+        st.rocks.push(rock(x0, -34, Math.random() < .45 ? 3 : 2, vx, vy));
+      }
     }
     function nextWave() {
       st.wave++; st.wt = 0;

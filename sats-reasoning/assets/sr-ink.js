@@ -117,9 +117,22 @@
     var surf = Surface(cv, { w: 2.4 }), col = INK, id = null, erasing = false;
     function setTool(t) { erasing = t === 'e'; ers.classList.toggle('on', erasing); pen.classList.toggle('on', t === 'w'); red.classList.toggle('on', t === 'r'); cv.classList.toggle('erasing', erasing); }
     function pos(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top, e.pointerType === 'pen' ? (e.pressure || 0.5) : 0.5]; }
+    /* one stroke at a time. A second touch (a resting palm, a thumb) no longer steals the stroke in progress,
+       and for four seconds after the Pencil touches the paper, finger touches are treated as the palm and ignored. */
+    var penAt = -1e9, idType = '';
     cv.addEventListener('pointerdown', function (e) {
       if (wrap.classList.contains('mini')) return;
-      e.preventDefault(); id = e.pointerId; try { cv.setPointerCapture(id); } catch (x) { /* ignore */ }
+      e.preventDefault();
+      var now = Date.now();
+      if (e.pointerType === 'pen') penAt = now;
+      else if (e.pointerType === 'touch' && now - penAt < 4000) return;
+      if (id !== null) {
+        if (e.pointerType !== 'pen') return;
+        var palm = idType === 'touch' && !erasing; up({ pointerId: id });
+        if (palm) { surf.strokes.pop(); surf.redraw(); }   /* the palm got there first: drop its mark */
+      }
+      idType = e.pointerType;
+      id = e.pointerId; try { cv.setPointerCapture(id); } catch (x) { /* ignore */ }
       var p = pos(e); if (erasing) surf.erase(p[0], p[1], 16); else surf.begin(p[0], p[1], p[2], col);
     });
     cv.addEventListener('pointermove', function (e) { if (e.pointerId !== id) return; var list = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; list.forEach(function (ce) { var p = pos(ce); if (erasing) surf.erase(p[0], p[1], 16); else surf.move(p[0], p[1], p[2]); }); });
@@ -155,6 +168,8 @@
     if (r.width && r.height && (Math.abs(r.width - (book.w || 0)) > 2 || Math.abs(r.height - (book.h || 0)) > 2)) { book.w = r.width; book.h = r.height; book.surf.size(r.width, r.height); }
   }
   function speed() { return SR.fx && !SR.fx.calm ? SR.fx.speed : 0; }
+  /* keep the paper the right size when the screen turns or the window changes */
+  window.addEventListener('resize', function () { if (book && book.wrap.classList.contains('open') && !book.wrap.classList.contains('mini')) sizeBook(); });
   ink.open = function (from) {
     if (!book) book = build();
     var w = book.wrap; w.classList.remove('mini'); w.classList.add('open');
@@ -175,6 +190,7 @@
     if (!book) return;
     book.wrap.style.setProperty('--nb-d', Math.round(520 * speed()) + 'ms');
     book.wrap.classList.remove('mini');
+    setTimeout(function () { if (book && !book.wrap.classList.contains('mini')) sizeBook(); }, 560);
   };
   /* a fresh page for each question */
   ink.closeBook = function () { if (book) { book.reset(); book.surf.clear(); book.wrap.classList.remove('open', 'mini'); } };
