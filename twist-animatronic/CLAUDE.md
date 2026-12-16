@@ -8,6 +8,7 @@ Written from the user's earlier chats. Update it when something changes. Anythin
 - Hot end tops out at 240 C (stock). Bed is glass, so use glue stick with PETG and let it cool before removing parts.
 - Material: PETG. Slicer used so far: PrusaSlicer, profile at `print/scad/artillery_x1_PETG.ini`.
 - G-code for Klipper: use `gcode_flavor = klipper`. The user's own start macro name (for example `PRINT_START`) is unknown, so the profile uses plain G-code that Klipper accepts. Ask before assuming macro names.
+- The user has already started printing the main parts, so do not redesign existing parts without asking and offering an add-on set. They find sorting AliExpress listings painful, so give exact search words and counts (see `docs/FASTENERS.md`).
 - The user prefers everything on one plate where it fits. The main rig is sliced into 17 plates under 12 hours each (`print/gcode/PLATES.md`, zip of G-code in `print/`), using `print/slice_all.py` and `print/artillery_x1_PETG_parts.ini`. Raw G-code is not committed because it is about 156 MB.
 
 ## Where they are
