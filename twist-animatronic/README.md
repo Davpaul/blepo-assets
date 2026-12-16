@@ -70,7 +70,7 @@ Bought instead of printed, because it is cheaper, stiffer and faster:
 
 1. [Shopping list](docs/SHOPPING.md) with links and a cost breakdown.
 2. [Printing](docs/PRINTING.md): settings, quantities, and which four parts to test first.
-3. [Assembly](docs/BUILD.md): nine stages with labelled pictures.
+3. [Assembly](docs/BUILD.md): nine stages with labelled pictures. There is also an IKEA-style picture manual, [Twist_assembly_manual.pdf](docs/Twist_assembly_manual.pdf): 36 steps, one per page, drawn from the same CAD model as the parts (rebuild it with `xvfb-run -a python3 cad/manual.py`).
 4. [Wiring](docs/WIRING.md).
 
 Files: `print/stl/` printable parts, `print/twist_core_assembly.step.zip` whole rig, `cad/` parametric source, `software/` Raspberry Pi control panel.
