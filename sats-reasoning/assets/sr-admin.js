@@ -84,7 +84,7 @@
             h('p', { style: 'white-space:pre-line' }, i.text), h('p', null, h('strong', null, 'Answer: '), i.show),
             h('ol', null, (i.working || []).map(function (l) { return h('li', null, l); })));
         }),
-        h('p', { class: 'srp-help' }, 'Clearing makes each of these kinds owed: he needs three clean right answers on each before his lesson can finish.'),
+        h('p', { class: 'srp-help' }, 'Clearing makes each of these kinds owed: he needs two clean right answers on each before his lesson can finish.'),
         h('button', { class: 'button button-primary', onclick: function () { api('admin/help-clear', 'POST', { user: D.user }).then(function () { say('Cleared. Each kind is now on his list to prove.'); return refresh(D.user); }); } }, 'We have been through them, clear')));
     }
     var hl = ((D.game && D.game.helpLog) || []).slice(-8).reverse();

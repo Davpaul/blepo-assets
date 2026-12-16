@@ -1,6 +1,6 @@
 // Four wrong (two here) on one kind locks practice until a grown-up unlocks it. The lock survives a reload.
 // After the unlock: the worked example line by line, a fresh one to try, and the kind becomes a weak area.
-// "I don't know" still saves a question for a grown-up at the end of the lesson; once cleared, it is owed three clean answers.
+// "I don't know" still saves a question for a grown-up at the end of the lesson; once cleared, it is owed two clean answers.
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 ['engine', 'papers', 'types', 'templates', 'templates2', 'templates3', 'templates4', 'templates5'].forEach(f => require(root + '/assets/sr-' + f + '.js'));
@@ -65,7 +65,7 @@ const st3 = { stage: 3, p: 0.4, stAtt: 0, att: 2, ok: 1, recent: [], avg: 20, la
   await pg.screenshot({ path: process.env.SHOT_DIR ? process.env.SHOT_DIR + '/grownup.png' : '/dev/null' }).catch(() => {});
   await pg.fill('input[type=password]', '0000'); await pg.click('text=We’ve been through them'); await pg.waitForSelector('text=That code is not right');
   await pg.fill('input[type=password]', '1234'); await pg.click('text=We’ve been through them');
-  for (let i = 0; i < 3; i++) { await answer(true); await pg.click('.sr-fb button.sr-primary'); }
+  for (let i = 0; i < 2; i++) { await answer(true); await pg.click('.sr-fb button.sr-primary'); }
   await pg.waitForSelector('text=Lesson complete', { timeout: 8000 }).catch(async e => { console.log(JSON.stringify(attempts.slice(-5).map(a => [a.stage, a.correct, a.hinted, a.conf, a.given, a.expected]))); console.log(JSON.stringify(await pg.evaluate(() => { const d = window.SR_DEBUG(); return { ok: d.sess && d.sess.ok, open: d.S.game.open, weakQ: d.sess && d.sess.weakQ }; }))); throw e; });
   const dk = attempts.filter(a => a.given.indexOf('know') >= 0).length;
   console.log('lock tries shown:', shownTries, '| unlocked:', unlockedOk, '| weak:', weakSet.join(','), '| worked example steps:', steps, '| dk attempts:', dk, '| cleared:', cleared, '| attempts:', attempts.length, '| errors:', errs.length ? errs : 'none');

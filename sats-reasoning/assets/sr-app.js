@@ -552,9 +552,9 @@
           weekStrip(), h('p', { class: 'sr-label' }, 'Last 14 days'), dayChart()));
       }),
       tile('To prove', String(owed.length), owed.length === 1 ? 'kind' : 'kinds', function (el) {
-        sheet(el, 'To prove', owed.length ? 'Three clean answers each.' : 'Nothing owed.', h('div', null,
-          h('p', { class: 'sr-sub' }, 'Any kind you slip on needs three clean right answers: no guess, no hint, no second go. These come up first.'),
-          owed.map(function (id) { var o = g.open[id]; return h('div', { class: 'sr-owe' }, h('span', null, o.title || id), h('span', { class: 'sr-pips' }, [0, 1, 2].map(function (k) { return h('i', { class: k < (o.clean || 0) ? 'on' : '' }); }))); })));
+        sheet(el, 'To prove', owed.length ? 'Two clean answers each.' : 'Nothing owed.', h('div', null,
+          h('p', { class: 'sr-sub' }, 'Any kind you slip on needs two clean right answers: no guess, no hint, no second go. Only a wrong answer starts the count again. These come up first.'),
+          owed.map(function (id) { var o = g.open[id]; return h('div', { class: 'sr-owe' }, h('span', null, o.title || id), h('span', { class: 'sr-pips' }, [0, 1].map(function (k) { return h('i', { class: k < (o.clean || 0) ? 'on' : '' }); }))); })));
       }, owed.length ? 'hot' : ''),
       tile('Weak areas', String(weak.length), '', function (el) {
         var done = (g.weakDone || []).slice(-6).reverse();
@@ -629,12 +629,21 @@
   function newSeed() { return Math.floor(Math.random() * 2147483000) + 1; }
   function stateFor(tpl) { return S.mastery[tpl.id] || SR.newState(tpl, S.mastery, S.templates); }
   function owedIds() { return Object.keys(sess.open || {}).filter(function (id) { return !sess.parked[id]; }); }
+  /* each kind he slips on is owed two clean right answers. Eight questions after his target is banked the lesson
+     may end anyway: whatever is still owed is saved and comes up first next time, so a bad patch cannot trap him. */
+  var OWED = 2, OVERTIME = 8;
+  function overtime() {
+    if (sess.ok < sess.n) return false;
+    if (sess.metAt === undefined) sess.metAt = sess.i;
+    return sess.i - sess.metAt >= OVERTIME;
+  }
+  function canFinish() { return sess.ok >= sess.n && ((!owedIds().length && !sess.weakQ.length) || overtime()); }
 
   /* A lesson ends only when he has banked enough clean right answers AND every kind of question he slipped on
-     has three clean right answers. Questions he saved for a grown-up are gone through at the end, then owed too. */
+     has two clean right answers (or he is eight questions past his target, when the rest carries over). Questions he saved for a grown-up are gone through at the end, then owed too. */
   function nextQ() {
     var owed = owedIds();
-    if (sess.ok >= sess.n && !owed.length && !sess.weakQ.length) return S.help.length ? grownUp(true) : summary();
+    if (canFinish()) { sess.carried = owedIds().length; return S.help.length ? grownUp(true) : summary(); }
     var tpl = null;
     if (sess.force) { tpl = byId(sess.force); sess.force = null; }
     if (!tpl && sess.weakQ.length && sess.i >= 1 && sess.lastTid !== sess.weakQ[0] && (Math.random() < 0.35 || sess.ok >= sess.n - sess.weakQ.length || (sess.ok >= sess.n && !owed.length))) {
@@ -1066,12 +1075,13 @@
         S.help.push(item); sendHelp(item);
       } else if (clean) {
         sess.ok++;
-        if (o) { o.clean++; if (o.clean >= 3) delete sess.open[tid]; }
+        if (o) { o.clean++; if (o.clean >= OWED) delete sess.open[tid]; }
       } else {
-        /* wrong, helped, guessed or rushed: this kind of question is now owed three clean answers */
+        /* wrong, helped, guessed or rushed: this kind of question is now owed two clean answers.
+           Only a wrong answer wipes the count; a hint or a guess just does not add to it. */
         if (!res.correct) sess.wrong++;
         o = sess.open[tid] = o || { clean: 0, wrong: 0, title: tpl.title };
-        o.clean = 0;
+        if (!res.correct) o.clean = 0;
         if (!res.correct) {
           o.wrong++;
           (sess.tries[tid] = sess.tries[tid] || []).push({ seed: q.seed, text: String(q.text).slice(0, 1200), given: String(res.given).slice(0, 300), show: SR.show(q), work: (qs.workText || '').slice(0, 800) });
@@ -1089,7 +1099,7 @@
           hinted: res.hinted ? 1 : 0, secs: secs, limit_secs: qs.limit, given: String(res.given).slice(0, 200), expected: SR.show(q), conf: res.conf || 0,
           working: ((qs.firstGiven ? '[first try: ' + qs.firstGiven + '] ' : '') + (qs.workText || '')).slice(0, 1500) }
       });
-      var label = needLock ? 'Next' : (sess.ok >= sess.n && !owedIds().length ? (S.help.length ? 'Finish with a grown-up' : 'Finish the lesson') : 'Next question');
+      var label = needLock ? 'Next' : (sess.ok >= sess.n && (!owedIds().length || sess.i + 1 - (sess.metAt === undefined ? sess.i : sess.metAt) >= OVERTIME) ? (S.help.length ? 'Finish with a grown-up' : 'Finish the lesson') : 'Next question');
       var next = rope(h('button', { class: 'sr-btn sr-primary', type: 'button', onclick: function () { sess.i++; if (needLock) lockNow(tpl); else nextQ(); } }, label), { red: true });
       fb.appendChild(next); next.focus({ preventScroll: true });
     }
@@ -1124,7 +1134,7 @@
         tail.appendChild(h('p', null, 'Answer: ', h('strong', null, rich(SR.show(q)))));
         if (q.fmt === 'explain') tail.appendChild(h('p', null, h('span', { class: 'sr-label' }, 'Model answer '), rich(q.model)));
         var tr = trickBlock(tpl.id); if (tr) tail.appendChild(tr);
-        tail.appendChild(h('p', { class: 'sr-sub' }, 'Now a fresh one on your own, then three clean right answers. This is now a weak area, so it will keep coming back in later lessons until you get it right, on time and certain, on three different days.'));
+        tail.appendChild(h('p', { class: 'sr-sub' }, 'Now a fresh one on your own, then two clean right answers. This is now a weak area, so it will keep coming back in later lessons until you get it right, on time and certain, on three different days.'));
         tail.appendChild(h('button', { class: 'sr-btn sr-primary', type: 'button', onclick: function () { sess.force = tpl.id; nextQ(); } }, 'Now you try one'));
       }
     }
@@ -1178,7 +1188,7 @@
     mount(h('div', { class: 'sr-wrap' },
       h('p', { class: 'sr-kicker' }, 'For a grown-up'),
       h('h2', { class: 'sr-type sr-keep' }, 'Time to go through these together.'),
-      h('p', { class: 'sr-sub' }, 'He tapped “I don’t know how to do this” on ' + (items.length === 1 ? 'this question' : 'these questions') + '. Work through each one with him using the working below. When you have, enter your code. Each kind then needs three clean right answers from him before the lesson ends.'),
+      h('p', { class: 'sr-sub' }, 'He tapped “I don’t know how to do this” on ' + (items.length === 1 ? 'this question' : 'these questions') + '. Work through each one with him using the working below. When you have, enter your code. Each kind then needs two clean right answers from him before the lesson ends.'),
       cards,
       h('section', { class: 'sr-card' },
         h('div', { class: 'sr-row' }, pin, h('button', { class: 'sr-btn sr-primary', type: 'button', onclick: clear }, 'We’ve been through them')),
@@ -1281,6 +1291,7 @@
         h('div', { class: 'sr-today' }, h('span', { class: 'sr-huge sr-count', 'data-to': sess.ok, 'data-from': 0 }, String(sess.ok)), h('span', { class: 'sr-of' }, 'clean right')),
         h('p', null, r.length + ' question' + (r.length === 1 ? '' : 's') + (sess.wrong ? ', ' + sess.wrong + ' wrong' : ', none wrong') + '. ' + fast + ' right and on time. Average ' + avg + ' seconds.'),
         sess.helped ? h('p', null, sess.helped + ' worked example' + (sess.helped === 1 ? '' : 's') + ' after a grown-up unlocked.') : null,
+        sess.carried ? h('p', { class: 'sr-sub sr-carry' }, (sess.carried === 1 ? 'One kind is' : sess.carried + ' kinds are') + ' still to prove. ' + (sess.carried === 1 ? 'It comes' : 'They come') + ' up first next lesson.') : null,
         sess.weakNotes.length ? h('div', null, sess.weakNotes.map(function (w) { return h('p', { class: w.note === 'reset' ? 'sr-hint' : 'sr-sub' }, w.title + ': ' + (w.note === 'cleared' ? 'weak area cleared. Three easy days.' : (w.note === 'day' ? 'an easy day banked for this weak area.' : 'still a weak area. The count of easy days starts again.'))); })) : null,
         S.help.length ? h('p', { class: 'sr-hint' }, S.help.length + ' saved for a grown-up. Go through ' + (S.help.length === 1 ? 'it' : 'them') + ' before the next lesson.') : null,
         okToday >= goal ? h('p', { class: 'sr-ok' }, 'Daily goal met.') : h('p', { class: 'sr-sub' }, (goal - okToday) + ' more right answers for today’s goal.'),
