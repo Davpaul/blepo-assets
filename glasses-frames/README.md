@@ -13,11 +13,13 @@ Modular navigator-style frames built around my existing prescription lenses. The
 | `stl/shield_L.stl` / `_R`, `stl/torch_holder.stl` | Slide onto the arm rails: shields first, then the torch |
 | `stl/bend_jig.stl`, `stl/bend_cover.stl` | Jig for bending the face wrap at the bridge, plus a heat cover with a bridge window |
 | `fit_test_rim.scad`, `fit_test_slim.scad` | Lens groove test rings |
-| `print-profiles/essentials_fl028.ini` | PrusaSlicer profile (0.28 first layer, PETG 240/235, bed 80) |
+| `print-profiles/essentials_arachne.ini` | Current PrusaSlicer profile: melty first layer (0.2 mm at Z -0.03, 245 °C, bed 85, 0.52 mm lines, 15 mm/s), Arachne, 2 perimeters, monotonic, 100% solid |
+| `print-profiles/essentials_fl028.ini` | Older profile (0.28 first layer, 240/235, bed 80) |
+| `gcode/Front_thin_PETG_melty.gcode` | Front sliced with the current profile (~1 h 11) |
 
 ## Front design notes
 - The rims sit 1.6 mm inside the traced outline, with at least 1.8 mm of plastic outside the lens edge.
-- The brow bar keeps the full original top line, stands 4.8 mm deep and steps into the rims.
+- The brow bar is full height along the top, stands 4.8 mm deep, and slopes into the rims at the original outer corner. The whole outline is redrawn as smooth curves.
 - The nose rests are moulded in. Their surface starts about halfway into the 3.2 mm frame and curves up continuously.
 - Lenses sit in a V-groove: `lens_overlap` 0.4, `lens_fit` 0.20.
 - Magnets are 3 × 2 mm discs: 2 either side of the bridge and 2 on the endpieces. Use the same again in the sun clip, 8 in total.
