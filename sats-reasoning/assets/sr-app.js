@@ -1220,7 +1220,10 @@
           over = true; b.className += ' bad'; record(false); reveal();
           fb.innerHTML = '';
           fb.appendChild(h('h3', { class: 'sr-badt' }, 'Not quite'));
-          fb.appendChild(h('p', null, 'That fact is not needed. The outlined facts are the ones to use.'));
+          var left = need - got;
+          fb.appendChild(h('p', null, 'That fact is not needed. ' + (got
+            ? (got === 1 ? 'The one in white was right' : 'The ones in white were right') + ', and ' + (left === 1 ? 'the outlined one is the fact you still needed.' : 'the outlined ones are the facts you still needed.')
+            : (left === 1 ? 'The outlined fact is the one to use.' : 'The outlined facts are the ones to use.'))));
           fb.appendChild(h('p', null, q.working[0]));
           fb.appendChild(h('div', { class: 'sr-trick' }, h('strong', null, 'The trick: extra numbers are there to distract. '), 'Ask what each fact helps you work out.'));
           fb.appendChild(h('button', { class: 'sr-btn sr-primary', type: 'button', onclick: spotRound }, 'Try another'));
