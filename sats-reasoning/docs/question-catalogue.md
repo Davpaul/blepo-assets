@@ -56,9 +56,9 @@ In the papers: 2016 P2 Q5 (sort), 2016 P2 Q14 (multi), 2017 P3 Q8 (multi), 2017 
 
 | Family | Answered by | Sample question | The trick |
 |---|---|---|---|
-| Common multiples in context | number | Alarm A rings every 10 minutes. Alarm B rings every 6 minutes. They both start at the same time. After how many minutes will they next do it together? | First shared multiple |
-| Prime factors | number | What is the largest prime factor of 110? | Split until prime |
-| Highest common factor | number | Sam has 27 toy cars and 72 toy cars. Sam wants to put them into equal piles with no toy cars left over and the same number in each pile. What is the largest number that can go in each pile? | Highest common factor |
+| Common multiples in context | number | Alarm A rings every 8 minutes. Alarm B rings every 5 minutes. They both start at the same time. After how many minutes will they next do it together? | First shared multiple |
+| Prime factors | number | What is the largest prime factor of 66? | Split until prime |
+| Highest common factor | number | Sam has 15 toy cars and 35 toy cars. Sam wants to put them into equal piles with no toy cars left over and the same number in each pile. What is the largest number that can go in each pile? | Highest common factor |
 | Squares and cubes | number | Ruby makes a cube from small cubes. Each edge of the big cube is 9 small cubes long. How many small cubes does Ruby use? | Squared is two, cubed is three |
 | Pairs of primes with a given total | number | Jack thinks of two prime numbers and adds them. The answer is 28. How many different pairs of prime numbers could Jack have chosen? (Order does not matter, so 3 and 5 is the same pair as 5 and 3.) | List the primes first |
 | Tick the common factors | tick | Which of these numbers divide exactly into both 20 and 30? Tick them all. | Must divide both |
@@ -371,7 +371,7 @@ In the papers: 2016 P3 Q3 (tick), 2016 P3 Q9 (multi), 2017 P3 Q6 (tick), 2017 P3
 |---|---|---|---|
 | How long does it last? | number | A football match starts at 11:20 am and finishes at 2:31 pm. How many minutes does it last? | Count on in chunks |
 | Arrival time (24-hour clock) | number | A ferry leaves at 13:20. The journey takes 3 hours and 35 minutes. At what time does it arrive? Write the answer in 24-hour time, like 16:25. | Hours, then minutes |
-| Days in weeks | number | Lily swims 8 laps at the pool every day. How many laps is that in 8 weeks? | Change the unit first |
+| Days in weeks | number | Lily swims 4 laps at the pool every day. How many laps is that in 6 weeks? | Change the unit first |
 | Days between dates | number | Sam goes on holiday on 20th July and comes back on 17th August. How many nights is Sam away? | Finish the month first |
 | 24-hour clock and timetables | number | Sam catches a train that leaves at 17:10. The journey takes 3 hours and 25 minutes. At what time does it arrive? Use the 24-hour clock. | Hours, then minutes |
 | Total time in a week | number | Each day a school has a morning break of 15 minutes and a lunchtime of 45 minutes. How many minutes of breaks and lunchtime are there in a 5-day week? | One day, then the week |

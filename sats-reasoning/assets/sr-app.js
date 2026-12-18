@@ -1202,7 +1202,8 @@
     var tpl = SR.chooseSpot(S.templates, S.mastery, sess.lastSpot, Math.random, Date.now());
     if (!tpl) return nextQ();
     sess.lastSpot = tpl.id;
-    var q = SR.makeQuestion(tpl, newSeed()), need = q.pieces.filter(function (p) { return p.rel; }).length, got = 0, over = false, t0 = performance.now();
+    var q = SR.makeQuestion(tpl, newSeed()); if (cfg.debug) window.SR_SPOT = q;
+    var need = q.pieces.filter(function (p) { return p.rel; }).length, got = 0, over = false, t0 = performance.now();
     var fb = h('div', { class: 'sr-fb', 'aria-live': 'polite' }), pieces = h('div', { class: 'sr-pieces' });
     function reveal() {
       Array.prototype.forEach.call(pieces.children, function (b, i) { b.disabled = true; if (!b.classList.contains('good') && !b.classList.contains('bad')) b.className += q.pieces[i].rel ? ' missed' : ' dim'; });
@@ -1234,7 +1235,27 @@
           over = true; record(true); reveal(); fb.innerHTML = '';
           fb.appendChild(h('h3', { class: 'sr-good' }, 'Clean round'));
           fb.appendChild(h('p', null, q.working[0]));
-          fb.appendChild(h('button', { class: 'sr-btn sr-primary', type: 'button', onclick: nextQ }, 'Start the questions'));
+          if (typeof q.answer !== 'number' || q.working.length < 2) { fb.appendChild(h('button', { class: 'sr-btn sr-primary', type: 'button', onclick: nextQ }, 'Start the questions')); return; }
+          /* now use the facts he picked: work out the answer. It is a warm-up, so a slip shows the working and moves on */
+          var inp = mkInput({ type: 'num' }, 'Answer'), note = h('p', { class: 'sr-sub' }), done = false;
+          var chk = h('button', { class: 'sr-btn sr-primary', type: 'button' }, 'Check');
+          function mark() {
+            if (done) return;
+            if (!String(inp.value).trim()) { note.textContent = 'Type an answer first.'; return; }
+            done = true; inp.disabled = true; chk.remove();
+            var right = SR.check(inp.value, { answer: q.answer });
+            var res = h('div', null, h('h3', { class: right ? 'sr-good' : 'sr-badt' }, right ? 'Spot on' : 'Not quite'),
+              q.working.slice(1).map(function (l) { return h('p', null, rich(l)); }),
+              rope(h('button', { class: 'sr-btn sr-primary', type: 'button', onclick: nextQ }, 'Start the questions'), { red: true }));
+            note.replaceWith(res);
+            if (SR.audio && SR.audio.sfx) try { SR.audio.sfx(right ? 'good' : 'bad'); } catch (e) { /* no sound */ }
+          }
+          chk.addEventListener('click', mark);
+          inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') mark(); });
+          fb.appendChild(h('p', { class: 'sr-label' }, 'Now work it out'));
+          fb.appendChild(h('div', { class: 'sr-spotans' }, inp, q.unit && q.unit !== '£' ? h('span', { class: 'sr-unit' }, q.unit) : null));
+          if (q.unit === '£') inp.setAttribute('placeholder', '£');
+          fb.appendChild(chk); fb.appendChild(note);
         }
       });
       pieces.appendChild(b);
@@ -1243,8 +1264,8 @@
       header('Warm-up'),
       h('h2', { class: 'sr-type' }, 'Which facts do you need?'),
       h('section', { class: 'sr-card' },
-        h('p', { class: 'sr-sub' }, 'Every line is true, but only some of them help answer the question. Tap just those. Tap one you do not need and you get a new set. One clean round and you begin.'),
-        pieces, h('p', { class: 'sr-askline' }, rich(q.ask))),
+        h('p', { class: 'sr-sub' }, 'Every line is true, but only some of them help answer the question. Tap just those, then work it out. Tap one you do not need and you get a new set.'),
+        q.scene ? h('p', { class: 'sr-scene' }, rich(q.scene)) : null, pieces, h('p', { class: 'sr-askline' }, rich(q.ask))),
       fb), 'Warm-up');
   }
 

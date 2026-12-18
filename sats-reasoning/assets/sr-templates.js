@@ -913,71 +913,79 @@
    * The child taps only the facts needed to answer. One tap on a fact that is
    * not needed ends the question and a fresh one follows. */
   function spot(o) { o.paper = 'spot'; o.topic = 'Reading the question'; o.tier = 1; o.fixedStage = 3; def(o); }
-  function irrel(r, who) {
-    return r.shuffle([
-      who + ' is ' + r.int(8, 12) + ' years old.',
-      'The school is ' + r.int(2, 9) + ' miles away.',
-      who + ' has ' + r.int(2, 4) + ' brothers and sisters.',
-      'It was a ' + r.pick(['sunny', 'rainy', 'windy', 'cold']) + ' ' + r.pick(['Tuesday', 'Thursday', 'Saturday', 'Monday']) + '.',
-      who + '\'s favourite colour is ' + r.pick(['green', 'purple', 'orange', 'blue']) + '.',
-      'The shop opens at ' + r.int(8, 10) + ' o\'clock.',
-      who + ' has ' + r.int(20, 90) + ' stickers at home.',
-      'There are ' + r.int(300, 900) + ' children in the school.'
-    ]);
+  /* each round is one short scene: a line that sets it up, then facts from that scene in a natural order.
+   * Every line is true. The decoys belong to the same scene and most carry a number, as in the papers.
+   * After a clean round he answers the question with the facts he picked. */
+  function spotQ(r, scene, lines, ask, val, working, unit) {
+    return { kind: 'spot', scene: scene, text: ask, ask: ask, pieces: lines.map(function (l) { return { t: l[0], rel: !!l[1] }; }),
+      answer: val, unit: unit || '', plan: 'Tap only the facts you need to answer the question', working: working };
   }
-  function spotQ(r, who, rel, ask, working, extra) {
-    var ir = irrel(r, who).slice(0, extra || 3), pieces = r.shuffle(rel.map(function (t) { return { t: t, rel: true }; }).concat(ir.map(function (t) { return { t: t, rel: false }; })));
-    return { kind: 'spot', text: ask, ask: ask, pieces: pieces, answer: rel.length, plan: 'Tap only the facts you need to answer the question', working: working };
+  function mix(r, rel, dec) { /* keep the needed facts in order and drop the decoys in between at random places */
+    var out = rel.map(function (t) { return [t, 1]; });
+    dec.forEach(function (t) { out.splice(r.int(0, out.length), 0, [t, 0]); });
+    return out;
   }
   spot({
     id: 'spot_change', title: 'Spot the facts: change',
     gen: function (r) {
-      var who = r.name(), it = r.pick(B.SHOP), a = r.int(2, 5), p = r.pick(it.c), note = [1000, 2000][r.int(0, 1)];
-      var rel = [who + ' buys ' + a + ' ' + it.p + ' at ' + gbp(p) + ' each.', who + ' pays with a £' + note / 100 + ' note.'];
-      return spotQ(r, who, rel, 'How much change does ' + who + ' get?', ['You need the number bought, the price each and the note used.']);
+      var who = r.name(), it = r.pick(B.SHOP), a = r.int(2, 4), p = r.pick(it.c), cost = a * p, note = cost < 1000 ? r.pick([1000, 2000]) : 2000;
+      var lines = mix(r, [who + ' buys ' + a + ' ' + it.p + ' at ' + gbp(p) + ' each.', who + ' pays with a £' + note / 100 + ' note.'],
+        [who + ' has £' + r.int(12, 40) + ' saved at home.', 'The shop has been open for ' + r.int(6, 30) + ' years.']);
+      return spotQ(r, who + ' goes to the shop.', lines, 'How much change does ' + who + ' get?', (note - cost) / 100,
+        ['You need the number bought, the price each and the note used.', a + ' × ' + gbp(p) + ' = ' + gbp(cost), '£' + note / 100 + ' − ' + gbp(cost) + ' = ' + gbp(note - cost)], '£');
     }
   });
   spot({
     id: 'spot_area', title: 'Spot the facts: area',
     gen: function (r) {
-      var who = r.name(), L = r.int(8, 30), W = r.int(4, 20);
-      var rel = ['The playground is ' + L + ' m long.', 'The playground is ' + W + ' m wide.'];
-      var s = spotQ(r, who, rel, 'What is the area of the playground?', ['Area needs the length and the width.'], 2);
-      s.pieces.push({ t: 'The fence around it was built ' + r.int(3, 20) + ' years ago.', rel: false });
-      s.pieces = r.shuffle(s.pieces); return s;
+      var L = r.int(8, 30), W = r.int(4, 20);
+      var lines = mix(r, ['The playground is ' + L + ' m long.', 'The playground is ' + W + ' m wide.'],
+        ['The fence around it was put up ' + r.int(3, 20) + ' years ago.', r.int(3, 8) + ' classes play on it at lunchtime.']);
+      return spotQ(r, 'The school is putting a new surface on the playground.', lines, 'What is the area of the playground, in m²?', L * W,
+        ['Area needs the length and the width.', L + ' × ' + W + ' = ' + num(L * W) + ' m²'], 'm²');
     }
   });
   spot({
     id: 'spot_duration', title: 'Spot the facts: time',
     gen: function (r) {
       var who = r.name(), s0 = r.int(13, 18) * 60 + r.step(0, 55, 5), d = r.int(70, 170);
-      var rel = ['The film starts at ' + h12(s0) + '.', 'The film finishes at ' + h12(s0 + d) + '.'];
-      return spotQ(r, who, rel, 'How many minutes long is the film?', ['You only need the start time and the finish time.']);
+      var lines = mix(r, ['The film starts at ' + h12(s0) + '.', 'The film finishes at ' + h12(s0 + d) + '.'],
+        [who + ' goes with ' + r.int(2, 5) + ' friends.', 'Tickets cost £' + r.int(5, 9) + ' each.']);
+      return spotQ(r, who + ' goes to the cinema.', lines, 'How many minutes long is the film?', d,
+        ['You only need the start time and the finish time.', 'From ' + h12(s0) + ' to ' + h12(s0 + d) + ' is ' + Math.floor(d / 60) + ' hour' + (d >= 120 ? 's' : '') + ' ' + (d % 60) + ' minutes', Math.floor(d / 60) + ' × 60 + ' + (d % 60) + ' = ' + d + ' minutes'], 'minutes');
     }
   });
   spot({
     id: 'spot_share', title: 'Spot the facts: sharing',
     gen: function (r) {
-      var who = r.name(), th = r.thing(), k = r.int(3, 9), n = k * r.int(4, 12);
-      var rel = [n + ' ' + th.p + ' are shared out equally.', 'They are shared between ' + k + ' children.'];
-      return spotQ(r, who, rel, 'How many ' + th.p + ' does each child get?', ['You need how many there are and how many children share them.']);
+      var th = r.thing(), k = r.int(3, 9), n = k * r.int(4, 12);
+      var lines = mix(r, ['There are ' + n + ' ' + th.p + ' in a bag.', 'The ' + th.p + ' are shared equally between ' + k + ' children.'],
+        ['The party starts at ' + r.int(2, 4) + ' o\'clock.', 'There are ' + r.int(10, 30) + ' balloons on the ceiling.']);
+      return spotQ(r, 'A class is having an end of term party.', lines, 'How many ' + th.p + ' does each child get?', n / k,
+        ['You need how many there are and how many children share them.', n + ' ÷ ' + k + ' = ' + n / k], th.p);
     }
   });
   spot({
     id: 'spot_buses', title: 'Spot the facts: buses',
     gen: function (r) {
-      var who = r.name(), k = r.pick([20, 25, 30, 40, 50]), n = r.int(60, 190);
-      var rel = ['Each coach holds ' + k + ' passengers.', n + ' people want to travel.'];
-      return spotQ(r, who, rel, 'How many coaches are needed?', ['You need the coach size and the number of people.']);
+      var k = r.pick([20, 25, 30, 40, 50]), n = r.int(60, 190); if (n % k === 0) n++;
+      var c = Math.ceil(n / k);
+      var lines = mix(r, [n + ' people are going on the trip.', 'Each coach holds ' + k + ' people.'],
+        ['The museum is ' + r.int(12, 60) + ' miles away.', 'The trip costs £' + r.int(8, 20) + ' each.']);
+      return spotQ(r, 'Year 6 are going on a trip to the museum.', lines, 'How many coaches are needed?', c,
+        ['You need the number of people and how many fit on a coach.', n + ' ÷ ' + k + ' = ' + Math.floor(n / k) + ' r ' + (n % k), 'The ' + (n % k) + ' left over still need a seat, so round up to ' + c + ' coaches'], 'coaches');
     }
   });
   spot({
     id: 'spot_mean', title: 'Spot the facts: average',
     gen: function (r) {
-      var who = r.name(), n = r.int(4, 6), vals = [], i;
-      for (i = 0; i < n; i++) vals.push(r.int(10, 40));
-      var rel = [who + ' scored ' + vals.join(', ') + ' in ' + n + ' games.'];
-      return spotQ(r, who, rel, 'What is the mean score?', ['The scores and how many games are all you need.'], 3);
+      var who = r.name(), n = r.int(4, 5), vals = [], i, tot = 0;
+      for (i = 0; i < n - 1; i++) { vals.push(r.int(8, 30)); tot += vals[i]; }
+      var m = Math.ceil((tot + 8) / n) + r.int(0, 4), last = m * n - tot; vals.push(last); tot += last;
+      var lines = mix(r, [who + ' scored ' + vals.join(', ') + ' points in ' + n + ' games.'],
+        ['The team has ' + r.int(8, 12) + ' players.', 'Each game lasts ' + r.pick([32, 40, 48]) + ' minutes.']);
+      return spotQ(r, who + ' plays in a basketball team.', lines, 'What is ' + who + '\'s mean score?', m,
+        ['The scores and how many games are all you need.', vals.join(' + ') + ' = ' + tot, tot + ' ÷ ' + n + ' = ' + m], 'points');
     }
   });
 })();

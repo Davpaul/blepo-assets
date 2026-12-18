@@ -60,6 +60,11 @@ async function buildPlan(page, wrong) {
     for (let i = 0; i < n && !done; i++) {
       await page.locator('.sr-piece').nth(i).click();
       if (await page.locator('text=Try another').count()) { spotTries++; await page.waitForTimeout(1100); await page.screenshot({ path: '/tmp/claude-0/s/750673217794/scratchpad/spot-wrong.png' }); await page.click('text=Try another'); break; }
+      if (await page.locator('text=Now work it out').count()) { // a clean round: now answer with the facts picked
+        const a = await page.evaluate(() => window.SR_SPOT.answer);
+        await page.fill('.sr-spotans .sr-input', String(a)); await page.click('.sr-fb button:text-is("Check")');
+        await page.waitForSelector('text=Spot on', { timeout: 4000 });
+      }
       if (await page.locator('text=Start the questions').count()) { done = true; }
     }
     if (done) break;

@@ -292,6 +292,8 @@ html.sr-lock body { background: #000; }
 .sr-piece.missed { border-color: var(--ink); box-shadow: inset 0 -2px 0 var(--red); }
 .sr-piece.dim { opacity: .3; }
 .sr-askline { font-weight: 700; margin-top: 12px; }
+.sr-scene { margin: 6px 0 4px; color: var(--ink); font-size: 1.02rem; }
+.sr-spotans { display: flex; align-items: baseline; gap: 12px; max-width: 320px; margin: 6px 0 12px; } .sr-spotans .sr-input { flex: 1; min-width: 0; } .sr-unit { color: var(--muted); }
 
 /* ---- full screen app ---- */
 html.sr-lock, html.sr-lock body { overflow: hidden !important; height: 100%; margin: 0; background: #000; }

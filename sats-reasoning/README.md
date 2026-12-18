@@ -62,7 +62,11 @@ Answers live in two database tables (`srp_attempts`, `srp_mastery`). Replace the
 node tests/generate.test.js     # generates 400 questions per family and checks answers, options and text
 node tests/catalogue.js         # rebuilds docs/question-catalogue.md
 ```
-`tests/e2e.js`, `tests/e2e-lock.js`, `tests/e2e-formats.js`, `tests/e2e-typed.js`, `tests/e2e-sim.js`, `tests/e2e-hangar.js`, `tests/e2e-touch.js`, `tests/e2e-owed.js` and `tests/admin-smoke.js` drive the app (with reduced motion; set `MOTION=1` for full motion), and `tests/visual.js` takes screenshots of the space layer. They run in a headless browser against a mock server and need Playwright.
+`tests/e2e.js`, `tests/e2e-lock.js`, `tests/e2e-formats.js`, `tests/e2e-typed.js`, `tests/e2e-sim.js`, `tests/e2e-hangar.js`, `tests/e2e-touch.js`, `tests/e2e-owed.js`, `tests/e2e-spot.js` and `tests/admin-smoke.js` drive the app (with reduced motion; set `MOTION=1` for full motion), and `tests/visual.js` takes screenshots of the space layer. They run in a headless browser against a mock server and need Playwright.
+
+## Warm-up: which facts do you need? (1.5.22)
+
+Each lesson can open with a short scene, such as a class trip or a visit to the shop. Every line is true, but only some of them answer the question, and the decoys come from the same scene and usually carry a number. He taps only the facts he needs. A tap on one he does not need ends the round, says why, and gives a new set. After a clean round he works out the answer with the facts he picked. A wrong answer shows the working, and the lesson starts either way.
 
 ## Graduation missions (1.4.0, redesigned in 1.5.0)
 
