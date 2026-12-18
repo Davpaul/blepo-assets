@@ -1221,7 +1221,7 @@
           fb.innerHTML = '';
           fb.appendChild(h('h3', { class: 'sr-badt' }, 'Not quite'));
           var left = need - got;
-          fb.appendChild(h('p', null, 'That fact is not needed. ' + (got
+          fb.appendChild(h('p', null, 'That one is true, but it does not help answer the question. ' + (got
             ? (got === 1 ? 'The one in white was right' : 'The ones in white were right') + ', and ' + (left === 1 ? 'the outlined one is the fact you still needed.' : 'the outlined ones are the facts you still needed.')
             : (left === 1 ? 'The outlined fact is the one to use.' : 'The outlined facts are the ones to use.'))));
           fb.appendChild(h('p', null, q.working[0]));
@@ -1241,9 +1241,9 @@
     });
     mount(h('div', { class: 'sr-wrap sr-q' },
       header('Warm-up'),
-      h('h2', { class: 'sr-type' }, 'Spot the facts.'),
+      h('h2', { class: 'sr-type' }, 'Which facts do you need?'),
       h('section', { class: 'sr-card' },
-        h('p', { class: 'sr-sub' }, 'Tap only the facts you need. One wrong tap and you get a new one. You need one clean round to begin.'),
+        h('p', { class: 'sr-sub' }, 'Every line is true, but only some of them help answer the question. Tap just those. Tap one you do not need and you get a new set. One clean round and you begin.'),
         pieces, h('p', { class: 'sr-askline' }, rich(q.ask))),
       fb), 'Warm-up');
   }
