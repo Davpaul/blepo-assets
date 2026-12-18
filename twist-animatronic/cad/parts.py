@@ -655,3 +655,42 @@ def pull_unit():
         for x in (-20, x1 - 8):
             s = s.cut(cylz(2.1, BACK0 - 1, BACK0 + 4, x, sy * 20))
     return s
+
+
+# ===================================================================== arm posts (arms below the lean)
+POST_SOCK = 38.0           # how far a post pipe goes into post_foot and post_top
+
+
+def post_foot(d):
+    """Stands a vertical pipe post on the turntable deck. Four wood screws, one M5 pinch bolt."""
+    ro = ring_ro(d)
+    f = box(-32, 32, -32, 32, 0, 6)
+    f = f.union(cylz(ro, 0, POST_SOCK + 2))
+    f = f.union(box(-8, 8, -ro - 14, -ro + 4, 8, POST_SOCK + 2))
+    f = f.cut(cylz(d / 2 + 0.2, 2, POST_SOCK + 3))
+    f = f.cut(box(-1, 1, -ro - 15, -(d / 2 - 2), 8, POST_SOCK + 3))
+    f = f.cut(cyl('x', 2.7, -9, 9, (0, -ro - 7, (POST_SOCK + 10) / 2)))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            f = f.cut(cylz(2.3, -1, 7, sx * 24, sy * 24))
+    return f
+
+
+def post_top_h():
+    return POST_SOCK + 4
+
+
+def post_top(d):
+    """Caps a vertical post with a toothed boss facing up. The boss sits to one side, so its M6 bolt
+    is reached from underneath. An arm unit's servo_base bolts on exactly as it does on a knuckle."""
+    ro, c = ring_ro(d), boss_c(d)
+    h, t = post_top_h(), 18.0
+    k = cylz(ro, 0, h)
+    k = k.union(box(-BOSS_R, BOSS_R, 0, c, h - t, h))
+    k = k.union(_teeth().translate((0, c, h))).union(cylz(BOSS_R, h - t, h, 0, c))
+    k = k.union(box(-8, 8, -ro - 14, -ro + 4, 4, POST_SOCK))
+    k = k.cut(cylz(d / 2 + 0.2, -1, POST_SOCK))
+    k = k.cut(box(-1, 1, -ro - 15, -(d / 2 - 2), -1, POST_SOCK - 4))
+    k = k.cut(cyl('x', 2.7, -9, 9, (0, -ro - 7, POST_SOCK / 2)))
+    k = k.cut(cylz(3.25, h - t - 1, h + 3, 0, c))
+    return k

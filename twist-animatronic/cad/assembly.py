@@ -67,11 +67,20 @@ def device_mate(d, phi):
     return L(V(0, c, zt + P.TOOTH_SEP)) * FLIP * L(V(0, 0, 0), V(0, 0, 1), phi)
 
 
+# layout of the turntable (arms below the lean)
+ARM_POST_X, ARM_POST_Y, ARM_POST_LEN = 150.0, -20.0, 200.0
+BOSS_DIR = {'r': -90.0, 'l': -90.0}       # both bosses point +x, so the two (handed) arm units end up mirror-placed
+PAN_DIR = {'r': (0.0, 1.0, 0.0), 'l': (0.0, 1.0, 0.0)}
+ROD_LEN = 200.0
+PULL_POS = {'nod': (-85.0, -95.0), 'tilt': (85.0, -95.0), 'jaw': (85.0, 30.0)}
+ESP_POS = (-85.0, 40.0)
+DECK_W, DECK_D, DECK_Y = 380.0, 240.0, -10.0
+
 DEFAULT_POSE = dict(yaw=0, lean_roll=0, lean_pitch=0, head_yaw=0, head_roll=0, head_pitch=0, jaw=0,
                     pan_l=0, tilt_l=0, ext_l=0, pan_r=0, tilt_r=0, ext_r=0)
 
 
-def build(d=26.7, pose=None, extras=True):
+def build(d=26.7, pose=None, extras=True, locs=None):
     """Returns a list of (name, located shape, colour, link id)."""
     q = dict(DEFAULT_POSE)
     q.update(pose or {})
@@ -79,6 +88,8 @@ def build(d=26.7, pose=None, extras=True):
 
     def add(name, shape, loc, col, link):
         out.append((name, shape.moved(loc), col, link))
+        if locs is not None:                     # unplaced shape + placement, for fast mesh collision checks
+            locs[name] = (shape, loc, link)
 
     sv = part('servo')
     # ---------------------------------------------------------------- base
@@ -98,8 +109,8 @@ def build(d=26.7, pose=None, extras=True):
     YAW = L(V(0, 0, 0), V(0, 0, 1), q['yaw'])
     add('yaw_hub', part('yaw_hub'), YAW * L(V(0, 0, HORN_Z)), PRINT2, 'turn')
     if extras:
-        deck2 = (cq.Workplane().box(180, 180, P.PLY, centered=(True, True, False))
-                 .translate((0, 0, zturn0)).val())
+        deck2 = (cq.Workplane().box(DECK_W, DECK_D, P.PLY, centered=(True, True, False))
+                 .translate((0, DECK_Y, zturn0)).val())
         add('deck_turntable', deck2, YAW, WOOD, 'turn')
     # ---------------------------------------------------------- lean gimbal
     A = YAW * frame((SX, -YC, zturn1 + 16), (-1, 0, 0), (0, 1, 0))
@@ -159,29 +170,25 @@ def build(d=26.7, pose=None, extras=True):
     J = H * rot((0, P.HINGE_Y, P.HINGE_Z), (1, 0, 0), -q['jaw'])
     add('jaw_lever', part('jaw_lever'), J, PRINT, 'jaw')
     add('paddle_lower', part('paddle'), J * frame((0, P.HINGE_Y + 6, P.HINGE_Z - 5), (0, 1, 0), (0, 0, 1)), PRINT2, 'jaw')
-    # ------------------------------------------------------------ arm units
-    yk6 = -62.0
-    K6 = R * frame((0, yk6, 0), (0, 1, 0), (0, 0, 1))
-    add('knuckle_6', kn, K6, PRINT, 'body')
-    K7 = K6 * knuckle_mate(d, 90)
-    add('knuckle_7', kn, K7, PRINT2, 'body')
-    wo = 215.0
-    add('pipe_outrigger', pipe(d, 2 * wo + 40), R * frame((-wo - 20, yk6 - c, zsep), (1, 0, 0), (0, 0, 1)), PIPE, 'body')
-    ang = math.radians(75)                     # arm units aim 75 deg above horizontal at rest
-    nrm = (0, math.cos(ang), math.sin(ang))
+    # ------------------------------------- arm units: on posts on the turntable (they twist, they do not lean)
     for side, sgn in (('r', 1), ('l', -1)):
-        K8 = R * frame((sgn * wo, yk6 - c, zsep), (1, 0, 0), nrm)
-        add('knuckle_arm_' + side, kn, K8, PRINT, 'body')
-        n8 = vsub(tp(K8, (0, 0, 1)), tp(K8, (0, 0, 0)))
-        zl = vsub(tp(K8, (0, 1, 0)), tp(K8, (0, 0, 0)))        # pan axis points away from the clamp ring
-        yl = tuple(-v for v in n8)
+        px, py = sgn * ARM_POST_X, ARM_POST_Y
+        z0 = zturn1 + 2                                          # post sits on the floor of its foot
+        ztop = z0 + ARM_POST_LEN
+        add('post_foot_' + side, part('post_foot', d), YAW * L(V(px, py, zturn1)) * L(V(0, 0, 0), V(0, 0, 1), 90 * sgn), PRINT2, 'turn')
+        add('pipe_post_' + side, pipe(d, ARM_POST_LEN), YAW * frame((px, py, z0), (0, 0, 1), (0, 1, 0)), PIPE, 'turn')
+        PT = YAW * L(V(px, py, ztop - P.POST_SOCK)) * L(V(0, 0, 0), V(0, 0, 1), BOSS_DIR[side])
+        add('post_top_' + side, part('post_top', d), PT, PRINT, 'turn')
+        bolt8 = tp(PT, (0, c, P.post_top_h() + P.TOOTH_SEP))
+        yl = (0.0, 0.0, -1.0)                                    # servo_base boss faces down onto the post top
+        pd = PAN_DIR[side]
+        zl = vsub(tp(YAW, pd), tp(YAW, (0, 0, 0)))               # pan axis, horizontal
         xl = cross(yl, zl)
-        bolt8 = tp(K8, (0, c, P.ring_ro(d) + 0.25 + P.TOOTH_SEP))
         zc = (P.BACK0 + P.EAR_Z) / 2
         o8 = tuple(bolt8[i] - (P.CAGE_HY + P.BOSS_T) * yl[i] - zc * zl[i] for i in range(3))
         SB = frame(o8, xl, zl)
-        add('arm_base_' + side, part('servo_base'), SB, PRINT2, 'body')
-        add('servo_pan_' + side, sv, SB, SERVO, 'body')
+        add('arm_base_' + side, part('servo_base'), SB, PRINT2, 'turn')
+        add('servo_pan_' + side, sv, SB, SERVO, 'turn')
         Am = SB * shaft_rot(q['pan_' + side]) * A_ON_HORN
         add('arm_bracket_L_' + side, part('bracket_L'), Am, PRINT, 'pan_' + side)
         add('servo_tilt_' + side, sv, Am, SERVO, 'pan_' + side)
@@ -196,27 +203,18 @@ def build(d=26.7, pose=None, extras=True):
         add('arm_rack_' + side, part('rack'), E, PRINT, 'ext_' + side)
         add('arm_rod_cap_' + side, part('rod_cap'), E, PRINT2, 'ext_' + side)
         if extras:
-            rod = cq.Workplane().circle(1.5).extrude(330).rotate((0, 0, 0), (1, 0, 0), -90).val()
+            rod = cq.Workplane().circle(1.5).extrude(ROD_LEN).rotate((0, 0, 0), (1, 0, 0), -90).val()
             add('arm_rod_' + side, rod, E * L(V(P.ROD_X, P.PAD_Y0, HORN_Z + P.GEAR_T - 1.8)), METAL, 'ext_' + side)
-    # ------------------------------------------- electronics board on the mast
-    sd = part('pipe_saddle', d)
-    ro = P.ring_ro(d)
-    for k, zz in enumerate((80, 210)):
-        add('pipe_saddle_%d' % (k + 1), sd, R * frame((zsep, -yk1 - c, zz), (0, 0, 1), (0, 1, 0)), PRINT2, 'body')
+    # -------------------------------- pull units and ESP32 on the turntable deck (no electronics board)
+    for nm, (ux, uy) in PULL_POS.items():
+        U = YAW * frame((ux, uy, zturn1 - P.BACK0), (0, 1, 0), (0, 0, 1))
+        add('pull_unit_' + nm, part('pull_unit'), U, PRINT, 'turn')
+        add('servo_' + nm, sv, U, SERVO, 'turn')
+        add('drum_' + nm, part('drum'), U * L(V(SX, 0, HORN_Z)), PRINT2, 'turn')
     if extras:
-        yb = -yk1 - c - ro - 2
-        board = cq.Workplane().box(230, 9, 175, centered=(True, False, False)).translate((zsep, yb - 9, 60)).val()
-        add('electronics_board', board, R, WOOD, 'body')
-        for nm, (bx, bz), (px, pz) in (('raspberry_pi', (65, 30), (-5, 88)), ('servo_driver_1', (62, 26), (75, 80)),
-                                        ('servo_driver_2', (62, 26), (75, 112)), ('buck_converter', (60, 52), (-78, 95)),
-                                        ('amp', (20, 20), (-5, 122))):
-            b = cq.Workplane().box(bx, 12, bz, centered=(True, False, True)).translate((zsep + px, yb - 9 - 16, pz)).val()
-            add(nm, b, R, ELEC, 'body')
-    for k, (nm, px) in enumerate((('nod', -75), ('tilt', 0), ('jaw', 75))):
-        U = R * frame((zsep + px, -yk1 - c - ro - 2 - 9 + P.BACK0, 172), (0, 0, 1), (0, -1, 0))
-        add('pull_unit_' + nm, part('pull_unit'), U, PRINT, 'body')
-        add('servo_' + nm, sv, U, SERVO, 'body')
-        add('drum_' + nm, part('drum'), U * L(V(SX, 0, HORN_Z)), PRINT2, 'body')
+        ex, ey = ESP_POS
+        esp = cq.Workplane().box(70, 55, 16, centered=(True, True, False)).translate((ex, ey, zturn1 + 8)).val()
+        add('esp32_board', esp, YAW, ELEC, 'turn')
     # -------------------------------------------------------------- speaker
     K9 = R * frame((zsep, -yk1 - c, 145), (0, 0, 1), (0, 1, 0))
     add('knuckle_speaker', kn, K9, PRINT, 'body')
