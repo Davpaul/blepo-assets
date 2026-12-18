@@ -22,8 +22,7 @@ names = list(rest)
 HEAD = {'head_frame2', 'servo_head_twist', 'paddle_upper', 'jaw_lever', 'paddle_lower'}
 NECK_TOP = HEAD | {'neck_top'}
 NOD = NECK_TOP | {'neck_cross'}
-PITCH = NOD | {'lean_pitch_yoke', 'carriage', 'pipe_boom', 'pipe_mast', 'pipe_entry', 'neck_leg', 'neck_fork',
-               'knuckle_speaker', 'speaker_mount'} | {'knuckle_%d' % i for i in range(1, 6)}
+PITCH = NOD | {'lean_pitch_yoke', 'carriage', 'pipe_entry', 'knuckle_5', 'neck_leg', 'neck_fork', 'counterweight'}
 ROLL = PITCH | {'lean_roll_yoke', 'servo_lean_pitch'}
 BASE = {'tripod_base', 'servo_yaw', 'deck_fixed', 'lazy_susan'}
 def arm(s, level):

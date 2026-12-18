@@ -72,9 +72,15 @@ ARM_POST_X, ARM_POST_Y, ARM_POST_LEN = 150.0, -20.0, 200.0
 BOSS_DIR = {'r': -90.0, 'l': -90.0}       # both bosses point +x, so the two (handed) arm units end up mirror-placed
 PAN_DIR = {'r': (0.0, 1.0, 0.0), 'l': (0.0, 1.0, 0.0)}
 ROD_LEN = 200.0
-PULL_POS = {'nod': (-85.0, -95.0), 'tilt': (85.0, -95.0), 'jaw': (85.0, 30.0)}
+# pull units: (x, y, sheath direction). The sheath exits face the pole, so each sheath makes one
+# gentle bend up the pole to the lean instead of a U-turn.
+PULL_POS = {'nod': (-134.0, -164.0, (1, 0, 0)), 'tilt': (154.0, -164.0, (-1, 0, 0)), 'jaw': (10.0, -20.0, (0, -1, 0))}
 ESP_POS = (-85.0, 40.0)
-DECK_W, DECK_D, DECK_Y = 380.0, 240.0, -10.0
+DECK_W, DECK_D, DECK_Y = 380.0, 370.0, -75.0
+POLE_X, POLE_Y, POLE_PLATE_Z = SX, -164.0, 292.0   # pole axis; top face of pole_cap
+ENTRY_BACK, ENTRY_FWD = 260.0, 200.0               # entry pipe either side of the carriage (the back end carries the counterweight)
+CW_Y, CW_LEN, CW_R = -235.0, 50.0, 30.0            # sliding counterweight on the back of the entry pipe (rig frame)
+SPEAKER_Z = 190.0
 
 DEFAULT_POSE = dict(yaw=0, lean_roll=0, lean_pitch=0, head_yaw=0, head_roll=0, head_pitch=0, jaw=0,
                     pan_l=0, tilt_l=0, ext_l=0, pan_r=0, tilt_r=0, ext_r=0)
@@ -112,8 +118,14 @@ def build(d=26.7, pose=None, extras=True, locs=None):
         deck2 = (cq.Workplane().box(DECK_W, DECK_D, P.PLY, centered=(True, True, False))
                  .translate((0, DECK_Y, zturn0)).val())
         add('deck_turntable', deck2, YAW, WOOD, 'turn')
-    # ---------------------------------------------------------- lean gimbal
-    A = YAW * frame((SX, -YC, zturn1 + 16), (-1, 0, 0), (0, 1, 0))
+    # ---------------------------------- pole: stands on the turntable behind Twist, the lean sits on top
+    sh = (POLE_X - SX, POLE_Y - (-YC + (P.BACK0 + P.EAR_Z) / 2), POLE_PLATE_Z - zturn1)
+    A = YAW * L(V(*sh)) * frame((SX, -YC, zturn1 + 16), (-1, 0, 0), (0, 1, 0))
+    z_bore = tp(A, (0, -24, 0))[2]
+    add('post_foot_pole', part('post_foot', d), YAW * L(V(POLE_X, POLE_Y, zturn1)), PRINT2, 'turn')
+    add('pipe_pole', pipe(d, z_bore - (zturn1 + 2)), YAW * frame((POLE_X, POLE_Y, zturn1 + 2), (0, 0, 1), (0, 1, 0)), PIPE, 'turn')
+    add('pole_cap', part('pole_cap', d), A, PRINT2, 'turn')
+    # ---------------------------------------------------------- lean gimbal (top of the pole)
     add('lean_bracket_L', part('bracket_L'), A, PRINT, 'turn')
     add('servo_lean_roll', sv, A, SERVO, 'turn')
     G3 = A * shaft_rot(q['lean_roll'])
@@ -123,33 +135,23 @@ def build(d=26.7, pose=None, extras=True, locs=None):
     G4 = B * shaft_rot(q['lean_pitch'])
     add('lean_pitch_yoke', part('pitch_yoke'), G4, PRINT, 'body')
     add('carriage', part('carriage', d), G4, PRINT2, 'body')
-    # rig frame: X right, Y forward, Z up, origin on the boom axis above the lean centre
-    R = G4 * frame((SX, P.carriage_axis_y(d), YC), (0, 0, 1), (0, 1, 0))
+    # rig frame: X right, Y forward, Z up, origin on the carriage (entry pipe) axis
+    yb = P.carriage_axis_y(d)
+    RN = G4 * frame((SX, yb, YC), (0, 0, 1), (0, 1, 0))         # level rig frame (gives 'up' for the neck)
+    R = G4 * rot((SX, yb, 0), (0, 0, 1), P.CARRIAGE_ANG) * frame((SX, yb, YC), (0, 0, 1), (0, 1, 0))  # along the pipe
     c = P.boss_c(d)
-    zsep = 2 * (P.ring_ro(d) + 0.25) + P.TOOTH_SEP
-    s5, zk3 = 200.0, 260.0
-    yk1 = s5 * math.cos(math.radians(30))
     kn = part('knuckle', d)
-    # boom
-    add('pipe_boom', pipe(d, yk1 + 20 + 110), R * frame((0, -yk1 - 20, 0), (0, 1, 0), (0, 0, 1)), PIPE, 'body')
-    K1 = R * frame((0, -yk1, 0), (0, 1, 0), (1, 0, 0))
-    add('knuckle_1', kn, K1, PRINT, 'body')
-    K2 = K1 * knuckle_mate(d, 90)
-    add('knuckle_2', kn, K2, PRINT2, 'body')
-    K3 = R * frame((zsep, -yk1 - c, zk3), (0, 0, 1), (-1, 0, 0))
-    add('pipe_mast', pipe(d, zk3 + 20 - (c - 20)), R * frame((zsep, -yk1 - c, c - 20), (0, 0, 1), (0, 1, 0)), PIPE, 'body')
-    add('knuckle_3', kn, K3, PRINT, 'body')
-    K4 = K3 * knuckle_mate(d, 60)
-    add('knuckle_4', kn, K4, PRINT2, 'body')
-    add('pipe_entry', pipe(d, s5 + 40), K4 * L(V(-20, 0, 0)), PIPE, 'body')
-    k4r = (frame((zsep, -yk1 - c, zk3), (0, 0, 1), (-1, 0, 0)) * knuckle_mate(d, 60))
-    p5 = tp(k4r, (s5, 0, 0))
-    e5 = vsub(tp(k4r, (1, 0, 0)), tp(k4r, (0, 0, 0)))
-    K5 = R * frame(p5, e5, (1, 0, 0))                          # boss faces +X, bolt sits up-back of the pipe
+    # entry pipe: straight from the carriage, through the hole in Twist's back, to the neck knuckle
+    add('pipe_entry', pipe(d, ENTRY_FWD + 20 + ENTRY_BACK), R * frame((0, -ENTRY_BACK, 0), (0, 1, 0), (0, 0, 1)), PIPE, 'body')
+    K5 = R * frame((0, ENTRY_FWD, 0), (0, 1, 0), (1, 0, 0))     # boss faces +X, the neck leg hangs beside the pipe
+    if extras:   # stand-in for the counterweight: steel nuts or washers in a cup clamped to the pipe, slid to balance
+        cw = (cq.Workplane().circle(CW_R).circle(P.ring_ro(d) - 6).extrude(CW_LEN)
+              .rotate((0, 0, 0), (1, 0, 0), -90).translate((0, CW_Y, 0)).val())
+        add('counterweight', cw, R, METAL, 'body')
     add('knuckle_5', kn, K5, PRINT, 'body')
     # ------------------------------------------------------- neck and head (cable driven)
     n = vsub(tp(K5, (0, 0, 1)), tp(K5, (0, 0, 0)))            # K5 boss face normal (global)
-    up = vsub(tp(R, (0, 0, 1)), tp(R, (0, 0, 0)))
+    up = vsub(tp(RN, (0, 0, 1)), tp(RN, (0, 0, 0)))
     fwd = cross(up, n)
     yb0 = P.ring_ro(d) + 0.25 + P.TOOTH_SEP
     bolt = tp(K5, (0, c, yb0))                                  # bolt axis, on the neck tooth plane
@@ -206,8 +208,8 @@ def build(d=26.7, pose=None, extras=True, locs=None):
             rod = cq.Workplane().circle(1.5).extrude(ROD_LEN).rotate((0, 0, 0), (1, 0, 0), -90).val()
             add('arm_rod_' + side, rod, E * L(V(P.ROD_X, P.PAD_Y0, HORN_Z + P.GEAR_T - 1.8)), METAL, 'ext_' + side)
     # -------------------------------- pull units and ESP32 on the turntable deck (no electronics board)
-    for nm, (ux, uy) in PULL_POS.items():
-        U = YAW * frame((ux, uy, zturn1 - P.BACK0), (0, 1, 0), (0, 0, 1))
+    for nm, (ux, uy, ud) in PULL_POS.items():
+        U = YAW * frame((ux, uy, zturn1 - P.BACK0), ud, (0, 0, 1))
         add('pull_unit_' + nm, part('pull_unit'), U, PRINT, 'turn')
         add('servo_' + nm, sv, U, SERVO, 'turn')
         add('drum_' + nm, part('drum'), U * L(V(SX, 0, HORN_Z)), PRINT2, 'turn')
@@ -215,10 +217,10 @@ def build(d=26.7, pose=None, extras=True, locs=None):
         ex, ey = ESP_POS
         esp = cq.Workplane().box(70, 55, 16, centered=(True, True, False)).translate((ex, ey, zturn1 + 8)).val()
         add('esp32_board', esp, YAW, ELEC, 'turn')
-    # -------------------------------------------------------------- speaker
-    K9 = R * frame((zsep, -yk1 - c, 145), (0, 0, 1), (0, 1, 0))
-    add('knuckle_speaker', kn, K9, PRINT, 'body')
-    add('speaker_mount', part('speaker_mount'), K9 * device_mate(d, 180), PRINT2, 'body')
+    # -------------------------------------------------------------- speaker (on the pole, does not lean)
+    K9 = YAW * frame((POLE_X, POLE_Y, SPEAKER_Z), (0, 0, 1), (0, 1, 0))
+    add('knuckle_speaker', kn, K9, PRINT, 'turn')
+    add('speaker_mount', part('speaker_mount'), K9 * device_mate(d, 180), PRINT2, 'turn')
     return out
 
 

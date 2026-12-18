@@ -25,7 +25,7 @@ def group(link):
 HEAD = [(0, 0, 0, 0), (80, 25, 28, 40), (-80, -25, -28, 40), (80, -25, -28, -3), (-80, 25, 28, -3),
         (0, 25, -28, 40), (0, -25, 28, 40), (40, 0, 28, 20), (-40, 0, -28, 20)]
 LEANS = [(r, p) for r in (-22, -11, 0, 11, 22) for p in (-22, -11, 0, 11, 22)]
-ARMS = [(pa, ti, ex) for pa in (-80, -40, 0, 40, 80) for ti in (-48, -24, 0, 24, 48) for ex in (-70, 10, 90)]
+ARMS = [(pa, ti, ex) for pa in (-80, -40, 0, 40, 80) for ti in (-48, -24, 0, 24, 48) for ex in (-40, 25, 90)]
 
 def mat(loc):
     t = loc.wrapped.Transformation()
@@ -127,6 +127,8 @@ for g in ('R', 'Lf'):
                 continue
             c = dict(lcfg); c.update(acfg)
             run('%s arm %s + lean/head %s' % (g, ka, kl), c); checks += 1
+        if checks % 2000 < 130:
+            print('  ... %d poses, %.0f s, %d colliding pairs so far' % (checks, time.time() - t0, len(hits)), flush=True)
 # 3. right arm against left arm, all combinations
 for kr, rc in arm_cfg['R'].items():
     for kl, lc in arm_cfg['Lf'].items():

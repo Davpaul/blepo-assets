@@ -1,0 +1,56 @@
+items 69 {'R': 10, 'F': 33, 'L': 16, 'Lf': 10}
+poses captured in 35 s: 225 lean/head, 75 per arm
+  ... 2101 poses, 86 s, 12 colliding pairs so far
+  ... 4101 poses, 142 s, 24 colliding pairs so far
+  ... 6101 poses, 186 s, 24 colliding pairs so far
+  ... 8101 poses, 233 s, 24 colliding pairs so far
+  ... 10101 poses, 279 s, 24 colliding pairs so far
+  ... 12101 poses, 322 s, 24 colliding pairs so far
+  ... 14101 poses, 367 s, 26 colliding pairs so far
+  ... 16101 poses, 429 s, 36 colliding pairs so far
+  ... 18101 poses, 476 s, 41 colliding pairs so far
+checked 24601 poses in 626 s
+arm_rod_r              x servo_tilt_l             400 poses, e.g. R arm (-80, -24, 25) + lean/head (-22, -22, 0, 0, 0, 0) (135 mm3)
+arm_bracket_L_l        x arm_rod_r                400 poses, e.g. R arm (-80, -24, 25) + lean/head (-22, -22, 0, 0, 0, 0) (105 mm3)
+arm_pinion_l           x arm_rod_r                307 poses, e.g. R arm (-80, 0, 25) + lean/head (-22, -22, 0, 0, 0, 0) (186 mm3)
+arm_rod_r              x arm_tilt_yoke_l          292 poses, e.g. R arm (-80, -24, 25) + lean/head (-22, -22, 0, 0, 0, 0) (39 mm3)
+arm_rod_l              x pipe_entry               290 poses, e.g. Lf arm (40, -48, -40) + lean/head (-22, -22, 0, 0, 0, 0) (80 mm3)
+arm_rod_r              x pipe_entry               270 poses, e.g. R arm (-40, -48, -40) + lean/head (0, -11, 0, 0, 0, 0) (10 mm3)
+arm_rod_l              x arm_rod_r                268 poses, e.g. Lf arm (80, 0, 25) + lean/head (-22, -22, 0, 0, 0, 0) (18 mm3)
+arm_rack_r             x arm_rod_l                259 poses, e.g. Lf arm (80, 0, 25) + lean/head (-22, -22, 0, 0, 0, 0) (91 mm3)
+arm_rod_l              x paddle_lower             186 poses, e.g. lean/head (-22, -22, 80, 25, 28, 40) (12 mm3)
+arm_rod_r              x paddle_lower             179 poses, e.g. lean/head (11, -22, -80, -25, -28, 40) (8 mm3)
+arm_rack_l             x pipe_entry               150 poses, e.g. Lf arm (40, -48, 25) + lean/head (-22, -22, 0, 0, 0, 0) (1065 mm3)
+arm_rack_l             x arm_rod_r                142 poses, e.g. R arm (-80, 0, 90) + lean/head (-22, -22, 0, 0, 0, 0) (84 mm3)
+arm_rack_guide_l       x arm_rod_r                131 poses, e.g. R arm (-80, 0, 90) + lean/head (-22, -22, 0, 0, 0, 0) (29 mm3)
+arm_rod_cap_l          x pipe_entry               100 poses, e.g. Lf arm (40, -48, 25) + lean/head (-22, -22, 0, 0, 0, 0) (4 mm3)
+arm_rod_l              x head_frame2               98 poses, e.g. lean/head (-22, -22, -80, -25, -28, 40) (133 mm3)
+arm_rod_r              x paddle_upper              86 poses, e.g. lean/head (0, -22, -80, 25, 28, -3) (22 mm3)
+arm_rod_r              x knuckle_5                 85 poses, e.g. R arm (-40, -24, -40) + lean/head (0, -22, 0, 0, 0, 0) (188 mm3)
+arm_rod_l              x knuckle_5                 50 poses, e.g. Lf arm (40, -48, -40) + lean/head (-22, -22, 0, 0, 0, 0) (68 mm3)
+arm_rack_l             x knuckle_5                 50 poses, e.g. Lf arm (40, -48, 25) + lean/head (-22, -22, 0, 0, 0, 0) (1124 mm3)
+arm_rod_l              x neck_leg                  45 poses, e.g. Lf arm (40, -24, -40) + lean/head (-22, -22, 0, 0, 0, 0) (27 mm3)
+arm_rack_r             x pipe_entry                25 poses, e.g. R arm (-40, -48, 90) + lean/head (11, -22, 0, 0, 0, 0) (557 mm3)
+arm_rod_l              x paddle_upper              20 poses, e.g. lean/head (-22, -22, 40, 0, 28, 20) (23 mm3)
+arm_rod_cap_r          x pipe_entry                20 poses, e.g. R arm (-40, -48, 90) + lean/head (11, -22, 0, 0, 0, 0) (369 mm3)
+arm_rod_cap_l          x knuckle_5                 20 poses, e.g. Lf arm (40, -48, -40) + lean/head (-22, -22, 0, 0, 0, 0) (18 mm3)
+arm_rod_l              x jaw_lever                 17 poses, e.g. Lf arm (0, -24, 25) + lean/head (-22, 0, 80, 25, 28, 40) (38 mm3)
+arm_rod_l              x neck_fork                 15 poses, e.g. Lf arm (40, -24, 25) + lean/head (11, -11, 0, 0, 0, 0) (6 mm3)
+arm_rod_r              x head_frame2               13 poses, e.g. lean/head (22, -11, -40, 0, -28, 20) (29 mm3)
+arm_rack_r             x knuckle_5                 10 poses, e.g. R arm (-40, -24, 90) + lean/head (11, -22, 0, 0, 0, 0) (1858 mm3)
+arm_rod_cap_r          x knuckle_5                 10 poses, e.g. R arm (-40, -24, 90) + lean/head (11, -22, 0, 0, 0, 0) (876 mm3)
+arm_rack_l             x neck_leg                  10 poses, e.g. Lf arm (40, -24, 90) + lean/head (-22, -22, 0, 0, 0, 0) (196 mm3)
+arm_rod_r              x jaw_lever                  8 poses, e.g. R arm (-40, 0, 25) + lean/head (-11, -22, 0, 25, -28, 40) (28 mm3)
+arm_rod_l              x servo_head_twist           8 poses, e.g. Lf arm (0, -24, 25) + lean/head (-22, -11, 0, -25, 28, 40) (2 mm3)
+arm_rod_r              x neck_leg                   5 poses, e.g. R arm (-40, -24, 90) + lean/head (-22, 0, 0, 0, 0, 0) (173 mm3)
+arm_rod_cap_l          x neck_leg                   5 poses, e.g. Lf arm (40, -24, 90) + lean/head (-11, -22, 0, 0, 0, 0) (1156 mm3)
+arm_rack_l             x paddle_lower               4 poses, e.g. Lf arm (40, 0, 90) + lean/head (-22, -22, 0, 25, -28, 40) (1150 mm3)
+arm_rod_r              x servo_head_twist           3 poses, e.g. R arm (-40, 0, 90) + lean/head (-22, -22, 0, 25, -28, 40) (55 mm3)
+arm_rack_r             x paddle_lower               3 poses, e.g. R arm (-40, 0, 90) + lean/head (22, -22, 0, 25, -28, 40) (409 mm3)
+arm_rod_cap_r          x paddle_lower               3 poses, e.g. R arm (-40, 0, 90) + lean/head (22, -22, 0, 25, -28, 40) (4 mm3)
+arm_rack_l             x arm_rack_r                 3 poses, e.g. arms R (-40, -48, 25) L (80, -24, 90) (1160 mm3)
+arm_rod_r              x neck_top                   2 poses, e.g. R arm (-40, 0, 90) + lean/head (-11, -22, -80, -25, -28, 40) (20 mm3)
+arm_rack_r             x arm_rod_cap_l              2 poses, e.g. arms R (-40, -48, 25) L (80, -24, 90) (88 mm3)
+arm_rack_l             x jaw_lever                  1 poses, e.g. Lf arm (40, 0, 90) + lean/head (-11, -22, 0, 25, -28, 40) (39 mm3)
+arm_rod_cap_l          x paddle_lower               1 poses, e.g. Lf arm (40, 0, 90) + lean/head (-11, -22, 0, 25, -28, 40) (634 mm3)
+arm_rod_cap_l          x arm_rod_cap_r              1 poses, e.g. arms R (-40, 0, 90) L (80, 0, 90) (6 mm3)

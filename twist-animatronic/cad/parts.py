@@ -282,26 +282,36 @@ def knuckle(d):
     return k
 
 
-def carriage(d):
-    """Bolts on the lean pitch yoke and clamps the boom pipe. Built in the pitch cage frame (B)."""
+CARRIAGE_ANG = 30.0        # the entry pipe rises this much into the puppet with the lean upright
+CARRIAGE_RISE = 13.0       # bore lifted so the low end of the tilted clamp clears the yoke
+
+
+def carriage(d, ang=None):
+    """Bolts on the lean pitch yoke and clamps the entry pipe at CARRIAGE_ANG (front end up).
+    Built in the pitch cage frame (B): x along the pipe when level, y up, z along the pitch shaft."""
+    ang = CARRIAGE_ANG if ang is None else ang
     ro = ring_ro(d)
-    yb = TOP4 + 7 + d / 2
+    yb = carriage_axis_y(d, ang)
     k = box(SX - 15, SX + 15, TOP4, TOP4 + 6, IDLE0, HORN1)
-    k = k.union(box(SX - 30, SX + 30, TOP4, yb, YC - ro, YC + ro))
-    k = k.union(cyl('x', ro, SX - 30, SX + 30, (0, yb, YC)))
-    k = k.union(box(SX - 30, SX + 30, yb + d / 2 - 2, yb + ro + 14, YC - 8, YC + 8))
-    k = k.cut(cyl('x', d / 2 + 0.2, SX - 31, SX + 31, (0, yb, YC)))
-    k = k.cut(box(SX - 31, SX + 31, yb + d / 2 - 2, yb + ro + 15, YC - 1, YC + 1))
+    k = k.union(box(SX - 24, SX + 24, TOP4, yb, YC - ro, YC + ro))
+    tube = cyl('x', ro, SX - 30, SX + 30, (0, yb, YC))
+    tube = tube.union(box(SX - 30, SX + 30, yb + d / 2 - 2, yb + ro + 14, YC - 8, YC + 8))
+    cut = cyl('x', d / 2 + 0.2, SX - 40, SX + 40, (0, yb, YC))
+    cut = cut.union(box(SX - 31, SX + 31, yb + d / 2 - 2, yb + ro + 15, YC - 1, YC + 1))
     for dx in (-18, 18):
-        k = k.cut(cyl('z', 2.7, YC - 9, YC + 9, (SX + dx, yb + ro + 7, 0)))
+        cut = cut.union(cyl('z', 2.7, YC - 9, YC + 9, (SX + dx, yb + ro + 7, 0)))
+    tube = tube.rotate((SX, yb, 0), (SX, yb, 1), ang)
+    cut = cut.rotate((SX, yb, 0), (SX, yb, 1), ang)
+    k = k.union(tube).cut(cut)
     k = k.cut(mount_holes(TOP4 - 1, TOP4 + 7))
-    k = k.cut(mount_holes(TOP4 + 6, yb + ro, r=4.2))     # screw head relief
+    k = k.cut(mount_holes(TOP4 + 6, yb + ro + 30, r=4.2))     # screw head relief
     k = k.cut(cyl('z', 1.5, YC - ro - 1, YC - d / 2 + 1, (SX, yb, 0)))
     return k
 
 
-def carriage_axis_y(d):
-    return TOP4 + 7 + d / 2
+def carriage_axis_y(d, ang=None):
+    ang = CARRIAGE_ANG if ang is None else ang
+    return TOP4 + 7 + d / 2 + (CARRIAGE_RISE if ang else 0.0)
 
 
 FLANGE_T = 6.0
@@ -694,3 +704,19 @@ def post_top(d):
     k = k.cut(cyl('x', 2.7, -9, 9, (0, -ro - 7, POST_SOCK / 2)))
     k = k.cut(cylz(3.25, h - t - 1, h + 3, 0, c))
     return k
+
+
+def pole_cap(d):
+    """Sits on top of the pole. The lean stack's bracket_L screws onto its flat top with four
+    3.5 x 16 self-tapping screws. Built in bracket_L's cage frame (cage +y is up here)."""
+    ro, zc = ring_ro(d), (BACK0 + EAR_Z) / 2
+    c = box(-42, 42, -22, -16, -14, 32)                                   # plate under the bracket
+    c = c.union(to_axis(cylz(ro, 0, POST_SOCK + 4), '-y', (0, -22, zc)))  # socket hangs below
+    c = c.union(box(-8, 8, -22 - POST_SOCK - 2, -30, zc + ro - 4, zc + ro + 14))
+    c = c.cut(to_axis(cylz(d / 2 + 0.2, 2, POST_SOCK + 5), '-y', (0, -22, zc)))
+    c = c.cut(box(-1, 1, -22 - POST_SOCK - 5, -30, zc + d / 2 - 2, zc + ro + 15))
+    c = c.cut(cyl('x', 2.7, -9, 9, (0, -22 - POST_SOCK / 2 - 4, zc + ro + 7)))
+    for x in (-34, 34):
+        for z in (-2, 20.5):
+            c = c.cut(cyl('y', 1.4, -23, -15, (x, 0, z)))                 # pilot holes for the bracket screws
+    return c
