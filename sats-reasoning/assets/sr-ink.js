@@ -108,9 +108,9 @@
   function build() {
     var wrap = el('div', 'sr-notebook'), pad = el('div', 'sr-nb-paper'), cv = el('canvas', 'sr-nb-canvas');
     var bar = el('div', 'sr-nb-bar'), title = el('span', 'sr-label', 'Working out');
-    var und = el('button', 'sr-link', 'Undo'), clr = el('button', 'sr-link', 'New page'), bk = el('button', 'sr-link', 'Back page'), fw = el('button', 'sr-link', 'Next page'), pg = el('span', 'sr-nb-pg', 'Page 1'), ers = el('button', 'sr-link', 'Eraser'), pen = el('button', 'sr-link on', 'White'), red = el('button', 'sr-link', 'Red'), shrink = el('button', 'sr-btn sr-primary', 'Shrink');
-    [und, clr, bk, fw, ers, pen, red, shrink].forEach(function (x) { x.type = 'button'; });
-    var tools = el('span', 'sr-nb-tools'); [pen, red, ers, und, bk, pg, fw, clr].forEach(function (x) { tools.appendChild(x); });
+    var und = el('button', 'sr-link', 'Undo'), clr = el('button', 'sr-link', 'New page'), bk = el('button', 'sr-link', 'Back page'), fw = el('button', 'sr-link', 'Next page'), pg = el('span', 'sr-nb-pg', 'Page 1'), ers = el('button', 'sr-link', 'Eraser'), pen = el('button', 'sr-link on', 'White'), red = el('button', 'sr-link', 'Red'), fix = el('button', 'sr-link sr-nb-fix', 'Reset pen'), shrink = el('button', 'sr-btn sr-primary', 'Shrink');
+    [und, clr, bk, fw, ers, pen, red, fix, shrink].forEach(function (x) { x.type = 'button'; });
+    var tools = el('span', 'sr-nb-tools'); [pen, red, ers, und, bk, pg, fw, clr, fix].forEach(function (x) { tools.appendChild(x); });
     bar.appendChild(title); bar.appendChild(tools); bar.appendChild(shrink);
     pad.appendChild(cv); wrap.appendChild(bar); wrap.appendChild(pad); wrap.appendChild(el('span', 'sr-nb-tag', 'Notes'));
     wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-label', 'Working-out notebook');
@@ -118,26 +118,39 @@
     function setTool(t) { erasing = t === 'e'; ers.classList.toggle('on', erasing); pen.classList.toggle('on', t === 'w'); red.classList.toggle('on', t === 'r'); cv.classList.toggle('erasing', erasing); }
     function pos(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top, e.pointerType === 'pen' ? (e.pressure || 0.5) : 0.5]; }
     /* one stroke at a time. A second touch (a resting palm, a thumb) no longer steals the stroke in progress,
-       and for four seconds after the Pencil touches the paper, finger touches are treated as the palm and ignored. */
-    var penAt = -1e9, idType = '';
+       and for a moment after the Pencil touches the paper, finger touches are treated as the palm and ignored. */
+    var penAt = -1e9, idType = '', lastAt = 0;
     cv.addEventListener('pointerdown', function (e) {
       if (wrap.classList.contains('mini')) return;
       e.preventDefault();
       var now = Date.now();
+      sizeIfNeeded();
+      /* a stroke whose finger-up never arrived (iPadOS can swallow it) would block every later touch: drop it */
       if (e.pointerType === 'pen') penAt = now;
-      else if (e.pointerType === 'touch' && now - penAt < 4000) return;
+      else if (e.pointerType === 'touch' && now - penAt < 2500) return;
+      if (id !== null && now - lastAt > 700) { var stuck = id; id = null; surf.end(); try { cv.releasePointerCapture(stuck); } catch (x) { /* gone */ } }
       if (id !== null) {
         if (e.pointerType !== 'pen') return;
         var palm = idType === 'touch' && !erasing; up({ pointerId: id });
         if (palm) { surf.strokes.pop(); surf.redraw(); }   /* the palm got there first: drop its mark */
       }
-      idType = e.pointerType;
+      idType = e.pointerType; lastAt = now;
       id = e.pointerId; try { cv.setPointerCapture(id); } catch (x) { /* ignore */ }
       var p = pos(e); if (erasing) surf.erase(p[0], p[1], 16); else surf.begin(p[0], p[1], p[2], col);
     });
-    cv.addEventListener('pointermove', function (e) { if (e.pointerId !== id) return; var list = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; list.forEach(function (ce) { var p = pos(ce); if (erasing) surf.erase(p[0], p[1], 16); else surf.move(p[0], p[1], p[2]); }); });
+    cv.addEventListener('pointermove', function (e) { if (e.pointerId !== id) return; lastAt = Date.now(); if (e.pointerType === 'pen') penAt = lastAt; var list = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; list.forEach(function (ce) { var p = pos(ce); if (erasing) surf.erase(p[0], p[1], 16); else surf.move(p[0], p[1], p[2]); }); });
     function up(e) { if (e.pointerId !== id) return; id = null; if (!erasing) surf.end(); }
-    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('lostpointercapture', up);
+    /* the paper must match its box, or strokes land in the wrong place or not at all */
+    function sizeIfNeeded() { var r = pad.getBoundingClientRect(); if (r.width && r.height && (Math.abs(cv.clientWidth - r.width) > 2 || Math.abs(cv.clientHeight - r.height) > 2)) { surf.size(r.width, r.height); } }
+    /* Reset pen: forget any half-finished stroke and the Pencil's palm guard, and re-fit the paper. The writing stays. */
+    function resetPen() {
+      if (id !== null) { try { cv.releasePointerCapture(id); } catch (x) { /* gone */ } }
+      id = null; idType = ''; penAt = -1e9; lastAt = 0; surf.cur = null;
+      var r = pad.getBoundingClientRect(); if (r.width && r.height) surf.size(r.width, r.height); else surf.redraw();
+      fix.textContent = 'Pen reset'; setTimeout(function () { fix.textContent = 'Reset pen'; }, 1400);
+    }
+    fix.addEventListener('click', resetPen);
     und.addEventListener('click', function () { surf.undo(); });
     /* pages: New page keeps the old one, Back page and Next page flip between them */
     var pages = [[]], at = 0;
@@ -161,7 +174,7 @@
     shrink.addEventListener('click', function () { ink.shrink(); });
     wrap.addEventListener('click', function (e) { if (wrap.classList.contains('mini')) { e.stopPropagation(); ink.grow(); } }, true);
     document.body.appendChild(wrap);
-    return { wrap: wrap, cv: cv, pad: pad, surf: surf, reset: function () { pages = [[]]; at = 0; surf.strokes = pages[0]; show(); } };
+    return { wrap: wrap, cv: cv, pad: pad, surf: surf, resetPen: resetPen, state: function () { return { id: id, w: cv.clientWidth, h: cv.clientHeight }; }, reset: function () { pages = [[]]; at = 0; surf.strokes = pages[0]; show(); } };
   }
   function sizeBook() {
     var r = book.pad.getBoundingClientRect();
@@ -196,6 +209,8 @@
   ink.closeBook = function () { if (book) { book.reset(); book.surf.clear(); book.wrap.classList.remove('open', 'mini'); } };
   ink.bookStrokes = function () { return book ? book.surf.strokes.length : 0; };
   ink.bookPages = function () { return book ? book.wrap.querySelector('.sr-nb-pg').textContent : ''; };
+  ink.resetPen = function () { if (book) book.resetPen(); };
+  ink.bookState = function () { return book ? book.state() : null; };
   ink.bookOpen = function () { return !!(book && book.wrap.classList.contains('open')); };
   void host;
 })();

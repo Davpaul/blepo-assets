@@ -68,6 +68,10 @@ node tests/catalogue.js         # rebuilds docs/question-catalogue.md
 
 Each lesson can open with a short scene, such as a class trip or a visit to the shop. Every line is true, but only some of them answer the question, and the decoys come from the same scene and usually carry a number. He taps only the facts he needs. A tap on one he does not need ends the round, says why, and gives a new set. After a clean round he works out the answer with the facts he picked. A wrong answer shows the working, and the lesson starts either way.
 
+## Notebook: Reset pen (1.5.23)
+
+If the notebook stops taking his writing, the Reset pen button in its toolbar forgets any half-finished stroke, clears the Pencil's palm guard and re-fits the paper. What he has written stays. The notebook also fixes the usual cause by itself: when iPadOS swallows the end of a stroke, the next touch more than 0.7 seconds later starts fresh instead of being ignored.
+
 ## Graduation missions (1.4.0, redesigned in 1.5.0)
 
 Mastering a tier does not open the next one on its own. A full-screen alert breaks in (red, black and white, flashing about twice a second, still for anyone who asks their device for reduced motion) and a mission begins aboard the survey ship Meridian. There is one mission per tier, five in all, each about fifteen to twenty minutes.

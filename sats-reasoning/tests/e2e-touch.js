@@ -43,11 +43,30 @@ const srv = http.createServer((q, r) => { const f = q.url.split('?')[0] === '/' 
     // a second pen-down during a stroke does not split it
     ev('pointerdown', 8, 'pen', 40, 120); ev('pointermove', 8, 'pen', 80, 140); ev('pointerdown', 9, 'touch', 300, 400); ev('pointermove', 8, 'pen', 120, 150); ev('pointerup', 8, 'pen', 120, 150);
     res.afterTwo = SR.ink.bookStrokes();
-    return res;
+    // a finger whose lift never arrives used to block all later touches
+    return new Promise(done => setTimeout(() => {           // wait out the Pencil's palm guard
+      ev('pointerdown', 10, 'touch', 60, 300); ev('pointermove', 10, 'touch', 90, 320); // no pointerup
+      const before = SR.ink.bookStrokes();
+      ev('pointerdown', 11, 'touch', 60, 380); ev('pointermove', 11, 'touch', 90, 400); ev('pointerup', 11, 'touch', 90, 400);
+      res.blockedRightAway = SR.ink.bookStrokes() === before;          // straight after: still one stroke at a time
+      ev('pointerdown', 12, 'touch', 60, 450); ev('pointermove', 12, 'touch', 80, 460);        // another lost lift
+      document.querySelector('.sr-nb-fix').click();
+      const b2 = SR.ink.bookStrokes();
+      ev('pointerdown', 13, 'touch', 60, 500); ev('pointermove', 13, 'touch', 90, 520); ev('pointerup', 13, 'touch', 90, 520);
+      res.afterReset = SR.ink.bookStrokes() - b2;
+      setTimeout(() => {
+        const b3 = SR.ink.bookStrokes();
+        ev('pointerdown', 14, 'touch', 60, 560); ev('pointermove', 14, 'touch', 90, 580); // lift lost again
+        setTimeout(() => {
+          ev('pointerdown', 15, 'touch', 60, 600); ev('pointermove', 15, 'touch', 90, 620); ev('pointerup', 15, 'touch', 90, 620);
+          res.selfHealed = SR.ink.bookStrokes() - b3 === 2; res.label = document.querySelector('.sr-nb-fix').textContent; done(res);
+        }, 900);
+      }, 50);
+    }, 2700));
   });
   // 3. Zoom guards
   out.gesture = await pg.evaluate(() => { const e = new Event('gesturestart', { cancelable: true }); document.dispatchEvent(e); return e.defaultPrevented; });
-  const ok = out.novaLeft === 1 && out.book.afterPalm === 1 && out.book.afterFinger === 1 && out.book.afterTwo === 2 && out.gesture && !errs.length;
+  const ok = out.novaLeft === 1 && out.book.afterPalm === 1 && out.book.afterFinger === 1 && out.book.afterTwo === 2 && out.book.blockedRightAway && out.book.afterReset === 1 && out.book.selfHealed && out.gesture && !errs.length;
   console.log(JSON.stringify(out), '| errors:', errs.length ? errs : 'none', ok ? 'OK' : 'FAIL');
   await b.close(); srv.close(); process.exit(ok ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(1); });
