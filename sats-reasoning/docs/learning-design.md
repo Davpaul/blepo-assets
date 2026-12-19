@@ -85,6 +85,8 @@ Sound is on by default after his first tap and can be switched off from the corn
 
 Power-ups in the simulator come only from how the lesson went, and only from the habits worth having: answering without a hint, inside the time, and being sure when right. Marking Certain on a right answer earns a nova bomb, so honest confidence pays and guessing Certain on a wrong one earns nothing. The card shows what is still to earn before he flies, which makes the link visible.
 
+The boss is the thing he struggled with. The lesson's most-missed question type becomes the nemesis, so the end of the session turns the hardest moment into the one he gets to win. If he answered it correctly after missing it, the game says so, which ties the victory to the recovery in the lesson and not to luck in the arcade. The cards after each wave give a small choice every minute, and rerolls come from clean answers, so the lesson still decides how strong the run can get.
+
 Credits buy looks, not strength. If parts made the ship stronger, flying well would matter more than answering well, and the incentive would point the wrong way. Credits come from the flight score and the missions, so the hangar rewards turning up and finishing. There is still one flight per lesson, so the arcade cannot crowd out the maths.
 
 ## Pace to the tests (1.5.0 estimate)

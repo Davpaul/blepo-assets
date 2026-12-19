@@ -341,7 +341,7 @@
         }
         return;
       }
-      B.y = Math.min(96, B.y + 55 * dt); B.x = W / 2 + Math.sin(B.t * .6) * 90; B.rot += dt * (.35 + B.phase * .25); B.ang += dt * (B.phase >= 2 ? .9 : .4);
+      B.y = Math.min(128, B.y + 55 * dt); B.x = W / 2 + Math.sin(B.t * .6) * 90; B.rot += dt * (.35 + B.phase * .25); B.ang += dt * (B.phase >= 2 ? .9 : .4);
       var fr = bossFrac(B), ph = fr > .66 ? 1 : (fr > .33 ? 2 : 3);
       if (ph !== B.phase) { B.phase = ph; B.fire = 1.4; st.banner = 1.4; st.bannerText = ph === 2 ? 'It is cracking' : 'One last push'; explode(B.x, B.y, 4); snd('boom'); }
       B.fire -= dt;
