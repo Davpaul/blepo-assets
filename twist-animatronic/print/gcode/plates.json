@@ -106,69 +106,50 @@
  {
   "plate": "plate_11",
   "parts": {
-   "servo_base": 2,
-   "twist_servo_mount": 1
+   "twist_servo_mount": 1,
+   "bracket_L": 1,
+   "tilt_yoke": 1
   },
-  "time": "11h 3m 43s",
-  "grams": 113.98,
+  "time": "10h 1m 45s",
+  "grams": 100.06,
   "support_pct": 0.0,
-  "mb": 9.6
+  "mb": 7.5
  },
  {
   "plate": "plate_12",
   "parts": {
-   "bracket_L": 3
+   "tilt_yoke": 1,
+   "neck_top": 1,
+   "pitch_yoke": 1,
+   "rack": 1
   },
-  "time": "10h 4m 15s",
-  "grams": 98.19,
-  "support_pct": 0.0,
-  "mb": 9.0
+  "time": "11h 8m 46s",
+  "grams": 98.7,
+  "support_pct": 0.9,
+  "mb": 11.2
  },
  {
   "plate": "plate_13",
   "parts": {
-   "tilt_yoke": 2,
-   "neck_top": 1
+   "rack": 1,
+   "pinion": 2,
+   "speaker_mount": 1
   },
-  "time": "9h 2m 37s",
-  "grams": 76.61,
-  "support_pct": 0.9,
-  "mb": 7.6
+  "time": "9h 47m 14s",
+  "grams": 101.84,
+  "support_pct": 0.2,
+  "mb": 15.0
  },
  {
   "plate": "plate_14",
   "parts": {
-   "pitch_yoke": 1,
-   "rack": 2,
-   "pinion": 1
-  },
-  "time": "10h 3m 33s",
-  "grams": 103.26,
-  "support_pct": 0.3,
-  "mb": 13.9
- },
- {
-  "plate": "plate_15",
-  "parts": {
-   "pinion": 1,
-   "speaker_mount": 1,
    "paddle": 2,
-   "rack_guide": 1
-  },
-  "time": "10h 34m 37s",
-  "grams": 100.31,
-  "support_pct": 0.0,
-  "mb": 10.8
- },
- {
-  "plate": "plate_16",
-  "parts": {
-   "rack_guide": 1,
+   "rack_guide": 2,
    "twist_pulley_servo": 1
   },
-  "time": "2h 5m 4s",
-  "grams": 19.4,
+  "time": "8h 4m 43s",
+  "grams": 71.74,
   "support_pct": 0.0,
-  "mb": 3.4
+  "mb": 7.4
  }
 ]
