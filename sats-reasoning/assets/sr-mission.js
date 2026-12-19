@@ -118,9 +118,9 @@
     if (SR.audio) SR.audio.mood('flight');
     function end() { if (over) return; over = true; if (stopFn) { try { stopFn(); } catch (e) { /* gone */ } } document.documentElement.classList.remove('sr-msn-on'); root.classList.remove('sr-msn'); hud.stop(); if (SR.audio) SR.audio.mood('calm'); env.exit(); }
     var sim = S.game.sim = Object.assign({ runs: 0, best: 0, level: 1 }, S.game.sim || {});
-    var kit = env.loadout || {}, F = SR.flight, cfg = Object.assign(F.simConfig(sim.level, tier), { h: h, title: 'Simulator · level ' + sim.level, sim: true, best: sim.best, loadout: kit, creditsFor: F.credits, god: !!env.god, fast: env.fastFlight || 1 });
+    var kit = env.loadout || {}, F = SR.flight, cfg = Object.assign(F.simConfig(sim.level, tier), { h: h, title: 'Simulator · level ' + sim.level, sim: true, best: sim.best, loadout: kit, nemesis: env.nemesis || null, creditsFor: F.credits, god: !!env.god, fast: env.fastFlight || 1 });
     var host = h('div', { class: 'sr-fhost' });
-    var note = h('p', { class: 'sr-sub sr-fnote' }, 'Level ' + sim.level + ' of 8: ' + cfg.waves.map(function (w) { return F.WAVE_NAMES[w.kind].toLowerCase(); }).join(', ') + (cfg.boss ? ', then the core' : '') + '.' + (sim.best ? ' Best score ' + sim.best + '.' : ''));
+    var note = h('p', { class: 'sr-sub sr-fnote' }, 'Level ' + sim.level + ' of 8: ' + cfg.waves.map(function (w) { return F.WAVE_NAMES[w.kind].toLowerCase(); }).join(', ') + (env.nemesis ? ', then your nemesis: ' + env.nemesis.name : (cfg.boss ? ', then the core' : '')) + '.' + (sim.best ? ' Best score ' + sim.best + '.' : ''));
     var leave = h('button', { class: 'sr-mleave', type: 'button' }, 'Leave');
     leave.addEventListener('click', end);
     var node = h('div', { class: 'sr-wrap sr-msc sr-simwrap' },
@@ -274,7 +274,7 @@
             var nb = h('button', { class: 'sr-btn sr-primary', type: 'button' }, done >= need ? 'Carry on' : 'Next');
             nb.addEventListener('click', function () { if (done >= need) next(); else ask(); }); fb.appendChild(nb);
           } else {
-            ms.wrongs++; snd('bad');
+            ms.wrongs++; snd('bad'); ms.missed = ms.missed || {}; ms.missed[label] = (ms.missed[label] || 0) + 1;
             var free = ms.perks.armor > 0 && !armorUsed; if (free) { ms.perks.armor--; armorUsed = true; } else setHull(ms.hull - 34);
             fb.appendChild(h('p', { class: 'sr-mbad' }, free ? 'Not quite. The armour took that one.' : 'Not quite. The hull took a hit.'));
             fb.appendChild(h('p', { class: 'sr-label' }, 'How it works'));
@@ -302,13 +302,22 @@
     }
 
     /* ---------- flying ---------- */
+    /* the second flight's boss is whatever beat him most in this mission, or his oldest weak area */
+    function nemesisFor() {
+      var mm = ms.missed || {}, top = null;
+      Object.keys(mm).forEach(function (k) { if (!top || mm[k] > mm[top]) top = k; });
+      if (top) return { name: top, missed: mm[top], fixed: true };
+      var wk = S.game.weak || {}, ids = Object.keys(wk);
+      if (ids.length && wk[ids[0]].title) return { name: wk[ids[0]].title, missed: 1, fixed: false };
+      return null;
+    }
     function flightScene(sc) {
       var host = h('div', { class: 'sr-fhost' }), note = h('p', { class: 'sr-sub sr-fnote' });
       var node = h('div', { class: 'sr-wrap sr-msc' }, head(), h('p', { class: 'sr-kicker' }, sc.name + '  ·  ' + (sc.which === 1 ? 'first' : 'second') + ' flight'), host, note);
       if (ms.bonus[sc.id] === undefined) { ms.bonus[sc.id] = ms.perks.shield; ms.perks.shield = 0; }
       function launch() {
         host.innerHTML = '';
-        var fails = ms.fails[sc.id] || 0, kit = { spread: ms.wrongs === 0 ? 1 : 0, nova: ms.wrongs === 0 ? 2 : (ms.wrongs <= 2 ? 1 : 0) }, cfg = Object.assign(SR.flight.config(tier, sc.which), { h: h, title: sc.name, loadout: kit, assist: fails >= 3, bonusShield: ms.bonus[sc.id] + Math.min(2, fails), god: !!env.god, fast: env.fastFlight || 1 });
+        var fails = ms.fails[sc.id] || 0, kit = { spread: ms.wrongs === 0 ? 1 : 0, nova: ms.wrongs === 0 ? 2 : (ms.wrongs <= 2 ? 1 : 0) }, cfg = Object.assign(SR.flight.config(tier, sc.which), { h: h, title: sc.name, loadout: kit, nemesis: sc.which === 2 ? nemesisFor() : null, assist: fails >= 3, bonusShield: ms.bonus[sc.id] + Math.min(2, fails), god: !!env.god, fast: env.fastFlight || 1 });
         if (fails) note.textContent = 'Attempt ' + (fails + 1) + '. +' + Math.min(2, fails) + ' shield from Wren' + (fails >= 3 ? '. Assist is on: slower rocks.' : '.');
         var inst = SR.flight.run(host, cfg, function (res) {
           inst.stop();

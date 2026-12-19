@@ -1275,6 +1275,11 @@
     for (k in g) if (g[k] && +k > top) top = +k;
     return Math.max(1, Math.min(5, top + 1));
   }
+  function nemCard() {
+    var n = SR.flight.nemesis && sess ? SR.flight.nemesis(sess.results) : null;
+    if (!n) return null;
+    return h('p', { class: 'sr-fnem' }, 'Waiting at the end: ' + n.name + (n.fixed ? '. It caught you out today, then you beat it. Now finish it off.' : '. It caught you out today. Time to chip away at it.'));
+  }
   function simCard() {
     if (!SR.mission || !SR.mission.sim || !SR.flight || S.lock || !sess || !sess.results.length) return null;
     var kit = SR.flight.loadout(sess.results), lvl = (S.game.sim && S.game.sim.level) || 1;
@@ -1285,10 +1290,11 @@
     });
     var card = h('section', { class: 'sr-card sr-simcard' }, h('p', { class: 'sr-label' }, 'Time in the simulator · level ' + lvl),
       h('p', null, 'One flight, just for fun. Your score earns space credits for the hangar. What this lesson armed you with:'),
+      nemCard(),
       h('div', { class: 'sr-kit' }, rows), btn);
     btn.addEventListener('click', function () {
       btn.disabled = true; clearInterval(timer);
-      var e = missionEnv(simTier()); e.exit = home; e.loadout = kit;
+      var e = missionEnv(simTier()); e.exit = home; e.loadout = kit; e.nemesis = SR.flight.nemesis ? SR.flight.nemesis(sess.results) : null;
       SR.mission.sim(e);
     });
     return card;
