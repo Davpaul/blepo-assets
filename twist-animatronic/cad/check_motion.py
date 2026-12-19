@@ -24,7 +24,7 @@ NECK_TOP = HEAD | {'neck_top'}
 NOD = NECK_TOP | {'neck_cross'}
 PITCH = NOD | {'lean_pitch_yoke', 'carriage', 'pipe_entry', 'knuckle_5', 'neck_leg', 'neck_fork', 'counterweight'}
 ROLL = PITCH | {'lean_roll_yoke', 'servo_lean_pitch'}
-BASE = {'tripod_base', 'servo_yaw', 'deck_fixed', 'lazy_susan'}
+BASE = {'tripod_foot', 'servo_yaw', 'deck_fixed', 'lazy_susan', 'twist_servo_mount', 'twist_pulley_servo', 'pivot_bolt', 'twist_belt'}
 ARMS_FIXED = {p + s for s in ('_r', '_l') for p in ('post_foot', 'pipe_post', 'post_top', 'arm_base', 'servo_pan',
                'arm_bracket_L', 'servo_tilt', 'arm_tilt_yoke', 'arm_slide_stage', 'servo_ext', 'arm_rack_guide',
                'arm_pinion', 'arm_rack', 'arm_rod_cap', 'arm_rod')}
@@ -44,11 +44,13 @@ def pt(M, p):
     return (M @ np.array([p[0], p[1], p[2], 1.0]))[:3]
 def servo_axis(name):                     # shaft line of a servo, in world coordinates at rest
     M = rest[name]
+    if name == 'pivot_bolt':              # belt drive: the turntable turns on the pivot bolt
+        return pt(M, (0, 0, 0)), pt(M, (0, 0, 1)) - pt(M, (0, 0, 0))
     if name == 'servo_head_twist':        # this one is modelled pre-rotated inside the head frame
         return pt(M, (0, 0, 0)), pt(M, (0, 0, 1)) - pt(M, (0, 0, 0))
     a, b = pt(M, (P.SX, 0, 0)), pt(M, (P.SX, 0, 1))
     return a, b - a
-DRIVER = {'yaw': 'servo_yaw', 'lean_roll': 'servo_lean_roll', 'lean_pitch': 'servo_lean_pitch',
+DRIVER = {'yaw': 'pivot_bolt', 'lean_roll': 'servo_lean_roll', 'lean_pitch': 'servo_lean_pitch',
           'head_yaw': 'servo_head_twist', 'pan_r': 'servo_pan_r', 'tilt_r': 'servo_tilt_r', 'pan_l': 'servo_pan_l', 'tilt_l': 'servo_tilt_l'}
 
 def axis_of(Mr, Mn):

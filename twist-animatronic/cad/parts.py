@@ -686,6 +686,76 @@ def post_foot(d):
     return f
 
 
+# ======================================================== body twist: GT2 belt, 40T servo : 72T turntable
+GT2_SMALL, GT2_BIG = 40, 72                # 1.8:1, servo +-90 deg gives +-50 deg of body twist
+BELT_W = 6.0
+TWIST_C = 112.0                            # pulley centre distance (as short as the lazy susan allows)
+
+
+def gt2_r(teeth):
+    return teeth * 2.0 / (2 * math.pi)     # pitch radius
+
+
+def twist_pulley_servo():
+    """40T GT2 pulley on a 25T disc horn (horn pocket underneath). 6 mm belt between two flanges.
+    Model shows a plain pitch cylinder; teeth to be cut like gt2_pulley_20t in small_parts.scad."""
+    rp = gt2_r(GT2_SMALL)
+    s = cylz(rp + 2.5, 0, 1.5)
+    s = s.union(cylz(rp - 0.38, 1.5, 1.5 + BELT_W + 1))
+    s = s.union(cylz(rp + 2.5, 2.5 + BELT_W, 4 + BELT_W))
+    return s.cut(horn_cut(4 + BELT_W, rot=45))
+
+
+TWIST_HUB_H = 34.5                         # from the top of the beam to the underside of the big pulley
+
+
+def twist_pulley_turn():
+    """72T GT2 pulley that screws to the turning beam over the pivot bolt. Both ends of an open belt
+    tuck into the two slots at the back and are held by the clamp screw (twist never reaches them)."""
+    rp = gt2_r(GT2_BIG)
+    h0 = TWIST_HUB_H
+    s = cylz(36, 0, 4).union(cylz(14, 4, h0))
+    s = s.union(cylz(rp + 2.5, h0, h0 + 1.5))
+    s = s.union(cylz(rp - 0.38, h0 + 1.5, h0 + 2.5 + BELT_W))
+    s = s.union(cylz(rp + 2.5, h0 + 2.5 + BELT_W, h0 + 4 + BELT_W))
+    s = s.cut(cylz(4.2, -1, h0 + 10))                                    # M8 pivot bolt
+    s = s.cut(cylz(7.5, h0 + 1.5, h0 + 10))                              # bolt head + washer, from the top
+    for x in (-3.2, 3.2):                                                # belt-end slots (back = -y)
+        s = s.cut(box(x - 0.9, x + 0.9, -rp - 1, -rp + 9, h0 + 1.5, h0 + 2.5 + BELT_W))
+    s = s.cut(cyl('x', 1.4, -12, 12, (0, -rp + 5, h0 + 2 + BELT_W / 2)))  # clamp screw across both ends
+    for i in range(4):
+        aa = math.radians(45 + 90 * i)
+        s = s.cut(cylz(2.3, -1, 5, 28 * math.cos(aa), 28 * math.sin(aa)))   # wood screws into the beam
+    return s
+
+
+def twist_servo_mount():
+    """Holds the body-twist servo upright on the fixed plate. Slotted screw holes slide it outwards
+    to tension the belt. Local x points at the turntable centre."""
+    s = cage(pivot=False)
+    s = s.union(box(-CAGE_HX, CAGE_HX, -CAGE_HY, CAGE_HY, BACK0, BACK1))
+    s = s.union(box(-CAGE_HX - 14, CAGE_HX + 14, -24, 24, BACK0, BACK0 + 4))
+    for x in (-CAGE_HX - 7, CAGE_HX + 7):
+        for y in (-17, 17):
+            s = s.cut(box(x - 5, x + 5, y - 2.3, y + 2.3, BACK0 - 1, BACK0 + 5))
+            for xx in (x - 5, x + 5):
+                s = s.cut(cylz(2.3, BACK0 - 1, BACK0 + 5, xx, y))
+    return s
+
+
+def tripod_foot():
+    """Under the fixed plate: captive 1/4-20 nut for the tripod and a pocket for the M8 pivot nut."""
+    s = box(-40, 40, -40, 40, -6, 0).union(cylz(22, -30, -6))
+    s = s.cut(cylz(4.2, -20, 1))
+    s = s.cut(hexz(13.2, -14, -5.9))                                     # M8 nut, from above
+    s = s.cut(hexz(11.4, -30.1, -24))                                    # 1/4-20 nut, from below
+    s = s.cut(cylz(3.4, -31, -20))
+    for sx in (-30, 30):
+        for sy in (-30, 30):
+            s = s.cut(cylz(2.3, -7, 1, sx, sy))
+    return s
+
+
 PPM_H = 88.0               # height of the pole pull-unit mount
 PPM_Z0 = 30.0              # where a pull unit's origin sits above the mount's bottom
 PPM_DIRS = {'nod': (-1.0, 0.0), 'tilt': (1.0, 0.0), 'jaw': (0.0, -1.0)}

@@ -81,7 +81,8 @@ POLE_X, POLE_Y, POLE_PLATE_Z = SX, -164.0, 292.0   # pole axis; top face of pole
 ENTRY_BACK, ENTRY_FWD = 260.0, 200.0               # entry pipe either side of the carriage (the back end carries the counterweight)
 CW_Y, CW_LEN, CW_R = -235.0, 50.0, 30.0            # sliding counterweight on the back of the entry pipe (rig frame)
 SPEAKER_Z = 150.0                                   # on the left arm post (fixed)
-BEAM_W, BEAM_DISC_R = 80.0, 80.0                   # turning beam: a disc over the lazy susan and a strip back to the pole
+BEAM_W, BEAM_DISC_R = 80.0, 80.0
+TWIST_DIR = 60.0                                    # twist servo direction from the centre, degrees from +y towards +x                   # turning beam: a disc over the lazy susan and a strip back to the pole
 
 DEFAULT_POSE = dict(yaw=0, lean_roll=0, lean_pitch=0, head_yaw=0, head_roll=0, head_pitch=0, jaw=0,
                     pan_l=0, tilt_l=0, ext_l=0, pan_r=0, tilt_r=0, ext_r=0)
@@ -104,25 +105,37 @@ def build(d=26.7, pose=None, extras=True, locs=None):
     zdeck1 = zdeck0 + P.PLY
     zturn0 = zdeck1 + P.LAZY_SUSAN_T
     zturn1 = zturn0 + P.PLY
-    TB = L(V(-SX, 0, 0))
-    add('tripod_base', part('tripod_base'), TB, PRINT, 'base')
-    add('servo_yaw', sv, TB, SERVO, 'base')
+    add('tripod_foot', part('tripod_foot'), L(V(0, 0, zdeck0)), PRINT, 'base')
+    # body-twist servo on the fixed plate, front right; belt to the 72T pulley on the beam
+    u = (math.sin(math.radians(TWIST_DIR)), math.cos(math.radians(TWIST_DIR)), 0.0)
+    so = tuple(u[i] * (P.TWIST_C + SX) for i in range(3))
+    TS = frame((so[0], so[1], zdeck1 - P.BACK0), tuple(-v for v in u), (0, 0, 1))   # local x points at the centre
+    add('twist_servo_mount', part('twist_servo_mount'), TS, PRINT2, 'base')
+    add('servo_yaw', sv, TS, SERVO, 'base')
+    add('twist_pulley_servo', part('twist_pulley_servo'), TS * L(V(SX, 0, HORN_Z)), PRINT, 'base')
     if extras:
         deck = (cq.Workplane().box(DECK_W, DECK_D, P.PLY, centered=(True, True, False))
-                .translate((0, DECK_Y, 0)).faces('>Z').workplane().circle(35).cutThruAll()
+                .translate((0, DECK_Y, 0)).faces('>Z').workplane().circle(4.2).cutThruAll()
                 .translate((0, 0, zdeck0)).val())
         add('deck_fixed', deck, L(), WOOD, 'base')
         ls = (cq.Workplane().circle(75).circle(52).extrude(P.LAZY_SUSAN_T).translate((0, 0, zdeck1)).val())
         add('lazy_susan', ls, L(), METAL, 'base')
     YAW = L(V(0, 0, 0), V(0, 0, 1), q['yaw'])
-    add('yaw_hub', part('yaw_hub'), YAW * L(V(0, 0, HORN_Z)), PRINT2, 'turn')
+    add('twist_pulley_turn', part('twist_pulley_turn'), YAW * L(V(0, 0, zturn1)), PRINT, 'turn')
+    if extras:
+        bolt = (cq.Workplane().circle(4).extrude(zturn1 + P.TWIST_HUB_H + 3 - (zdeck0 - 14))
+                .translate((0, 0, zdeck0 - 14)).val())
+        add('pivot_bolt', bolt, L(), METAL, 'base')        # M8 x 100 bolt: the turntable's pivot
+        belt = _belt(d, zturn1 + P.TWIST_HUB_H + 2 + P.BELT_W / 2 - P.BELT_W / 2, so)
+        add('twist_belt', belt, L(), METAL, 'base')
     if extras:
         beam = (cq.Workplane().circle(BEAM_DISC_R).extrude(P.PLY)
                 .union(cq.Workplane().center(POLE_X, POLE_Y / 2).rect(BEAM_W, -POLE_Y + BEAM_W).extrude(P.PLY))
+                .faces('>Z').workplane().circle(4.2).cutThruAll()
                 .translate((0, 0, zturn0)).val())
         add('turn_beam', beam, YAW, WOOD, 'turn')
         glide = cq.Workplane().circle(14).extrude(zturn0 - zdeck1).translate((POLE_X, POLE_Y, zdeck1)).val()
-        add('glide_pad', glide, YAW, METAL, 'turn')      # PTFE furniture glide under the pole end of the beam
+        add('pole_support', glide, YAW, METAL, 'turn')   # placeholder: the user's bearing under the pole end
     # ---------------------------------- pole: stands on the turntable behind Twist, the lean sits on top
     sh = (POLE_X - SX, POLE_Y - (-YC + (P.BACK0 + P.EAR_Z) / 2), POLE_PLATE_Z - zturn1)
     A = YAW * L(V(*sh)) * frame((SX, -YC, zturn1 + 16), (-1, 0, 0), (0, 1, 0))
@@ -230,6 +243,25 @@ def build(d=26.7, pose=None, extras=True, locs=None):
     add('knuckle_speaker', kn, K9, PRINT, 'base')
     add('speaker_mount', part('speaker_mount'), K9 * device_mate(d, 180), PRINT2, 'base')
     return out
+
+
+def _belt(d, z0, so):
+    """Open-ended belt drawn as a closed band around both pulleys (ends meet in the big pulley's slots)."""
+    r1, r2 = P.gt2_r(P.GT2_BIG), P.gt2_r(P.GT2_SMALL)
+    cx, cy = so[0] - so[0] / math.hypot(so[0], so[1]) * SX * 0, so[1]
+    sx_, sy_ = [so[i] - SX * so[i] / math.hypot(so[0], so[1]) for i in (0, 1)]   # servo shaft (x, y)
+    hull = (cq.Workplane().circle(r1 + 0.7).extrude(P.BELT_W)
+            .union(cq.Workplane().center(sx_, sy_).circle(r2 + 0.7).extrude(P.BELT_W)))
+    cdist = math.hypot(sx_, sy_)
+    ang = math.degrees(math.atan2(sy_, sx_))
+    band = (cq.Workplane().polyline([(0, r1 + 0.7), (cdist, r2 + 0.7), (cdist, -r2 - 0.7), (0, -r1 - 0.7)]).close()
+            .extrude(P.BELT_W).rotate((0, 0, 0), (0, 0, 1), ang))
+    outer = hull.union(band)
+    inner = (cq.Workplane().circle(r1 - 0.7).extrude(P.BELT_W)
+             .union(cq.Workplane().center(sx_, sy_).circle(r2 - 0.7).extrude(P.BELT_W))
+             .union(cq.Workplane().polyline([(0, r1 - 0.7), (cdist, r2 - 0.7), (cdist, -r2 + 0.7), (0, -r1 + 0.7)]).close()
+                    .extrude(P.BELT_W).rotate((0, 0, 0), (0, 0, 1), ang)))
+    return outer.cut(inner).translate((0, 0, z0)).val()
 
 
 def tp(loc, pt):
