@@ -17,10 +17,10 @@ Check the first layer on the first print.
 2. Clamp: `clamp_body`, `clamp_jaw`, `clamp_paddle`
 3. Arm joints: `lower_clamp_end_3`, `lower_far_end_3`, `upper_near_end_2`, `upper_far_end_2`
 4. Screen caddy: `wrist_adapter`, `caddy_spine`, `caddy_top_bar`, `caddy_bottom_bar`
-5. `hand_knob` x5 (4 joints + clamp)
+5. `hand_knob` x5 (4 joints + clamp). **Status: 4 printed (done), 1 to go**
 
-| Part | g | h |
-|---|---|---|
+| Part | g | h | Status |
+|---|---|---|---|
 | fit_test | 11 | 0.7 |
 | clamp_body | 67 | 5.4 |
 | clamp_jaw | 61 | 5.2 |
@@ -33,7 +33,7 @@ Check the first layer on the first print.
 | caddy_spine | 84 | 6.4 |
 | caddy_top_bar | 36 | 3.0 |
 | caddy_bottom_bar | 36 | 3.0 |
-| hand_knob (each) | 13 | 1.0 |
+| hand_knob (each) | 13 | 1.0 | 4 of 5 done |
 
 ## Pipe
 Arm length is joint centre to joint centre. Cut pipe 56mm shorter than the arm.
