@@ -1,59 +1,43 @@
 # Tripod monitor arm
 
-**Current design: see `knuckle-version/`.** The pipe version below is kept for reference.
+Holds a 19" screen (about 800g) on one tube of a twin-tube tripod leg, near the top.
+Hinged one-knob leg clamp -> knuckle joint -> 150mm conduit -> knuckle joint -> 150mm conduit -> knuckle joint -> screen caddy.
 
-## Pipe version (superseded)
+`tripod_monitor_arm_ASSEMBLED.stl` and `assembled_views.png` show the whole thing in one example pose.
+The grey slab is the screen and the grey tube is the tripod leg; they are stand-ins, not parts.
 
-Arm that clamps to one tube of a twin-tube tripod leg and holds a 19" screen (about 800g).
-The arm beams are Floplast "32mm" push-fit waste pipe (real OD about 34.5mm): 3 pipes in a triangle
-for the lower arm, 2 side by side for the upper arm. Only the joints, clamp and screen caddy are printed.
-
-`tripod_monitor_arm_ASSEMBLED.stl` is a viewing model only. The grey leg tube and screen slab in it are stand-ins.
-
-## Printer
-Artillery Sidewinder X1, Klipper, PETG 235/240C nozzle, 80C bed, 0.24mm layers, 0.4 nozzle.
-G-code was sliced in PrusaSlicer 2.7 with relative E and a plain start routine (no Klipper macros).
-Check the first layer on the first print.
-
-## Print order
-1. `fit_test` first (about 45 min). Push a cut end of pipe onto it. It should go on firmly by hand and not pull off.
-   Too loose or too tight: change `PIPE_ID` in `scad/pipe_joints.scad` and re-export the four arm joints.
-2. Clamp: `clamp_body`, `clamp_jaw`, `clamp_paddle`
-3. Arm joints: `lower_clamp_end_3`, `lower_far_end_3`, `upper_near_end_2`, `upper_far_end_2`
-4. Screen caddy: `wrist_adapter`, `caddy_spine`, `caddy_top_bar`, `caddy_bottom_bar`
-5. `hand_knob` x5 (4 joints + clamp). **Status: 4 printed (done), 1 to go**
-
-| Part | g | h | Status |
+## Already have (do not print)
+| Part | Qty needed | Have | Notes |
 |---|---|---|---|
-| fit_test | 11 | 0.7 |
-| clamp_body | 67 | 5.4 |
+| knuckle_25mm | 6 | 7 | Spares from the Twist animatronic. 1 left over as a spare. STL here for reference only |
+| hand_knob | 4 | 4 | 3 on the knuckle joints, 1 on the clamp. Printed |
+
+## To print
+Artillery Sidewinder X1, Klipper, PETG 235/240C, 80C bed, 0.24mm layers, 0.4 nozzle. G-code in `gcode/` (PrusaSlicer 2.7).
+
+| Part | g | h |
+|---|---|---|
+| clamp_body | 61 | 4.1 |
 | clamp_jaw | 61 | 5.2 |
 | clamp_paddle | 1.4 | 0.2 |
-| lower_clamp_end_3 | 59 | 4.3 |
-| lower_far_end_3 | 52 | 3.8 |
-| upper_near_end_2 | 44 | 3.3 |
-| upper_far_end_2 | 39 | 2.7 |
-| wrist_adapter | 43 | 3.6 |
-| caddy_spine | 84 | 6.4 |
+| caddy_spine | 101 | 7.5 |
 | caddy_top_bar | 36 | 3.0 |
 | caddy_bottom_bar | 36 | 3.0 |
-| hand_knob (each) | 13 | 1.0 | 4 of 5 done |
+| **Total** | **about 300** | **about 23** |
 
-## Pipe
-Arm length is joint centre to joint centre. Cut pipe 56mm shorter than the arm.
-Assembly model uses lower 200mm (3 pipes at 144mm) and upper 180mm (2 pipes at 124mm).
-Zip tie the bundle every 50-60mm. A zip tie or hose clip over each pipe end locks it onto the spigot ribs.
+## To buy / cut
+- 2 x 150mm of 25mm PVC conduit
+- Knuckle joints: 3 x M6 bolt + nut (bolt heads sit in the hand knobs), 6 x M5 pinch bolt + nut
+- Clamp: M6x80 bolt + nut (knob on the swing jaw, nut in the paddle), M5x55 bolt + nut for the hinge pin
+- Caddy: M5 bolts + nuts for the two clamp bars
 
-## Hardware
-- Clamp: M6x80 bolt + nut (knob on the swing jaw, nut in the paddle), M5x55 bolt + nut as the hinge pin
-- Joints: M6 bolts + nuts as in the original design, heads in the printed knobs
-- Caddy: M5 bolts + nuts for the clamp bars
-
-## Clamp
-Hinge pin goes in one of three fork holes, for tubes of about 23, 28 or 32.5mm. Pick the closest.
-Loosen the knob two turns, slide the bolt out sideways, swing the jaw open.
-The second tube of the leg must sit behind the swing jaw and needs about 12mm gap. Not yet checked on the real tripod.
+## Assembly
+- Each joint is two knuckles bolted teeth to teeth (24 teeth, 15 degree steps).
+- Each knuckle also turns on its tube before its M5 pinch bolt is tightened, so set the angle, then pinch.
+- The clamp body and caddy spine each have a 25mm stub. A knuckle clamps on it like a piece of conduit.
+- Clamp: pick the hinge-pin hole closest to the leg tube (about 23, 28 or 32.5mm). Loosen the knob two turns and the bolt slides out sideways to open it.
+- Turn the clamp so the second leg tube sits behind the swing jaw (needs about 12mm gap; not yet checked on the real tripod).
 
 ## Source
-`scad/assembly.scad` builds the full model. `scad/pipe_joints.scad`, `scad/hinged_clamp.scad` hold the new parts.
-`scad/tripod_caddy.scad` is the original design (Hirth joints, wrist, caddy).
+`scad/clamp_stub.scad` (clamp body, jaw, paddle), `scad/spine_stub.scad` (caddy spine), `scad/tripod_caddy.scad` (original design: bars, knob).
+`scad/asm.py` builds the assembled model (paths inside it point at the build folders, reference only).
