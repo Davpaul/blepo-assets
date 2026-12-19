@@ -47,7 +47,10 @@
     if (!fx() || !root.firstChild || root.querySelector('.sr-boot')) { place(); return Promise.resolve(); }
     root.classList.add('sr-leaving');
     var p = SR.fx.leave(pt ? pt[0] : undefined, pt ? pt[1] : undefined);
-    return (label ? p.then(function () { return SR.fx.frame(label); }) : p).then(place, place);
+    /* a backstop: if an animation never reports back (a browser quirk, a tab put away mid-change), place the page anyway */
+    var placed = false, once = function () { if (placed) return; placed = true; place(); };
+    setTimeout(once, label ? 6000 : 2500);
+    return (label ? p.then(function () { return SR.fx.frame(label); }) : p).then(once, once);
   }
   function cursor() { return h('span', { class: 'sr-cur', 'aria-hidden': 'true' }, '█'); }
   /* text appears letter by letter behind a block cursor */
@@ -532,7 +535,7 @@
   }
   function maybeSurprise(delay) {
     var t = pendingMission();
-    if (t && !(S.game.msnSeen || {})[t]) setTimeout(function () { if (pendingMission() === t && !mission && (!sess || root.querySelector('.sr-wrap'))) surprise(t); }, delay);
+    if (t && !(S.game.msnSeen || {})[t]) setTimeout(function () { if (pendingMission() === t && !mission && !root.classList.contains('sr-msn') && (!sess || root.querySelector('.sr-wrap'))) surprise(t); }, delay);
   }
   var mission = null;
   /* his very first visit: a five minute taster mission, then "off to the Academy". Anyone who has already practised skips it quietly. */
@@ -1318,8 +1321,8 @@
   }
   function simCard() {
     if (!SR.mission || !SR.mission.sim || !SR.flight || S.lock || !sess || !sess.results.length) return null;
-    var kit = SR.flight.loadout(sess.results), lvl = (S.game.sim && S.game.sim.level) || 1;
-    var btn = rope(h('button', { class: 'sr-btn sr-primary', type: 'button' }, 'Start the simulator'), { red: true });
+    var results = sess.results.slice(), kit = SR.flight.loadout(results), lvl = (S.game.sim && S.game.sim.level) || 1;
+    var btn = rope(h('button', { class: 'sr-btn sr-primary sr-simgo', type: 'button' }, 'Start the simulator'), { red: true });
     var rows = SR.flight.POWERS.map(function (p) {
       var v = kit[p.k], got = !!v;
       return h('p', { class: got ? 'got' : 'no' }, h('span', null, (got ? '✓ ' : '· ') + p.name + (p.k === 'nova' && v ? ' ×' + v : (p.k === 'shield' && v ? ' +' + v : ''))), h('small', null, got ? 'earned' : p.how));
@@ -1329,9 +1332,10 @@
       nemCard(),
       h('div', { class: 'sr-kit' }, rows), btn);
     btn.addEventListener('click', function () {
-      btn.disabled = true; clearInterval(timer);
-      var e = missionEnv(simTier()); e.exit = home; e.loadout = kit; e.nemesis = SR.flight.nemesis ? SR.flight.nemesis(sess.results) : null;
-      SR.mission.sim(e);
+      if (btn.disabled) return;
+      btn.disabled = true; btn.textContent = 'Starting…'; clearInterval(timer);
+      var e = missionEnv(simTier()); e.exit = home; e.loadout = kit; e.nemesis = SR.flight.nemesis ? SR.flight.nemesis(results) : null;
+      try { SR.mission.sim(e); } catch (err) { btn.disabled = false; btn.textContent = 'Start the simulator'; root.classList.remove('sr-msn'); document.documentElement.classList.remove('sr-msn-on'); throw err; }
     });
     return card;
   }
@@ -1368,7 +1372,7 @@
       h('section', { class: 'sr-card' }, h('p', { class: 'sr-label' }, 'Questions'),
         r.map(function (x) { return h('p', { class: 'sr-res' }, h('span', { class: x.correct ? 'sr-good' : 'sr-badt' }, x.dk ? 'Saved' : (x.correct ? 'Right' : 'Wrong')), ' ' + x.title); })),
       simCard(),
-      h('button', { class: 'sr-btn sr-primary', type: 'button', onclick: home }, 'Home')), S.help.length ? 'Lesson paused' : 'Lesson complete');
+      h('button', { class: 'sr-btn sr-homebtn', type: 'button', onclick: home }, 'Home')), S.help.length ? 'Lesson paused' : 'Lesson complete');
     saveGame();
     maybeSurprise(2600);
   }

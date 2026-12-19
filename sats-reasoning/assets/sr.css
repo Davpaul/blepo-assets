@@ -696,3 +696,8 @@ html.sr-msn-on .sr-frame { opacity: 0; }
 .sr-msn .sr-btn.sr-reroll, .sr-btn.sr-reroll { font: 500 .68rem/1 var(--mono, ui-monospace, monospace); letter-spacing: .14em; text-transform: uppercase; color: #7fd6ff; background: none; border: 0; padding: 8px 0; text-align: center; }
 .sr-fnem { color: #ffd9c0; font-size: .92rem; max-width: 330px; line-height: 1.4; }
 .sr-simcard .sr-fnem { color: var(--ink); border-left: 2px solid #e10600; padding-left: 10px; }
+
+/* after a lesson the simulator is the main way on; home is the quiet one */
+.sr-simcard .sr-simgo { width: 100%; }
+.sr-simgo { min-height: 56px; font-size: 1rem; font-weight: 700; }
+.sr-homebtn { display: block; width: 100%; margin-top: 28px; background: none; color: var(--ink); border: 1px solid var(--rule-2); }
