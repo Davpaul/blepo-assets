@@ -12,7 +12,7 @@ import assembly as A
 D = float(sys.argv[1]) if len(sys.argv) > 1 else 25.0
 TOL = 0.12            # tessellation tolerance, mm (smaller than every designed clearance)
 MIN_VOL = 2.0         # mm^3 of solid overlap that counts as a collision
-IGNORE = [('pinion', 'rack')]      # gear teeth mesh by design
+IGNORE = [('pinion', 'rack'), ('twist_belt', 'twist_pulley')]   # teeth mesh by design
 
 LEAN = {'turn', 'lean_roll', 'body', 'nod', 'neck_top', 'head', 'jaw'}   # everything the body twist carries
 def group(link):

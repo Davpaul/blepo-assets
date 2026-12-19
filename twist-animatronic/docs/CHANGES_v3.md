@@ -76,4 +76,11 @@ bracket_L x3, roll_yoke, pitch_yoke, tilt_yoke x2, neck_fork, neck_top, head_fra
 | Arm piston (both) | -70 to +90 mm | -40 to +90 mm | Below -40 the rack hits its own guide. |
 | Lean | +-22 | +-22 | No collisions with the angled carriage. |
 
-The arm rods can still reach Twist's head, the entry pipe and each other when an arm swings inward. That's a software job: the firmware will check each move before it makes it. The latest sweep results are in `cad/collisions_latest.txt`.
+**Collision sweep (63,001 poses):**
+
+- **Covered:** body twist at 5 angles across +-48, lean across +-22 both ways, head and jaw at their limits, and every arm at its pan, tilt and piston limits.
+- **Clear:** no mechanical part touches another. The pole, pull units, beam and pulleys never reach the fixed arm posts, twist servo or speaker. The lean and the angled carriage are clear through their whole range.
+- **Remaining hits:** all involve an arm rod or rack reaching Twist's head, the lean stack or the other arm, mostly when an arm swings inward across the body (637 of the 823 sampled hits). In the model the rods are 200 mm straight up, but in reality each rod ends at Twist's wrist. That's a software job: the firmware will check each move before it makes it.
+- **Ignored by design:** the drawn belt sitting in the pulley teeth.
+
+Full results are in `cad/collisions_latest.txt`.
