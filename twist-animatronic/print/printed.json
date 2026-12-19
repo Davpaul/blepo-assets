@@ -3,6 +3,8 @@
  "drum": 3,
  "neck_cross": 1,
  "rod_cap": 2,
- "knuckle": 3,
- "neck_leg": 1
+ "knuckle": 9,
+ "neck_leg": 1,
+ "servo_base": 2,
+ "bracket_L": 2
 }
