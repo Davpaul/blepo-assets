@@ -25,6 +25,10 @@ NOD = NECK_TOP | {'neck_cross'}
 PITCH = NOD | {'lean_pitch_yoke', 'carriage', 'pipe_entry', 'knuckle_5', 'neck_leg', 'neck_fork', 'counterweight'}
 ROLL = PITCH | {'lean_roll_yoke', 'servo_lean_pitch'}
 BASE = {'tripod_base', 'servo_yaw', 'deck_fixed', 'lazy_susan'}
+ARMS_FIXED = {p + s for s in ('_r', '_l') for p in ('post_foot', 'pipe_post', 'post_top', 'arm_base', 'servo_pan',
+               'arm_bracket_L', 'servo_tilt', 'arm_tilt_yoke', 'arm_slide_stage', 'servo_ext', 'arm_rack_guide',
+               'arm_pinion', 'arm_rack', 'arm_rod_cap', 'arm_rod')}
+BASE = BASE | ARMS_FIXED | {'esp32_board', 'knuckle_speaker', 'speaker_mount'}   # do not turn with the body
 def arm(s, level):
     ext = {'arm_rack_' + s, 'arm_rod_cap_' + s, 'arm_rod_' + s}
     tilt = ext | {'arm_tilt_yoke_' + s, 'arm_slide_stage_' + s, 'servo_ext_' + s, 'arm_rack_guide_' + s, 'arm_pinion_' + s}

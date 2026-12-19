@@ -686,6 +686,40 @@ def post_foot(d):
     return f
 
 
+PPM_H = 88.0               # height of the pole pull-unit mount
+PPM_Z0 = 30.0              # where a pull unit's origin sits above the mount's bottom
+PPM_DIRS = {'nod': (-1.0, 0.0), 'tilt': (1.0, 0.0), 'jaw': (0.0, -1.0)}
+
+
+def ppm_pad_r(d):
+    return ring_ro(d) + 5.0
+
+
+def pole_pull_mount(d):
+    """Clamps on the pole and carries the three pull units upright, sheath exits pointing up the pole.
+    Pole axis = z, bottom at z = 0. Pads face -x (nod), +x (tilt) and -y (jaw); M5 pinch on the +y side."""
+    ro, rp, H = ring_ro(d), ppm_pad_r(d), PPM_H
+    s = cylz(ro, 0, H)
+    for nx, ny in PPM_DIRS.values():
+        if nx:
+            s = s.union(box(min(nx * (ro - 3), nx * rp), max(nx * (ro - 3), nx * rp), -26, 26, 0, H))
+        else:
+            s = s.union(box(-26, 26, min(ny * (ro - 3), ny * rp), max(ny * (ro - 3), ny * rp), 0, H))
+    s = s.union(box(-9, 9, ro - 2, ro + 14, 0, H))
+    s = s.cut(cylz(d / 2 + 0.2, -1, H + 1))
+    s = s.cut(box(-1, 1, d / 2 - 2, ro + 15, -1, H + 1))
+    for z in (18, H - 18):
+        s = s.cut(cyl('x', 2.7, -10, 10, (0, ro + 7, z)))
+    for nx, ny in PPM_DIRS.values():
+        for hx in (-20, 46):                       # pull_unit screw holes (its local x runs up the pole)
+            for t in (-20, 20):
+                z = PPM_Z0 + hx
+                tx, ty = -ny * t, nx * t               # tangential offset
+                p0 = cq.Vector(nx * (ro - 4) + tx, ny * (ro - 4) + ty, z)
+                s = s.cut(cq.Workplane().add(cq.Solid.makeCylinder(1.4, rp - ro + 5, p0, cq.Vector(nx, ny, 0))))
+    return s
+
+
 def post_top_h():
     return POST_SOCK + 4
 

@@ -75,12 +75,13 @@ ROD_LEN = 200.0
 # pull units: (x, y, sheath direction). The sheath exits face the pole, so each sheath makes one
 # gentle bend up the pole to the lean instead of a U-turn.
 PULL_POS = {'nod': (-134.0, -164.0, (1, 0, 0)), 'tilt': (154.0, -164.0, (-1, 0, 0)), 'jaw': (10.0, -20.0, (0, -1, 0))}
-ESP_POS = (-85.0, 40.0)
+ESP_POS = (-115.0, 65.0)                            # fixed plate, front left, clear of the turning beam
 DECK_W, DECK_D, DECK_Y = 380.0, 370.0, -75.0
 POLE_X, POLE_Y, POLE_PLATE_Z = SX, -164.0, 292.0   # pole axis; top face of pole_cap
 ENTRY_BACK, ENTRY_FWD = 260.0, 200.0               # entry pipe either side of the carriage (the back end carries the counterweight)
 CW_Y, CW_LEN, CW_R = -235.0, 50.0, 30.0            # sliding counterweight on the back of the entry pipe (rig frame)
-SPEAKER_Z = 190.0
+SPEAKER_Z = 150.0                                   # on the left arm post (fixed)
+BEAM_W, BEAM_DISC_R = 80.0, 80.0                   # turning beam: a disc over the lazy susan and a strip back to the pole
 
 DEFAULT_POSE = dict(yaw=0, lean_roll=0, lean_pitch=0, head_yaw=0, head_roll=0, head_pitch=0, jaw=0,
                     pan_l=0, tilt_l=0, ext_l=0, pan_r=0, tilt_r=0, ext_r=0)
@@ -107,7 +108,8 @@ def build(d=26.7, pose=None, extras=True, locs=None):
     add('tripod_base', part('tripod_base'), TB, PRINT, 'base')
     add('servo_yaw', sv, TB, SERVO, 'base')
     if extras:
-        deck = (cq.Workplane().box(170, 170, P.PLY, centered=(True, True, False)).circle(35).cutThruAll()
+        deck = (cq.Workplane().box(DECK_W, DECK_D, P.PLY, centered=(True, True, False))
+                .translate((0, DECK_Y, 0)).faces('>Z').workplane().circle(35).cutThruAll()
                 .translate((0, 0, zdeck0)).val())
         add('deck_fixed', deck, L(), WOOD, 'base')
         ls = (cq.Workplane().circle(75).circle(52).extrude(P.LAZY_SUSAN_T).translate((0, 0, zdeck1)).val())
@@ -115,9 +117,12 @@ def build(d=26.7, pose=None, extras=True, locs=None):
     YAW = L(V(0, 0, 0), V(0, 0, 1), q['yaw'])
     add('yaw_hub', part('yaw_hub'), YAW * L(V(0, 0, HORN_Z)), PRINT2, 'turn')
     if extras:
-        deck2 = (cq.Workplane().box(DECK_W, DECK_D, P.PLY, centered=(True, True, False))
-                 .translate((0, DECK_Y, zturn0)).val())
-        add('deck_turntable', deck2, YAW, WOOD, 'turn')
+        beam = (cq.Workplane().circle(BEAM_DISC_R).extrude(P.PLY)
+                .union(cq.Workplane().center(POLE_X, POLE_Y / 2).rect(BEAM_W, -POLE_Y + BEAM_W).extrude(P.PLY))
+                .translate((0, 0, zturn0)).val())
+        add('turn_beam', beam, YAW, WOOD, 'turn')
+        glide = cq.Workplane().circle(14).extrude(zturn0 - zdeck1).translate((POLE_X, POLE_Y, zdeck1)).val()
+        add('glide_pad', glide, YAW, METAL, 'turn')      # PTFE furniture glide under the pole end of the beam
     # ---------------------------------- pole: stands on the turntable behind Twist, the lean sits on top
     sh = (POLE_X - SX, POLE_Y - (-YC + (P.BACK0 + P.EAR_Z) / 2), POLE_PLATE_Z - zturn1)
     A = YAW * L(V(*sh)) * frame((SX, -YC, zturn1 + 16), (-1, 0, 0), (0, 1, 0))
@@ -175,22 +180,22 @@ def build(d=26.7, pose=None, extras=True, locs=None):
     # ------------------------------------- arm units: on posts on the turntable (they twist, they do not lean)
     for side, sgn in (('r', 1), ('l', -1)):
         px, py = sgn * ARM_POST_X, ARM_POST_Y
-        z0 = zturn1 + 2                                          # post sits on the floor of its foot
-        ztop = z0 + ARM_POST_LEN
-        add('post_foot_' + side, part('post_foot', d), YAW * L(V(px, py, zturn1)) * L(V(0, 0, 0), V(0, 0, 1), 90 * sgn), PRINT2, 'turn')
-        add('pipe_post_' + side, pipe(d, ARM_POST_LEN), YAW * frame((px, py, z0), (0, 0, 1), (0, 1, 0)), PIPE, 'turn')
-        PT = YAW * L(V(px, py, ztop - P.POST_SOCK)) * L(V(0, 0, 0), V(0, 0, 1), BOSS_DIR[side])
-        add('post_top_' + side, part('post_top', d), PT, PRINT, 'turn')
+        z0 = zdeck1 + 2                                          # post sits on the floor of its foot
+        ztop = zturn1 + 2 + ARM_POST_LEN              # same height as before; the post is longer
+        add('post_foot_' + side, part('post_foot', d), L(V(px, py, zdeck1)) * L(V(0, 0, 0), V(0, 0, 1), 90 * sgn), PRINT2, 'base')
+        add('pipe_post_' + side, pipe(d, ztop - z0), frame((px, py, z0), (0, 0, 1), (0, 1, 0)), PIPE, 'base')
+        PT = L(V(px, py, ztop - P.POST_SOCK)) * L(V(0, 0, 0), V(0, 0, 1), BOSS_DIR[side])
+        add('post_top_' + side, part('post_top', d), PT, PRINT, 'base')
         bolt8 = tp(PT, (0, c, P.post_top_h() + P.TOOTH_SEP))
         yl = (0.0, 0.0, -1.0)                                    # servo_base boss faces down onto the post top
         pd = PAN_DIR[side]
-        zl = vsub(tp(YAW, pd), tp(YAW, (0, 0, 0)))               # pan axis, horizontal
+        zl = tuple(float(v) for v in pd)               # pan axis, horizontal
         xl = cross(yl, zl)
         zc = (P.BACK0 + P.EAR_Z) / 2
         o8 = tuple(bolt8[i] - (P.CAGE_HY + P.BOSS_T) * yl[i] - zc * zl[i] for i in range(3))
         SB = frame(o8, xl, zl)
-        add('arm_base_' + side, part('servo_base'), SB, PRINT2, 'turn')
-        add('servo_pan_' + side, sv, SB, SERVO, 'turn')
+        add('arm_base_' + side, part('servo_base'), SB, PRINT2, 'base')
+        add('servo_pan_' + side, sv, SB, SERVO, 'base')
         Am = SB * shaft_rot(q['pan_' + side]) * A_ON_HORN
         add('arm_bracket_L_' + side, part('bracket_L'), Am, PRINT, 'pan_' + side)
         add('servo_tilt_' + side, sv, Am, SERVO, 'pan_' + side)
@@ -208,19 +213,22 @@ def build(d=26.7, pose=None, extras=True, locs=None):
             rod = cq.Workplane().circle(1.5).extrude(ROD_LEN).rotate((0, 0, 0), (1, 0, 0), -90).val()
             add('arm_rod_' + side, rod, E * L(V(P.ROD_X, P.PAD_Y0, HORN_Z + P.GEAR_T - 1.8)), METAL, 'ext_' + side)
     # -------------------------------- pull units and ESP32 on the turntable deck (no electronics board)
-    for nm, (ux, uy, ud) in PULL_POS.items():
-        U = YAW * frame((ux, uy, zturn1 - P.BACK0), ud, (0, 0, 1))
+    zm = zturn1 + P.POST_SOCK + 4                               # pull-unit mount, just above the pole foot
+    add('pole_pull_mount', part('pole_pull_mount', d), YAW * L(V(POLE_X, POLE_Y, zm)), PRINT, 'turn')
+    for nm, (nx, ny) in P.PPM_DIRS.items():
+        rr = P.ppm_pad_r(d) - P.BACK0
+        U = YAW * frame((POLE_X + nx * rr, POLE_Y + ny * rr, zm + P.PPM_Z0), (0, 0, 1), (nx, ny, 0))
         add('pull_unit_' + nm, part('pull_unit'), U, PRINT, 'turn')
         add('servo_' + nm, sv, U, SERVO, 'turn')
         add('drum_' + nm, part('drum'), U * L(V(SX, 0, HORN_Z)), PRINT2, 'turn')
     if extras:
         ex, ey = ESP_POS
-        esp = cq.Workplane().box(70, 55, 16, centered=(True, True, False)).translate((ex, ey, zturn1 + 8)).val()
-        add('esp32_board', esp, YAW, ELEC, 'turn')
+        esp = cq.Workplane().box(70, 55, 16, centered=(True, True, False)).translate((ex, ey, zdeck1 + 8)).val()
+        add('esp32_board', esp, L(), ELEC, 'base')
     # -------------------------------------------------------------- speaker (on the pole, does not lean)
-    K9 = YAW * frame((POLE_X, POLE_Y, SPEAKER_Z), (0, 0, 1), (0, 1, 0))
-    add('knuckle_speaker', kn, K9, PRINT, 'turn')
-    add('speaker_mount', part('speaker_mount'), K9 * device_mate(d, 180), PRINT2, 'turn')
+    K9 = frame((-ARM_POST_X, ARM_POST_Y, SPEAKER_Z), (0, 0, -1), (0, 1, 0))   # faces forward, sticks out to the left
+    add('knuckle_speaker', kn, K9, PRINT, 'base')
+    add('speaker_mount', part('speaker_mount'), K9 * device_mate(d, 180), PRINT2, 'base')
     return out
 
 
