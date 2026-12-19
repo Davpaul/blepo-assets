@@ -185,7 +185,7 @@
   window.addEventListener('resize', function () { if (book && book.wrap.classList.contains('open') && !book.wrap.classList.contains('mini')) sizeBook(); });
   ink.open = function (from) {
     if (!book) book = build();
-    var w = book.wrap; w.classList.remove('mini'); w.classList.add('open');
+    var w = book.wrap; w.classList.remove('mini'); w.classList.add('open'); document.body.classList.remove('sr-nbmini');
     sizeBook();
     var r = from && from.getBoundingClientRect ? from.getBoundingClientRect() : null;
     if (r && speed()) {
@@ -197,16 +197,16 @@
   ink.shrink = function () {
     if (!book) return;
     book.wrap.style.setProperty('--nb-d', Math.round(520 * speed()) + 'ms');
-    book.wrap.classList.add('mini');
+    book.wrap.classList.add('mini'); document.body.classList.add('sr-nbmini');
   };
   ink.grow = function () {
     if (!book) return;
     book.wrap.style.setProperty('--nb-d', Math.round(520 * speed()) + 'ms');
-    book.wrap.classList.remove('mini');
+    book.wrap.classList.remove('mini'); document.body.classList.remove('sr-nbmini');
     setTimeout(function () { if (book && !book.wrap.classList.contains('mini')) sizeBook(); }, 560);
   };
   /* a fresh page for each question */
-  ink.closeBook = function () { if (book) { book.reset(); book.surf.clear(); book.wrap.classList.remove('open', 'mini'); } };
+  ink.closeBook = function () { if (book) { book.reset(); book.surf.clear(); book.wrap.classList.remove('open', 'mini'); } document.body.classList.remove('sr-nbmini'); };
   ink.bookStrokes = function () { return book ? book.surf.strokes.length : 0; };
   ink.bookPages = function () { return book ? book.wrap.querySelector('.sr-nb-pg').textContent : ''; };
   ink.resetPen = function () { if (book) book.resetPen(); };

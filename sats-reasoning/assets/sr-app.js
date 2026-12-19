@@ -94,13 +94,22 @@
   function helpAfter() { return S.settings.help_after || 4; }
 
   /* ---------- server ---------- */
-  function api(path, method, body) {
+  function api(path, method, body, again) {
     return fetch(cfg.rest + path, {
       method: method || 'GET', credentials: 'same-origin',
       headers: { 'X-WP-Nonce': cfg.nonce, 'Content-Type': 'application/json' },
       body: body ? JSON.stringify(body) : undefined
     }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error((j && j.message) || ('HTTP ' + r.status)); e.status = r.status; throw e; } return j; });
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        /* WordPress nonces run out within a day, so a tab left open overnight would stop saving. Get a fresh one and try once more. */
+        if (r.status === 403 && j && j.code === 'rest_cookie_invalid_nonce' && !again && cfg.ajax) {
+          return fetch(cfg.ajax + '?action=rest-nonce', { credentials: 'same-origin' }).then(function (n) { return n.ok ? n.text() : ''; }).then(function (n) {
+            n = String(n || '').trim(); if (!/^[a-f0-9]{6,}$/i.test(n)) throw new Error('Signed out');
+            cfg.nonce = n; return api(path, method, body, true);
+          });
+        }
+        if (!r.ok) { var e = new Error((j && j.message) || ('HTTP ' + r.status)); e.status = r.status; throw e; } return j;
+      });
     });
   }
   var QKEY = 'sr_queue_' + (cfg.user || 0);
@@ -115,7 +124,15 @@
   function saveAttempt(payload) {
     return api('attempt', 'POST', payload).then(function (r) { if (r && r.money) S.money = r.money; return r; }).catch(function () { queue(payload); });
   }
-  function saveGame() { return api('game', 'POST', { game: S.game }).catch(function () { /* saved with the next attempt */ }); }
+  /* The game is saved whole. A copy stays on the device until the server has it, so credits and hangar buys survive a dropped connection. */
+  var GKEY = 'sr_game_' + (cfg.user || 0);
+  function keepGame(on) { try { if (on) localStorage.setItem(GKEY, JSON.stringify(S.game)); else localStorage.removeItem(GKEY); } catch (e) { /* storage unavailable */ } }
+  function saveGame() {
+    S.game.at = Date.now(); keepGame(true);
+    var at = S.game.at;
+    return api('game', 'POST', { game: S.game }).then(function () { if (S.game.at === at) keepGame(false); }).catch(function () { /* the copy on the device is sent next time */ });
+  }
+  function catchUp() { flush(); try { if (localStorage.getItem(GKEY)) saveGame(); } catch (e) { /* ignore */ } }
 
   function buildTemplates() {
     var custom = [];
@@ -531,14 +548,16 @@
 
   function home() {
     clearInterval(timer); sess = null; qs = null;
+    if (!resume) dropSess();
     if (SR.ink) { SR.ink.detach(); SR.ink.closeBook(); }
     if (sheetOpen) closeSheet();
     var g = S.game, lv = SR.levelFor(g.xp), goal = S.settings.daily_goal || 20, okToday = (S.stats && S.stats.ok) || 0, streak = (S.stats && S.stats.streak) || 0;
     var met = okToday >= goal, owed = Object.keys(g.open || {}), pending = S.help.length, weak = weakIds(), tp = SR.tierProgress(S.templates, S.mastery, S.settings);
     if (SR.fx) SR.fx.setLevel(lv.level + 2 * (tp.tier - 1));
-    var start = h('button', { class: 'sr-btn sr-primary sr-launch', type: 'button', onclick: function () { startSession(); } },
-      h('span', null, S.lock ? 'Practice is locked' : (pending ? 'Go through saved questions' : (met ? 'Start another lesson' : 'Start today’s lesson'))),
-      h('small', null, S.lock ? 'Get a grown-up' : okToday + ' / ' + goal));
+    var back = resume && !S.lock && !pending ? resume : null;
+    var start = h('button', { class: 'sr-btn sr-primary sr-launch', type: 'button', onclick: function () { if (back) resumeSession(); else startSession(); } },
+      h('span', null, S.lock ? 'Practice is locked' : (pending ? 'Go through saved questions' : (back ? 'Carry on your lesson' : (met ? 'Start another lesson' : 'Start today’s lesson')))),
+      h('small', null, S.lock ? 'Get a grown-up' : (back ? Math.min(back.ok, back.n) + ' / ' + back.n + ' banked' : okToday + ' / ' + goal)));
     var alert = S.lock ? rope(h('button', { class: 'sr-banner sr-float', type: 'button', onclick: lockScreen }, h('b', null, 'Locked'), ' ' + S.lock.title + '. A grown-up needs to teach it.'), { red: true })
       : (pending ? rope(h('button', { class: 'sr-banner sr-float', type: 'button', onclick: function () { grownUp(false); } }, h('b', null, 'Saved'), ' ' + pending + ' question' + (pending === 1 ? '' : 's') + ' to go through with a grown-up.'), { red: true }) : null);
 
@@ -610,7 +629,23 @@
   }
 
   /* ---------- lesson ---------- */
+  /* iPad Safari drops tabs left in the background. The lesson so far is kept on the device after each question,
+     so a reload picks it up again (same day, within three hours) instead of starting from nothing. */
+  var SKEY = 'sr_sess_' + (cfg.user || 0), resume = null;
+  function keepSess() { try { var c = Object.assign({}, sess); delete c.open; c.at = Date.now(); localStorage.setItem(SKEY, JSON.stringify(c)); } catch (e) { /* storage unavailable */ } }
+  function dropSess() { try { localStorage.removeItem(SKEY); } catch (e) { /* ignore */ } }
+  function findSess() {
+    try { var k = JSON.parse(localStorage.getItem(SKEY) || 'null'); if (k && k.at && Date.now() - k.at < 3 * 3600000 && dayKey(k.at) === dayKey()) return k; } catch (e) { /* ignore */ }
+    dropSess(); return null;
+  }
+  function resumeSession() {
+    if (S.lock) return lockScreen();
+    sess = resume; resume = null; delete sess.at;
+    S.game.open = S.game.open || {}; sess.open = S.game.open;
+    nextQ();
+  }
   function startSession() {
+    resume = null; dropSess();
     if (S.lock) return lockScreen();
     if (S.help.length) return grownUp(false);
     var target = S.settings.session_len || 10;
@@ -643,7 +678,8 @@
      has two clean right answers (or he is eight questions past his target, when the rest carries over). Questions he saved for a grown-up are gone through at the end, then owed too. */
   function nextQ() {
     var owed = owedIds();
-    if (canFinish()) { sess.carried = owedIds().length; return S.help.length ? grownUp(true) : summary(); }
+    if (canFinish()) { sess.carried = owedIds().length; dropSess(); return S.help.length ? grownUp(true) : summary(); }
+    keepSess();
     var tpl = null;
     if (sess.force) { tpl = byId(sess.force); sess.force = null; }
     if (!tpl && sess.weakQ.length && sess.i >= 1 && sess.lastTid !== sess.weakQ[0] && (Math.random() < 0.35 || sess.ok >= sess.n - sess.weakQ.length || (sess.ok >= sess.n && !owed.length))) {
@@ -1337,7 +1373,25 @@
     maybeSurprise(2600);
   }
 
-  if (cfg.debug) window.SR_DEBUG = function () { return { S: S, qs: qs, sess: sess, sim: function (kit) { var e = missionEnv(simTier()); e.exit = home; e.loadout = kit || {}; SR.mission.sim(e); } }; };
+  if (cfg.debug) window.SR_DEBUG = function () { return { S: S, qs: qs, sess: sess, save: saveGame, next: nextQ, home: home, sim: function (kit) { var e = missionEnv(simTier()); e.exit = home; e.loadout = kit || {}; SR.mission.sim(e); } }; };
+
+  /* Keep the screen on while he is working: thinking time in the notebook should not dim the iPad. Let go after five quiet minutes. */
+  var lockWake = null, wakeIdle = 0;
+  function awake() {
+    clearTimeout(wakeIdle); wakeIdle = setTimeout(function () { if (lockWake) { lockWake.release().catch(function () {}); lockWake = null; } }, 5 * 60000);
+    if (lockWake || document.hidden || !navigator.wakeLock) return;
+    navigator.wakeLock.request('screen').then(function (l) { lockWake = l; l.addEventListener('release', function () { if (lockWake === l) lockWake = null; }); }).catch(function () { /* not allowed now */ });
+  }
+
+  /* PHP turns an empty object into an empty list, so the maps are put back the right shape after every load */
+  function tidyGame() {
+    var g = S.game;
+    ['open', 'weak', 'grad', 'msnSeen'].forEach(function (k) { if (!g[k] || Array.isArray(g[k])) g[k] = {}; });
+    g.teach = Array.isArray(g.teach) ? g.teach : [];
+    delete g.stuck;
+    S.settings.grads = g.grad;
+    if (SR.ship && SR.ship.setLook) SR.ship.setLook(g.ship);
+  }
 
   /* ---------- boot ---------- */
   root.innerHTML = '';
@@ -1348,20 +1402,34 @@
   api('state').then(function (d) {
     S.settings = d.settings || {}; S.mastery = d.mastery || {}; S.custom = d.custom || []; S.stats = d.stats || {}; S.money = d.money || null;
     S.game = Object.assign(SR.game.fresh(), d.game || {});
-    if (SR.ship && SR.ship.setLook) SR.ship.setLook(S.game.ship);
-    if (!S.game.open || Array.isArray(S.game.open)) S.game.open = {};
+    try { var mine = JSON.parse(localStorage.getItem(GKEY) || 'null'); if (mine && (mine.at || 0) > (S.game.at || 0)) S.game = Object.assign(SR.game.fresh(), mine); else if (mine) keepGame(false); } catch (e) { /* ignore */ }
+    tidyGame();
     S.help = (d.help || []).map(function (i) { i.saved = true; return i; });
     S.lock = d.lock ? Object.assign(d.lock, { sent: true }) : null;
     if (!S.lock) { try { var kept = JSON.parse(localStorage.getItem(LKEY) || 'null'); if (kept && !kept.sent) { S.lock = kept; sendLock(); } } catch (e) { /* ignore */ } }
     keepLock();
-    S.game.weak = S.game.weak && !Array.isArray(S.game.weak) ? S.game.weak : {};
-    S.game.teach = Array.isArray(S.game.teach) ? S.game.teach : [];
-    S.game.grad = S.game.grad && !Array.isArray(S.game.grad) ? S.game.grad : {};
-    S.game.msnSeen = S.game.msnSeen && !Array.isArray(S.game.msnSeen) ? S.game.msnSeen : {};
-    S.settings.grads = S.game.grad;
-    delete S.game.stuck;
-    buildTemplates(); flush(); home(); maybeTaster();
-    document.addEventListener('visibilitychange', function () { if (!document.hidden && !sess) { refreshHelp(true); refreshLock(true); } });
+    buildTemplates(); catchUp(); resume = findSess(); home(); maybeTaster();
+    var hiddenAt = 0, hidPerf = 0;
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { hiddenAt = Date.now(); hidPerf = performance.now(); return; }
+      /* the question clock stops while the app is out of sight: a call or a notification should not cost him the time */
+      if (qs && !qs.done && hidPerf && qs.t0) qs.t0 += performance.now() - hidPerf;
+      hidPerf = 0;
+      catchUp(); awake();
+      if (sess) return;
+      refreshHelp(true); refreshLock(true);
+      /* back after a while on the home screen: pick up anything done on the other device */
+      if (hiddenAt && Date.now() - hiddenAt > 10 * 60000 && root.querySelector('.sr-tiles')) {
+        api('state').then(function (n) {
+          if (!n || !n.game || (n.game.at || 0) <= (S.game.at || 0) || sess || !root.querySelector('.sr-tiles')) return;
+          S.mastery = n.mastery || S.mastery; S.money = n.money || S.money; S.stats = n.stats || S.stats;
+          S.game = Object.assign(SR.game.fresh(), n.game); tidyGame();
+          home();
+        }).catch(function () { /* offline */ });
+      }
+    });
+    window.addEventListener('online', catchUp);
+    root.addEventListener('pointerdown', awake, true); awake();
   }).catch(function (e) {
     mount(h('div', { class: 'sr-card' }, h('p', null, 'Could not load. Check your connection and refresh. (' + e.message + ')')));
   });

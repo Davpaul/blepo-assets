@@ -931,8 +931,9 @@
       var who = r.name(), it = r.pick(B.SHOP), a = r.int(2, 4), p = r.pick(it.c), cost = a * p, note = cost < 1000 ? r.pick([1000, 2000]) : 2000;
       var lines = mix(r, [who + ' buys ' + a + ' ' + it.p + ' at ' + gbp(p) + ' each.', who + ' pays with a £' + note / 100 + ' note.'],
         [who + ' has £' + r.int(12, 40) + ' saved at home.', 'The shop has been open for ' + r.int(6, 30) + ' years.']);
-      return spotQ(r, who + ' goes to the shop.', lines, 'How much change does ' + who + ' get?', (note - cost) / 100,
+      var q = spotQ(r, who + ' goes to the shop.', lines, 'How much change does ' + who + ' get?', (note - cost) / 100,
         ['You need the number bought, the price each and the note used.', a + ' × ' + gbp(p) + ' = ' + gbp(cost), '£' + note / 100 + ' − ' + gbp(cost) + ' = ' + gbp(note - cost)], '£');
+      q.money = true; return q; /* pounds and pence: 15.6 is read as £15.60 */
     }
   });
   spot({

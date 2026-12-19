@@ -470,7 +470,11 @@ body.sr-sheeted .sr-notebook { display: none; }
 /* ---- sound button ---- */
 .sr-snd { position: fixed; right: 14px; bottom: 14px; z-index: 2147483200; font: 500 .62rem/1 var(--sans, system-ui); letter-spacing: .14em; text-transform: uppercase; padding: 10px 12px;
   background: rgba(0,0,0,.78); color: #f2f2f2; border: 1px solid rgba(242,242,242,.4); border-radius: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.sr-snd[data-mode="off"] { color: #8a8a8a; }
+.sr-snd[data-mode="off"] { color: #8a8a8a; text-decoration: line-through; }
+.sr-snd:not(.say) { min-width: 40px; min-height: 40px; padding: 0; font-size: 1rem; letter-spacing: 0; border-radius: 50%; }
+.sr-snd { bottom: max(14px, env(safe-area-inset-bottom)); right: max(14px, env(safe-area-inset-right)); }
+/* the shrunk notebook sits in the corner: give the page room to scroll the keypad clear of it */
+body.sr-nbmini .sr-wrap { padding-bottom: calc(22vh + 70px); }
 
 /* ---- graduation missions: a starfield menu. dark glass, hairlines, ice-white type, crimson accents. no boxes ---- */
 html.sr-msn-on .sr-frame { opacity: 0; }

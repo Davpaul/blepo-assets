@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SATs Reasoning Practice
  * Description: Daily Year 6 maths reasoning practice for one learner. Adaptive questions, estimation, spot-the-facts warm-up, ntfy reminders and a parent dashboard. Use the shortcode [sats_reasoning].
- * Version: 1.5.24
+ * Version: 1.5.25
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('SRP_VER', '1.5.24');
+define('SRP_VER', '1.5.25');
 define('SRP_DB_VER', '2');
 define('SRP_DIR', plugin_dir_path(__FILE__));
 define('SRP_URL', plugin_dir_url(__FILE__));
@@ -242,6 +242,7 @@ function srp_app_markup($full, $redirect) {
     wp_localize_script('sr-app', 'SR_CFG', array(
         'rest'  => esc_url_raw(rest_url('sats/v1/')),
         'nonce' => wp_create_nonce('wp_rest'),
+        'ajax'  => esc_url_raw(admin_url('admin-ajax.php')),
         'user'  => (int) $u->ID,
         'name'  => $u->first_name ? $u->first_name : $u->display_name,
     ));
@@ -368,9 +369,19 @@ function srp_load_mastery($uid) {
 function srp_store($uid, $tid, $data) {
     global $wpdb;
     $json = wp_json_encode($data);
-    if (!$json || strlen($json) > 6000) { return false; }
+    if (!$json || strlen($json) > ($tid === '__game' ? 60000 : 6000)) { return false; }
     $wpdb->replace(srp_t('srp_mastery'), array('user_id' => $uid, 'tid' => $tid, 'data' => $json, 'updated' => current_time('mysql')), array('%d', '%s', '%s', '%s'));
     return true;
+}
+
+/* Saves from the app can arrive late: an answer queued offline is sent after newer ones. Each copy carries the
+ * time it was made (game: at, mastery: last), and an older copy never replaces a newer one. */
+function srp_store_newer($uid, $tid, $data, $key) {
+    global $wpdb;
+    $old = $wpdb->get_var($wpdb->prepare('SELECT data FROM ' . srp_t('srp_mastery') . ' WHERE user_id = %d AND tid = %s', $uid, $tid));
+    $old = $old ? json_decode($old, true) : null;
+    if (is_array($old) && isset($old[$key], $data[$key]) && (float) $old[$key] > (float) $data[$key]) { return false; }
+    return srp_store($uid, $tid, $data);
 }
 
 /* Pocket money ledger. The server is the authority: it applies the daily cap and the level-up bonus,
@@ -690,8 +701,8 @@ function srp_rest_attempt(WP_REST_Request $req) {
         'expected'   => substr(sanitize_text_field(isset($a['expected']) ? $a['expected'] : ''), 0, 255),
         'working'    => substr(sanitize_textarea_field(isset($a['working']) ? $a['working'] : ''), 0, 1500),
     ));
-    if (isset($b['mastery']) && is_array($b['mastery'])) { srp_store($uid, $a['tid'], $b['mastery']); }
-    if (isset($b['game']) && is_array($b['game'])) { srp_store($uid, '__game', $b['game']); }
+    if (isset($b['mastery']) && is_array($b['mastery'])) { srp_store_newer($uid, $a['tid'], $b['mastery'], 'last'); }
+    if (isset($b['game']) && is_array($b['game'])) { srp_store_newer($uid, '__game', $b['game'], 'at'); }
     srp_money_award($uid, $a, isset($b['level']) ? $b['level'] : 1);
     srp_maybe_notify_done($uid);
     return array('ok' => true, 'money' => srp_money_view($uid));
@@ -699,8 +710,8 @@ function srp_rest_attempt(WP_REST_Request $req) {
 
 function srp_rest_game(WP_REST_Request $req) {
     $b = $req->get_json_params();
-    if (isset($b['game']) && is_array($b['game'])) { srp_store(get_current_user_id(), '__game', $b['game']); }
-    return array('ok' => true);
+    $ok = isset($b['game']) && is_array($b['game']) ? srp_store_newer(get_current_user_id(), '__game', $b['game'], 'at') : false;
+    return array('ok' => true, 'stored' => (bool) $ok);
 }
 
 /* -------------------------------------------------------------- admin REST */

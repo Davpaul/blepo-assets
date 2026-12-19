@@ -87,6 +87,17 @@ Mastering a tier does not open the next one on its own. A full-screen alert brea
 * **Checkpoints.** Every scene saves. "Save and leave" puts an Incoming banner on the home screen that picks up where he stopped.
 * **The gate.** Clearing the mission opens the next tier. Untick "Graduation missions gate the tiers" in the settings to let mastery alone open tiers again.
 
+## Saving and day-to-day comfort (1.5.25)
+
+* **A tab left open keeps saving.** WordPress login tokens for the app run out within a day. When one has, the app fetches a fresh one and retries, so an iPad left on the page overnight does not quietly stop saving.
+* **Nothing is lost offline.** Answers queue on the device as before. The game (credits, hangar, missions) now also keeps a copy on the device until the server has it, and sends it when the connection is back. Every save carries the time it was made, and the server never lets an older copy replace a newer one, so a late queued answer cannot undo later progress.
+* **The game save has room to grow.** It was capped at 6,000 bytes, which months of use would have passed, after which nothing in the game would have saved. The cap is now 60,000.
+* **A dropped tab resumes the lesson.** iPad Safari throws away tabs left in the background. The lesson so far is kept on the device after each question, and for three hours on the same day the start button reads "Carry on your lesson" with the count banked so far. Stop still ends the lesson for good.
+* **The question clock pauses while the app is out of sight**, so a call or a notification does not cost the time bonus.
+* **The screen stays on** while he is working, through the Wake Lock API, and lets go after five quiet minutes.
+* **Picks up the other device.** Coming back to the home screen after ten minutes away loads anything done on the phone or iPad in the meantime.
+* **Out of the way.** The sound button is now a small round icon that spells out the new mode for a moment after each tap; it used to cover a keypad key on a phone. When the notebook is shrunk into the corner, the page gets room to scroll the keypad clear of it.
+
 ## Time in the simulator, space credits and the hangar (1.5.16, 1.5.17)
 
 After each lesson the summary offers one short flight. It never touches mastery, money or the daily goal, it is offered once per lesson, and there is no fly-again button.

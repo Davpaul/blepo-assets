@@ -349,10 +349,15 @@
   };
   /* the small corner button */
   A.button = function (h) {
-    var b = h('button', { class: 'sr-snd', type: 'button', 'aria-label': 'Sound' });
-    function label() { b.textContent = mode === 'all' ? '♪ Music + effects' : (mode === 'fx' ? '♪ Effects only' : '♪ Off'); b.setAttribute('data-mode', mode); }
-    label();
-    b.addEventListener('click', function () { A.cycle(); label(); A.sfx('tap'); });
+    /* a small icon that stays out of the keypad's way. It spells out the new mode for a moment after each tap. */
+    var b = h('button', { class: 'sr-snd', type: 'button' }), shut = 0;
+    function words() { return mode === 'all' ? 'Music + effects' : (mode === 'fx' ? 'Effects only' : 'Sound off'); }
+    function label(say) {
+      b.textContent = '♪' + (say ? ' ' + words() : ''); b.setAttribute('data-mode', mode); b.setAttribute('aria-label', 'Sound: ' + words()); b.title = words();
+      b.classList.toggle('say', !!say);
+    }
+    label(false);
+    b.addEventListener('click', function () { A.cycle(); label(true); A.sfx('tap'); clearTimeout(shut); shut = setTimeout(function () { label(false); }, 1600); });
     return b;
   };
 
