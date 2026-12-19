@@ -21,6 +21,7 @@ ap.add_argument('--hours', type=float, default=MAX_HOURS)
 ap.add_argument('--only', help='slice one part on its own (for support checks)')
 a = ap.parse_args()
 rows = json.load(open(os.path.join(HERE, 'parts.json')))
+CODE = {r['part']: r.get('code', '') for r in rows}          # part codes cut into each print
 HOURS = json.load(open(os.path.join(HERE, 'part_times.json')))     # single-part slice estimates
 rows = [r for r in rows if ('pipe_' not in r['file'] or 'pipe_' + a.pipe in r['file']) and r['part'] not in SKIP]
 if a.only:
@@ -99,6 +100,7 @@ if not a.only:
           "Parts listed in `../printed.json` are left out because they are already printed.\n\n"
           "Every plate is under 12 hours.\n\n| Plate | Time | PETG | Parts |\n|---|---|---|---|\n" % a.pipe)
     for p in summary:
-        md += "| `%s.gcode` | %s | %.0f g | %s |\n" % (p['plate'], p['time'], p['grams'], ', '.join('%s x%d' % kv for kv in p['parts'].items()))
+        md += "| `%s.gcode` | %s | %.0f g | %s |\n" % (p['plate'], p['time'], p['grams'],
+                                                      ', '.join('%s %s x%d' % (CODE.get(k, ''), k, v) for k, v in p['parts'].items()))
     md += "\n**Total: %d plates, about %.0f hours, about %.1f kg of PETG.**\n\nSupports (bed only) are generated where needed. `roll_yoke`, `slide_stage`, `post_top` and `carriage` need real ones. Print plate 16 first: it has the small GT2 pulley to test on your belt.\n" % (len(summary), H, G / 1000)
     open(os.path.join(HERE, 'gcode', 'PLATES.md'), 'w').write(md)

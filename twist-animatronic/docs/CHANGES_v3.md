@@ -9,6 +9,33 @@ Version 3 is the layout from the renders on 19 December 2026:
 
 **Not updated yet:** `BUILD.md`, the picture manual PDF, `SHOPPING.md`, `FASTENERS.md` and `WIRING.md` still describe version 2. This page and the G-code in `print/` are the current ones.
 
+## Part codes
+
+Every STL now has its code cut 0.6 mm into a face you can see: the top face where there's room, else an outside wall. The letter is the area of the rig and the number is the part. The plate list in `print/gcode/PLATES.md` shows the codes too.
+
+| Code | Part | Code | Part |
+|---|---|---|---|
+| **B: base** | | **H: neck and head** | |
+| B1 | tripod_foot | H1 | knuckle |
+| B2 | twist_servo_mount | H2 | neck_leg |
+| B3 | twist_pulley_servo | H3 | neck_fork |
+| B4 | twist_pulley_turn | H4 | neck_cross |
+| B5 | post_foot | H5 | neck_top |
+| **L: lean and pole** | | H6 | head_frame2 |
+| L1 | pole_cap | H7 | jaw_lever |
+| L2 | bracket_L (also used in the arms) | H8 | paddle |
+| L3 | roll_yoke | **A: arms** | |
+| L4 | pitch_yoke | A1 | post_top |
+| L5 | carriage | A2 | servo_base |
+| L6 | pole_pull_mount | A3 | tilt_yoke |
+| L7 | pull_unit | A4 | slide_stage |
+| L8 | drum | A5 | rack_guide |
+| **S: speaker and extras** | | A6 | rack |
+| S1 | speaker_mount | A7 | pinion |
+| S2 | accessory_mount (optional) | A8 | rod_cap |
+
+The parts you printed before the codes were added don't have them. Mark those with a pen: H7 jaw_lever, L8 drums, H4 neck_cross, A8 rod_caps, H1 knuckles and H2 neck_leg. The small parts (washers, knobs, standoffs, sheath clips) are too small for a code.
+
 ## Parts you've already printed
 
 | Part | Printed | Still used? |

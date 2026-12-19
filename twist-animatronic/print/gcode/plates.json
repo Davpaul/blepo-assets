@@ -4,7 +4,7 @@
   "parts": {
    "pole_pull_mount": 1
   },
-  "time": "11h 39m 21s",
+  "time": "11h 39m 39s",
   "grams": 124.17,
   "support_pct": 0.0,
   "mb": 16.7
@@ -14,8 +14,8 @@
   "parts": {
    "carriage": 1
   },
-  "time": "6h 54m 53s",
-  "grams": 77.81,
+  "time": "6h 55m 9s",
+  "grams": 77.84,
   "support_pct": 5.9,
   "mb": 10.1
  },
@@ -24,10 +24,10 @@
   "parts": {
    "pull_unit": 2
   },
-  "time": "11h 5m 18s",
-  "grams": 114.16,
+  "time": "11h 5m 39s",
+  "grams": 114.14,
   "support_pct": 0.0,
-  "mb": 6.9
+  "mb": 7.0
  },
  {
   "plate": "plate_04",
@@ -35,20 +35,20 @@
    "pull_unit": 1,
    "tripod_foot": 1
   },
-  "time": "10h 54m 35s",
-  "grams": 112.68,
+  "time": "10h 55m 9s",
+  "grams": 112.71,
   "support_pct": 0.7,
-  "mb": 10.0
+  "mb": 10.1
  },
  {
   "plate": "plate_05",
   "parts": {
    "slide_stage": 2
   },
-  "time": "9h 31m 8s",
-  "grams": 103.06,
+  "time": "9h 31m 4s",
+  "grams": 103.03,
   "support_pct": 7.9,
-  "mb": 6.9
+  "mb": 7.0
  },
  {
   "plate": "plate_06",
@@ -56,8 +56,8 @@
    "roll_yoke": 1,
    "twist_pulley_turn": 1
   },
-  "time": "9h 43m 42s",
-  "grams": 96.01,
+  "time": "9h 43m 41s",
+  "grams": 96.03,
   "support_pct": 5.3,
   "mb": 10.3
  },
@@ -66,10 +66,10 @@
   "parts": {
    "post_top": 2
   },
-  "time": "9h 16m 51s",
-  "grams": 113.42,
-  "support_pct": 11.0,
-  "mb": 12.7
+  "time": "9h 18m 28s",
+  "grams": 113.54,
+  "support_pct": 10.9,
+  "mb": 12.8
  },
  {
   "plate": "plate_08",
@@ -77,10 +77,10 @@
    "pole_cap": 1,
    "head_frame2": 1
   },
-  "time": "8h 44m 3s",
-  "grams": 98.49,
+  "time": "8h 44m 42s",
+  "grams": 98.54,
   "support_pct": 1.8,
-  "mb": 9.2
+  "mb": 9.3
  },
  {
   "plate": "plate_09",
@@ -88,10 +88,10 @@
    "neck_fork": 1,
    "post_foot": 1
   },
-  "time": "8h 30m 29s",
-  "grams": 83.84,
+  "time": "8h 31m 19s",
+  "grams": 83.88,
   "support_pct": 0.7,
-  "mb": 9.4
+  "mb": 9.5
  },
  {
   "plate": "plate_10",
@@ -99,9 +99,9 @@
    "post_foot": 2
   },
   "time": "8h 40m 12s",
-  "grams": 97.15,
+  "grams": 97.13,
   "support_pct": 0.4,
-  "mb": 10.4
+  "mb": 10.5
  },
  {
   "plate": "plate_11",
@@ -109,20 +109,20 @@
    "servo_base": 2,
    "twist_servo_mount": 1
   },
-  "time": "11h 2m 47s",
-  "grams": 113.97,
+  "time": "11h 3m 43s",
+  "grams": 113.98,
   "support_pct": 0.0,
-  "mb": 9.4
+  "mb": 9.6
  },
  {
   "plate": "plate_12",
   "parts": {
    "bracket_L": 3
   },
-  "time": "10h 3m 1s",
-  "grams": 98.18,
+  "time": "10h 4m 15s",
+  "grams": 98.19,
   "support_pct": 0.0,
-  "mb": 8.9
+  "mb": 9.0
  },
  {
   "plate": "plate_13",
@@ -130,10 +130,10 @@
    "tilt_yoke": 2,
    "neck_top": 1
   },
-  "time": "8h 59m 49s",
-  "grams": 76.46,
-  "support_pct": 1.0,
-  "mb": 7.5
+  "time": "9h 2m 37s",
+  "grams": 76.61,
+  "support_pct": 0.9,
+  "mb": 7.6
  },
  {
   "plate": "plate_14",
@@ -142,10 +142,10 @@
    "rack": 2,
    "pinion": 1
   },
-  "time": "10h 2m 17s",
-  "grams": 103.21,
+  "time": "10h 3m 33s",
+  "grams": 103.26,
   "support_pct": 0.3,
-  "mb": 13.8
+  "mb": 13.9
  },
  {
   "plate": "plate_15",
@@ -155,10 +155,10 @@
    "paddle": 2,
    "rack_guide": 1
   },
-  "time": "10h 32m 37s",
-  "grams": 100.19,
+  "time": "10h 34m 37s",
+  "grams": 100.31,
   "support_pct": 0.0,
-  "mb": 10.7
+  "mb": 10.8
  },
  {
   "plate": "plate_16",
@@ -166,7 +166,7 @@
    "rack_guide": 1,
    "twist_pulley_servo": 1
   },
-  "time": "2h 5m 22s",
+  "time": "2h 5m 4s",
   "grams": 19.4,
   "support_pct": 0.0,
   "mb": 3.4

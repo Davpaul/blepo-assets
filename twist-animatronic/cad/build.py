@@ -47,6 +47,83 @@ PER_PIPE = {
 }
 
 
+# Part codes cut into every print: letter = area of the rig, number = part. B base, L lean and pole,
+# H neck and head, A arms, S speaker and extras.
+CODES = {
+    'tripod_foot': 'B1', 'twist_servo_mount': 'B2', 'twist_pulley_servo': 'B3', 'twist_pulley_turn': 'B4', 'post_foot': 'B5',
+    'pole_cap': 'L1', 'bracket_L': 'L2', 'roll_yoke': 'L3', 'pitch_yoke': 'L4', 'carriage': 'L5',
+    'pole_pull_mount': 'L6', 'pull_unit': 'L7', 'drum': 'L8',
+    'knuckle': 'H1', 'neck_leg': 'H2', 'neck_fork': 'H3', 'neck_cross': 'H4', 'neck_top': 'H5',
+    'head_frame2': 'H6', 'jaw_lever': 'H7', 'paddle': 'H8',
+    'post_top': 'A1', 'servo_base': 'A2', 'tilt_yoke': 'A3', 'slide_stage': 'A4', 'rack_guide': 'A5',
+    'rack': 'A6', 'pinion': 'A7', 'rod_cap': 'A8',
+    'speaker_mount': 'S1', 'accessory_mount': 'S2',
+}
+LABEL_DEPTH = 0.6
+SIDE_FIRST = {'pull_unit', 'twist_servo_mount', 'servo_base', 'bracket_L', 'slide_stage', 'roll_yoke', 'head_frame2'}   # hold a servo: label the outside wall
+FONT = 'DejaVu Sans'
+
+
+def _fits(face, origin, xd, yd, w, h):
+    """True if a w x h rectangle centred at origin (in the face plane) lies wholly on the face."""
+    o, x, y = cq.Vector(*origin), cq.Vector(*xd), cq.Vector(*yd)
+    pts = [o + x * sx * (w / 2) + y * sy * (h / 2) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    rect = cq.Face.makeFromWires(cq.Wire.makePolygon(pts, close=True))
+    try:
+        return abs(face.intersect(rect).Area() - rect.Area()) < 0.01 * rect.Area()
+    except Exception:
+        return False
+
+
+def _open(s, origin, xd, yd, n, w, h, reach=25.0):
+    """True if nothing of the part sits in front of the label (so it can be seen, not hidden under a servo)."""
+    o, x, y, nn = cq.Vector(*origin), cq.Vector(*xd), cq.Vector(*yd), cq.Vector(*n)
+    pts = [o + nn * 0.05 + x * sx * (w / 2) + y * sy * (h / 2) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    prism = cq.Solid.extrudeLinear(cq.Face.makeFromWires(cq.Wire.makePolygon(pts, close=True)), nn * reach)
+    try:
+        return s.intersect(prism).Volume() < 0.5
+    except Exception:
+        return False
+
+
+def add_label(s, code, side_first=False, reach=25.0):
+    """Cut the part code into a flat face of the part in its print orientation: an upward face if one is
+    big enough, else a side wall. Returns (shape, where) or (shape, None) if nothing fits."""
+    for size in (6.0, 4.5, 3.5):
+        t = cq.Workplane().text(code, size, 1, kind='bold', font=FONT).val().BoundingBox()
+        w, h = t.xlen + 2.0, t.ylen + 2.0
+        cands = []
+        for f in s.Faces():
+            if f.geomType() != 'PLANE':
+                continue
+            n = f.normalAt()
+            if n.z > 0.999:
+                cands.append((0, -f.Area(), f, (1, 0, 0), (0, 1, 0), n))
+            elif abs(n.z) < 1e-6:
+                xd = (-n.y, n.x, 0.0)
+                cands.append((1, -f.Area(), f, xd, (0, 0, 1), n))
+        cands.sort(key=lambda c: ((1 - c[0]) if side_first else c[0], c[1]))
+        for kind, _, f, xd, yd, n in cands[:12]:
+            if f.Area() < w * h:
+                continue
+            c = f.Center()
+            bb = f.BoundingBox()
+            span = max(bb.xlen, bb.ylen, bb.zlen)
+            steps = [i * 1.5 for i in range(int(span / 3) + 1)]
+            offs = sorted({(a, b2) for a in steps + [-v for v in steps] for b2 in steps + [-v for v in steps]},
+                          key=lambda p: p[0] ** 2 + p[1] ** 2)[:150]
+            for rot in ((xd, yd), (yd, tuple(-v for v in xd))) if kind == 0 else ((xd, yd),):
+                X, Y = rot
+                for ox, oy in offs:
+                    o = (c.x + X[0] * ox + Y[0] * oy, c.y + X[1] * ox + Y[1] * oy, c.z + X[2] * ox + Y[2] * oy)
+                    if _fits(f, o, X, Y, w, h) and _open(s, o, X, Y, (n.x, n.y, n.z), w, h, reach):
+                        pl = cq.Plane(origin=o, xDir=X, normal=(n.x, n.y, n.z))
+                        txt = cq.Workplane(pl).text(code, size, -LABEL_DEPTH, combine=False, kind='bold', font=FONT,
+                                                    halign='center', valign='center').val()
+                        return s.cut(txt), ('top' if kind == 0 else 'side') + ' %.1f mm' % size
+    return s, None
+
+
 def oriented(wp, rot):
     s = wp.val()
     if rot:
@@ -57,14 +134,20 @@ def oriented(wp, rot):
 
 def export(name, builder, qty, rot, sup, note, folder, rows):
     s = oriented(builder(), rot)
+    s0 = s
+    s, where = add_label(s0, CODES[name], name in SIDE_FIRST)
+    if where is None:
+        s, where = add_label(s0, CODES[name], name in SIDE_FIRST, reach=4.0)
+    if where is None:
+        print('  !! no room for the label on', name)
     os.makedirs(folder, exist_ok=True)
     path = os.path.join(folder, name + '.stl')
     s.exportStl(path, tolerance=0.02, angularTolerance=0.15)
     bb = s.BoundingBox()
-    rows.append(dict(part=name, qty=qty, x=round(bb.xlen, 1), y=round(bb.ylen, 1), z=round(bb.zlen, 1),
+    rows.append(dict(part=name, code=CODES[name], label=where, qty=qty, x=round(bb.xlen, 1), y=round(bb.ylen, 1), z=round(bb.zlen, 1),
                      volume_cm3=round(s.Volume() / 1000, 1), supports=sup, note=note,
                      file=os.path.relpath(path, OUT), valid=bool(s.isValid())))
-    print(f'{name:16s} x{qty:<2d} {bb.xlen:6.1f} x {bb.ylen:6.1f} x {bb.zlen:6.1f}  {s.Volume() / 1000:6.1f} cm3')
+    print(f'{CODES[name]} {name:16s} {str(where):12s} x{qty:<2d} {bb.xlen:6.1f} x {bb.ylen:6.1f} x {bb.zlen:6.1f}  {s.Volume() / 1000:6.1f} cm3')
 
 
 if __name__ == '__main__':
