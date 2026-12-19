@@ -1,4 +1,8 @@
-# Tripod monitor arm (pipe version)
+# Tripod monitor arm
+
+**Current design: see `knuckle-version/`.** The pipe version below is kept for reference.
+
+## Pipe version (superseded)
 
 Arm that clamps to one tube of a twin-tube tripod leg and holds a 19" screen (about 800g).
 The arm beams are Floplast "32mm" push-fit waste pipe (real OD about 34.5mm): 3 pipes in a triangle
