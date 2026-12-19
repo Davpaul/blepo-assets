@@ -11,8 +11,10 @@ RX = lambda a: ((1, 0, 0), a)
 RY = lambda a: ((0, 1, 0), a)
 # name: (builder, quantity, rotation into print orientation, supports?, note)
 COMMON = {
-    'tripod_base': (P.tripod_base, 1, RX(180), 'no', 'Flange on the bed. 5 walls, 40% infill: this carries everything.'),
-    'yaw_hub': (P.yaw_hub, 1, None, 'no', ''),
+    'tripod_foot': (P.tripod_foot, 1, RX(180), 'no', 'Flange on the bed. 5 walls, 40% infill. Press the 1/4-20 nut in from below.'),
+    'twist_servo_mount': (P.twist_servo_mount, 1, None, 'no', 'Plate on the bed.'),
+    'twist_pulley_servo': (P.twist_pulley_servo, 1, None, 'no', '40T GT2. 0.12 mm layers, 100% infill.'),
+    'twist_pulley_turn': (P.twist_pulley_turn, 1, None, 'no', '72T GT2. Base disc on the bed. 0.12 mm layers for the teeth.'),
     'bracket_L': (P.bracket_L, 3, RX(90), 'no', 'Plate on the bed. Top wall is a 36 mm bridge.'),
     'roll_yoke': (P.roll_yoke, 1, RX(-90), 'yes, bed only', 'Servo cage on the bed, arms pointing up.'),
     'pitch_yoke': (P.pitch_yoke, 1, RX(-90), 'no', 'Top plate on the bed, arms pointing up.'),
@@ -35,10 +37,13 @@ COMMON = {
     'accessory_mount': (P.accessory_mount, 1, None, 'no', 'Optional. Camera, mic, light.'),
 }
 PER_PIPE = {
-    'knuckle': (P.knuckle, 10, RY(-90), 'no', 'Bore vertical. 5 walls. Print one first and test it on your pipe.'),
+    'knuckle': (P.knuckle, 2, RY(-90), 'no', 'Bore vertical. 5 walls. Print one first and test it on your pipe.'),
     'neck_leg': (P.neck_leg, 1, RY(90), 'no', 'Teeth up.'),
-    'carriage': (P.carriage, 1, RX(90), 'no', 'Flange on the bed. 5 walls, 40% infill.'),
-    'pipe_saddle': (P.pipe_saddle, 2, RY(-90), 'no', 'Bore vertical.'),
+    'carriage': (P.carriage, 1, RX(90), 'yes, bed only', 'Flange on the bed. 5 walls, 40% infill. Clamp holds the pipe at 30 deg.'),
+    'post_foot': (P.post_foot, 3, None, 'no', 'Flange on the bed. Pole and both arm posts.'),
+    'post_top': (P.post_top, 2, None, 'no', 'Socket opening on the bed, teeth up.'),
+    'pole_cap': (P.pole_cap, 1, RX(-90), 'no', 'Plate on the bed, socket up.'),
+    'pole_pull_mount': (P.pole_pull_mount, 1, None, 'no', 'Upright. 4 walls, 25% infill.'),
 }
 
 

@@ -1,5 +1,7 @@
 # Shopping list
 
+> **Version 3 layout (December 2026):** parts of this page still describe version 2. See [CHANGES_v3.md](CHANGES_v3.md) for what changed, what to print and the hardware differences.
+
 Everything that does not come off the printer. Prices are rough, in USD, late 2026.
 
 About the links: Adafruit and Raspberry Pi links go to the exact product. For generic parts (servos, screws, converters) the link is a search, because individual marketplace listings vanish every few months. Any listing matching the spec column will do. I don't know which country you're in, so swap amazon.com for your local store.

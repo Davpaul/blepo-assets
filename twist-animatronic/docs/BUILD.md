@@ -1,5 +1,7 @@
 # Assembly
 
+> **Version 3 layout (December 2026):** parts of this page still describe version 2. See [CHANGES_v3.md](CHANGES_v3.md) for what changed, what to print and the hardware differences.
+
 Allow a weekend once the parts are printed. Tools: 2, 2.5, 3, 4 mm hex keys, 7 / 8 / 10 mm spanners, a drill with 3 mm and 4.5 mm bits, a 68 to 76 mm hole saw (or a jigsaw), a hacksaw, a soldering iron, a multimeter.
 
 Three habits that save grief:

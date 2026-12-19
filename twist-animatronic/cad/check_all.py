@@ -14,17 +14,19 @@ TOL = 0.12            # tessellation tolerance, mm (smaller than every designed 
 MIN_VOL = 2.0         # mm^3 of solid overlap that counts as a collision
 IGNORE = [('pinion', 'rack')]      # gear teeth mesh by design
 
-LEAN = {'lean_roll', 'body', 'nod', 'neck_top', 'head', 'jaw'}
+LEAN = {'turn', 'lean_roll', 'body', 'nod', 'neck_top', 'head', 'jaw'}   # everything the body twist carries
 def group(link):
     if link in LEAN: return 'L'
     if link.endswith('_r'): return 'R'
     if link.endswith('_l'): return 'Lf'
-    return 'F'                     # base and turntable: fixed relative to each other
+    return 'F'                     # fixed plate: arm posts, twist servo, ESP32, speaker
 
 # software ranges (from esp32/config.json) sampled at the ends and the middle
 HEAD = [(0, 0, 0, 0), (80, 25, 28, 40), (-80, -25, -28, 40), (80, -25, -28, -3), (-80, 25, 28, -3),
         (0, 25, -28, 40), (0, -25, 28, 40), (40, 0, 28, 20), (-40, 0, -28, 20)]
 LEANS = [(r, p) for r in (-22, -11, 0, 11, 22) for p in (-22, -11, 0, 11, 22)]
+YAWS = (-48, -24, 0, 24, 48)
+YAWS_WITH_ARMS = (-48, 0, 48)
 ARMS = [(pa, ti, ex) for pa in (-80, -40, 0, 40, 80) for ti in (-48, -24, 0, 24, 48) for ex in (-40, 25, 90)]
 
 def mat(loc):
@@ -56,18 +58,19 @@ LINK = {n: rest[n][3] for n in names}
 print('items', len(names), {g: sum(1 for n in names if G[n] == g) for g in set(G.values())})
 
 lean_cfg = {}
-for (r, p) in LEANS:
-    for h in HEAD:
-        pose = dict(lean_roll=r, lean_pitch=p, head_yaw=h[0], head_roll=h[1], head_pitch=h[2], jaw=h[3])
-        cap = capture(pose)
-        lean_cfg[(r, p) + h] = {n: cap[n] for n in names if G[n] == 'L'}
+for y in YAWS:
+    for (r, p) in LEANS:
+        for h in HEAD:
+            pose = dict(yaw=y, lean_roll=r, lean_pitch=p, head_yaw=h[0], head_roll=h[1], head_pitch=h[2], jaw=h[3])
+            cap = capture(pose)
+            lean_cfg[(y, r, p) + h] = {n: cap[n] for n in names if G[n] == 'L'}
 arm_cfg = {'R': {}, 'Lf': {}}
 for a in ARMS:
     for side, g in (('r', 'R'), ('l', 'Lf')):
         cap = capture({'pan_' + side: a[0], 'tilt_' + side: a[1], 'ext_' + side: a[2]})
         arm_cfg[g][a] = {n: cap[n] for n in names if G[n] == g}
 fixed = {n: rest[n] for n in names if G[n] == 'F'}
-print('poses captured in %.0f s: %d lean/head, %d per arm' % (time.time() - t0, len(lean_cfg), len(ARMS)))
+print('poses captured in %.0f s: %d twist/lean/head, %d per arm' % (time.time() - t0, len(lean_cfg), len(ARMS)))
 
 mgr = trimesh.collision.CollisionManager()
 for n in names:
@@ -123,7 +126,7 @@ for k, cfg in lean_cfg.items():
 for g in ('R', 'Lf'):
     for ka, acfg in arm_cfg[g].items():
         for kl, lcfg in lean_cfg.items():
-            if kl[2:] not in (HEAD[0], HEAD[1], HEAD[2], HEAD[5], HEAD[6]):
+            if kl[3:] not in (HEAD[0], HEAD[1], HEAD[2], HEAD[5], HEAD[6]) or kl[0] not in YAWS_WITH_ARMS:
                 continue
             c = dict(lcfg); c.update(acfg)
             run('%s arm %s + lean/head %s' % (g, ka, kl), c); checks += 1
@@ -139,4 +142,4 @@ if not hits:
     print('NO COLLISIONS')
 for pair, where in sorted(hits.items(), key=lambda kv: -len(kv[1])):
     print('%-22s x %-22s %5d poses, e.g. %s (%.0f mm3)' % (pair[0], pair[1], len(where), where[0][0], where[0][1]))
-json.dump({'%s|%s' % k: v[:20] for k, v in hits.items()}, open('/tmp/claude-0/s/493723884497/scratchpad/hits.json', 'w'), indent=1)
+json.dump({'%s|%s' % k: v[:20] for k, v in hits.items()}, open('collisions_latest.json', 'w'), indent=1)

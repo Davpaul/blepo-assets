@@ -1,5 +1,7 @@
 # Fasteners: the one list to buy
 
+> **Version 3 layout (December 2026):** parts of this page still describe version 2. See [CHANGES_v3.md](CHANGES_v3.md) for what changed, what to print and the hardware differences.
+
 This replaces the earlier lists. The servo ears now use self-tapping screws straight into the printed cages, so there are **no M4 nyloc nuts** and far fewer M4 bolts. Counts include about 15% spare. Cross-checked against the build steps.
 
 ## The short version: 3 kits and 5 extras

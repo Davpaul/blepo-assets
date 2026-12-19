@@ -1,6 +1,6 @@
 {
  "bracket_L": 3.53,
- "carriage": 5.68,
+ "carriage": 6.91,
  "drum": 0.85,
  "head_frame2": 4.46,
  "jaw_lever": 1.18,
@@ -11,8 +11,11 @@
  "neck_top": 3.12,
  "paddle": 2.25,
  "pinion": 2.63,
- "pipe_saddle": 2.7,
  "pitch_yoke": 2.71,
+ "pole_cap": 4.59,
+ "pole_pull_mount": 11.66,
+ "post_foot": 4.32,
+ "post_top": 4.63,
  "pull_unit": 5.98,
  "rack": 2.66,
  "rack_guide": 1.5,
@@ -22,6 +25,8 @@
  "slide_stage": 5.18,
  "speaker_mount": 2.4,
  "tilt_yoke": 3.18,
- "tripod_base": 10.41,
- "yaw_hub": 1.46
+ "tripod_foot": 5.4,
+ "twist_pulley_servo": 0.72,
+ "twist_pulley_turn": 4.93,
+ "twist_servo_mount": 3.67
 }

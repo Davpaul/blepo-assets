@@ -19,7 +19,9 @@ Written from the user's earlier chats. Update it when something changes. Anythin
 ## The project
 
 - Twist is a hand puppet. The rig replaces the hand and goes in through the hole in his back. Puppet measurements are unknown (head width and depth, neck opening, back-hole size and height).
-- Current design is version 2 (cable-driven head, 13 servo axes). Version 1 is at commit `ba3692b`.
+- Current design is version 3 (see `docs/CHANGES_v3.md`): lean on a pole, entry pipe at 30 deg with a counterweight, arms on a fixed plate, body twist turns only a beam via a GT2 belt (40T:72T), pull units clamped on the pole. Version 2 docs (BUILD, manual PDF, SHOPPING, FASTENERS, WIRING) are not updated yet. Version 1 is at commit `ba3692b`.
+- The user has a 10 m reel of 6 mm GT2 PU steel-core belt (keep belt use short), a bearing for under the pole end (type unknown, holder not drawn), and plans 25 mm PVC electrical conduit for the pipes.
+- The user likes to see renders before tests are run; run the long collision sweep only once a layout is agreed.
 - User wants it cheap: scrap motors and parts welcome (noise is fine), timber and pipe over printing, and printed replacements for cheap hardware (M5 washers, knobs, standoffs, sheath clips, GT2 pulleys). No speaker mount in the small-parts set.
 - Scrap source being considered: a lot of three stage moving heads (two Equinox Fusion 100 Spot style, one Chauvet Intimidator), a Chauvet Funfetti Shot and an ADJ Entour Faze fog machine for about 60 to 80 pounds. Unknown whether it was bought, whether it works, and what motors are inside. Ask for motor photos and labels (size, shaft, wire count) before designing a stepper version.
 - What the user actually has (Dec 2026): 10 MG996R, one 25 kg servo, an ESP32-DevKitC-32 (ESP-WROOM-32, CH340C, classic ESP32 with 16 PWM channels), and a 2-wire DC motor from a desk printer (so not a stepper). No A4988. That covers 11 of the 13 axes: the 25 kg servo on lean_pitch, MG996R on the rest, with lean_roll and ext_r missing. Firmware for that is in `esp32/`. A lean_roll lock spacer is not drawn yet.

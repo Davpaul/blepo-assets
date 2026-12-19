@@ -1,5 +1,7 @@
 # Wiring
 
+> **Version 3 layout (December 2026):** parts of this page still describe version 2. See [CHANGES_v3.md](CHANGES_v3.md) for what changed, what to print and the hardware differences.
+
 ![block diagram](img/wiring.svg)
 
 ## Power

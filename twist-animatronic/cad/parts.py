@@ -696,12 +696,22 @@ def gt2_r(teeth):
     return teeth * 2.0 / (2 * math.pi)     # pitch radius
 
 
+def gt2_ring(teeth, z0, h):
+    """GT2 toothed section: outside diameter = pitch diameter - 0.762, with round tooth grooves
+    (same profile as gt2_pulley_20t in print/scad/small_parts.scad: test one on your belt first)."""
+    ro = gt2_r(teeth) - 0.381
+    s = cylz(ro, z0, z0 + h)
+    pts = [((ro + 0.05) * math.cos(2 * math.pi * i / teeth), (ro + 0.05) * math.sin(2 * math.pi * i / teeth))
+           for i in range(teeth)]
+    g = WP().pushPoints(pts).circle(0.725).extrude(h + 0.02).translate((0, 0, z0 - 0.01))
+    return s.cut(g)
+
+
 def twist_pulley_servo():
-    """40T GT2 pulley on a 25T disc horn (horn pocket underneath). 6 mm belt between two flanges.
-    Model shows a plain pitch cylinder; teeth to be cut like gt2_pulley_20t in small_parts.scad."""
+    """40T GT2 pulley on a 25T disc horn (screws through the horn slots). 6 mm belt between two flanges."""
     rp = gt2_r(GT2_SMALL)
     s = cylz(rp + 2.5, 0, 1.5)
-    s = s.union(cylz(rp - 0.38, 1.5, 1.5 + BELT_W + 1))
+    s = s.union(gt2_ring(GT2_SMALL, 1.5, BELT_W + 1))
     s = s.union(cylz(rp + 2.5, 2.5 + BELT_W, 4 + BELT_W))
     return s.cut(horn_cut(4 + BELT_W, rot=45))
 
@@ -715,8 +725,10 @@ def twist_pulley_turn():
     rp = gt2_r(GT2_BIG)
     h0 = TWIST_HUB_H
     s = cylz(36, 0, 4).union(cylz(14, 4, h0))
+    cone_h = rp + 2.5 - 14                                               # 45 deg, prints without supports
+    s = s.union(WP().workplane(offset=h0 - cone_h).circle(14).workplane(offset=cone_h).circle(rp + 2.5).loft())
     s = s.union(cylz(rp + 2.5, h0, h0 + 1.5))
-    s = s.union(cylz(rp - 0.38, h0 + 1.5, h0 + 2.5 + BELT_W))
+    s = s.union(gt2_ring(GT2_BIG, h0 + 1.5, BELT_W + 1))
     s = s.union(cylz(rp + 2.5, h0 + 2.5 + BELT_W, h0 + 4 + BELT_W))
     s = s.cut(cylz(4.2, -1, h0 + 10))                                    # M8 pivot bolt
     s = s.cut(cylz(7.5, h0 + 1.5, h0 + 10))                              # bolt head + washer, from the top
@@ -762,7 +774,7 @@ PPM_DIRS = {'nod': (-1.0, 0.0), 'tilt': (1.0, 0.0), 'jaw': (0.0, -1.0)}
 
 
 def ppm_pad_r(d):
-    return ring_ro(d) + 5.0
+    return ring_ro(d) + 3.0
 
 
 def pole_pull_mount(d):
@@ -772,14 +784,19 @@ def pole_pull_mount(d):
     s = cylz(ro, 0, H)
     for nx, ny in PPM_DIRS.values():
         if nx:
-            s = s.union(box(min(nx * (ro - 3), nx * rp), max(nx * (ro - 3), nx * rp), -26, 26, 0, H))
+            s = s.union(box(min(nx * (ro - 3), nx * rp), max(nx * (ro - 3), nx * rp), -24, 24, 0, H))
         else:
-            s = s.union(box(-26, 26, min(ny * (ro - 3), ny * rp), max(ny * (ro - 3), ny * rp), 0, H))
+            s = s.union(box(-24, 24, min(ny * (ro - 3), ny * rp), max(ny * (ro - 3), ny * rp), 0, H))
     s = s.union(box(-9, 9, ro - 2, ro + 14, 0, H))
     s = s.cut(cylz(d / 2 + 0.2, -1, H + 1))
     s = s.cut(box(-1, 1, d / 2 - 2, ro + 15, -1, H + 1))
     for z in (18, H - 18):
         s = s.cut(cyl('x', 2.7, -10, 10, (0, ro + 7, z)))
+    for nx, ny in PPM_DIRS.values():                 # windows between the screw holes save plastic and time
+        if nx:
+            s = s.cut(box(min(nx * (ro + 0.8), nx * (rp + 1)), max(nx * (ro + 0.8), nx * (rp + 1)), -16.5, 16.5, 16, 70))
+        else:
+            s = s.cut(box(-16.5, 16.5, min(ny * (ro + 0.8), ny * (rp + 1)), max(ny * (ro + 0.8), ny * (rp + 1)), 16, 70))
     for nx, ny in PPM_DIRS.values():
         for hx in (-20, 46):                       # pull_unit screw holes (its local x runs up the pole)
             for t in (-20, 20):

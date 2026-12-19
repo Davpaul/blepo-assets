@@ -11,11 +11,11 @@
     "yaw": {
       "center_us": 1500,
       "range_deg": 180,
-      "min": -80,
-      "max": 80,
+      "min": -48,
+      "max": 48,
       "speed": 120,
       "invert": false,
-      "gear": 1.0,
+      "gear": 1.8,
       "pin": 13
     },
     "lean_roll": {
@@ -101,7 +101,7 @@
     "ext_l": {
       "center_us": 1500,
       "range_deg": 180,
-      "min": -70,
+      "min": -40,
       "max": 90,
       "speed": 300,
       "invert": false,
@@ -131,7 +131,7 @@
     "ext_r": {
       "center_us": 1500,
       "range_deg": 180,
-      "min": -70,
+      "min": -40,
       "max": 90,
       "speed": 300,
       "invert": false,

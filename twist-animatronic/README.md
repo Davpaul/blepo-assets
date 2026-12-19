@@ -1,5 +1,7 @@
 # Twist animatronic core
 
+> **Version 3 layout (December 2026):** parts of this page still describe version 2. See [CHANGES_v3.md](docs/CHANGES_v3.md) for what changed, what to print and the hardware differences.
+
 A removable, tripod-mounted mechanism that does what a puppeteer's hands do: twists and leans the body, turns, tilts and nods the head, works the mouth in time with speech, and aims and extends both arm rods. It goes in through the hole in the puppet's back and comes out again without modifying him.
 
 ![overview](docs/img/overview.png)

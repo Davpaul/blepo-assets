@@ -100,5 +100,5 @@ if not a.only:
           "Every plate is under 12 hours.\n\n| Plate | Time | PETG | Parts |\n|---|---|---|---|\n" % a.pipe)
     for p in summary:
         md += "| `%s.gcode` | %s | %.0f g | %s |\n" % (p['plate'], p['time'], p['grams'], ', '.join('%s x%d' % kv for kv in p['parts'].items()))
-    md += "\n**Total: %d plates, about %.0f hours, about %.1f kg of PETG.**\n\nSupports (bed only) are generated where needed. `roll_yoke` and `slide_stage` need real ones.\n" % (len(summary), H, G / 1000)
+    md += "\n**Total: %d plates, about %.0f hours, about %.1f kg of PETG.**\n\nSupports (bed only) are generated where needed. `roll_yoke`, `slide_stage`, `post_top` and `carriage` need real ones. Print plate 16 first: it has the small GT2 pulley to test on your belt.\n" % (len(summary), H, G / 1000)
     open(os.path.join(HERE, 'gcode', 'PLATES.md'), 'w').write(md)

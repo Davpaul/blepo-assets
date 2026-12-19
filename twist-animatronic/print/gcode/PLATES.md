@@ -8,21 +8,23 @@ Every plate is under 12 hours.
 
 | Plate | Time | PETG | Parts |
 |---|---|---|---|
-| `plate_01.gcode` | 9h 40m 57s | 106 g | tripod_base x1 |
-| `plate_02.gcode` | 11h 5m 18s | 114 g | pull_unit x2 |
-| `plate_03.gcode` | 10h 41m 16s | 117 g | pull_unit x1, carriage x1 |
-| `plate_04.gcode` | 9h 31m 16s | 103 g | slide_stage x2 |
-| `plate_05.gcode` | 8h 49m 7s | 92 g | roll_yoke x1, head_frame2 x1 |
-| `plate_06.gcode` | 7h 47m 5s | 81 g | neck_fork x1, knuckle x1 |
-| `plate_07.gcode` | 7h 8m 27s | 90 g | knuckle x2 |
-| `plate_08.gcode` | 7h 8m 27s | 90 g | knuckle x2 |
-| `plate_09.gcode` | 10h 51m 20s | 127 g | knuckle x2, servo_base x1 |
-| `plate_10.gcode` | 10h 23m 1s | 103 g | servo_base x1, bracket_L x2 |
-| `plate_11.gcode` | 9h 17m 17s | 88 g | bracket_L x1, tilt_yoke x2 |
-| `plate_12.gcode` | 10h 20m 30s | 104 g | neck_top x1, pitch_yoke x1, pipe_saddle x2 |
-| `plate_13.gcode` | 9h 59m 53s | 108 g | rack x2, pinion x2 |
-| `plate_14.gcode` | 10h 45m 52s | 101 g | speaker_mount x1, paddle x2, rack_guide x2, yaw_hub x1 |
+| `plate_01.gcode` | 11h 39m 21s | 124 g | pole_pull_mount x1 |
+| `plate_02.gcode` | 6h 54m 53s | 78 g | carriage x1 |
+| `plate_03.gcode` | 11h 5m 18s | 114 g | pull_unit x2 |
+| `plate_04.gcode` | 10h 54m 35s | 113 g | pull_unit x1, tripod_foot x1 |
+| `plate_05.gcode` | 9h 31m 8s | 103 g | slide_stage x2 |
+| `plate_06.gcode` | 9h 43m 42s | 96 g | roll_yoke x1, twist_pulley_turn x1 |
+| `plate_07.gcode` | 9h 16m 51s | 113 g | post_top x2 |
+| `plate_08.gcode` | 8h 44m 3s | 98 g | pole_cap x1, head_frame2 x1 |
+| `plate_09.gcode` | 8h 30m 29s | 84 g | neck_fork x1, post_foot x1 |
+| `plate_10.gcode` | 8h 40m 12s | 97 g | post_foot x2 |
+| `plate_11.gcode` | 11h 2m 47s | 114 g | servo_base x2, twist_servo_mount x1 |
+| `plate_12.gcode` | 10h 3m 1s | 98 g | bracket_L x3 |
+| `plate_13.gcode` | 8h 59m 49s | 76 g | tilt_yoke x2, neck_top x1 |
+| `plate_14.gcode` | 10h 2m 17s | 103 g | pitch_yoke x1, rack x2, pinion x1 |
+| `plate_15.gcode` | 10h 32m 37s | 100 g | pinion x1, speaker_mount x1, paddle x2, rack_guide x1 |
+| `plate_16.gcode` | 2h 5m 22s | 19 g | rack_guide x1, twist_pulley_servo x1 |
 
-**Total: 14 plates, about 133 hours, about 1.4 kg of PETG.**
+**Total: 16 plates, about 148 hours, about 1.5 kg of PETG.**
 
-Supports (bed only) are generated where needed. `roll_yoke` and `slide_stage` need real ones.
+Supports (bed only) are generated where needed. `roll_yoke`, `slide_stage`, `post_top` and `carriage` need real ones. Print plate 16 first: it has the small GT2 pulley to test on your belt.

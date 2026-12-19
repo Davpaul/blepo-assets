@@ -1,5 +1,7 @@
 # Printing
 
+> **Version 3 layout (December 2026):** parts of this page still describe version 2. See [CHANGES_v3.md](CHANGES_v3.md) for what changed, what to print and the hardware differences.
+
 ![all printed parts](img/printed_parts.png)
 
 Every STL in `print/stl/` is already turned the right way up for printing. Drop it on the bed and slice.

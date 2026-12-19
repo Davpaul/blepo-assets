@@ -2,15 +2,25 @@
  {
   "plate": "plate_01",
   "parts": {
-   "tripod_base": 1
+   "pole_pull_mount": 1
   },
-  "time": "9h 40m 57s",
-  "grams": 105.91,
-  "support_pct": 4.0,
-  "mb": 8.2
+  "time": "11h 39m 21s",
+  "grams": 124.17,
+  "support_pct": 0.0,
+  "mb": 16.7
  },
  {
   "plate": "plate_02",
+  "parts": {
+   "carriage": 1
+  },
+  "time": "6h 54m 53s",
+  "grams": 77.81,
+  "support_pct": 5.9,
+  "mb": 10.1
+ },
+ {
+  "plate": "plate_03",
   "parts": {
    "pull_unit": 2
   },
@@ -20,135 +30,145 @@
   "mb": 6.9
  },
  {
-  "plate": "plate_03",
+  "plate": "plate_04",
   "parts": {
    "pull_unit": 1,
-   "carriage": 1
+   "tripod_foot": 1
   },
-  "time": "10h 41m 16s",
-  "grams": 116.61,
-  "support_pct": 0.0,
-  "mb": 7.8
+  "time": "10h 54m 35s",
+  "grams": 112.68,
+  "support_pct": 0.7,
+  "mb": 10.0
  },
  {
-  "plate": "plate_04",
+  "plate": "plate_05",
   "parts": {
    "slide_stage": 2
   },
-  "time": "9h 31m 16s",
+  "time": "9h 31m 8s",
   "grams": 103.06,
   "support_pct": 7.9,
   "mb": 6.9
  },
  {
-  "plate": "plate_05",
-  "parts": {
-   "roll_yoke": 1,
-   "head_frame2": 1
-  },
-  "time": "8h 49m 7s",
-  "grams": 92.33,
-  "support_pct": 6.7,
-  "mb": 6.5
- },
- {
   "plate": "plate_06",
   "parts": {
-   "neck_fork": 1,
-   "knuckle": 1
+   "roll_yoke": 1,
+   "twist_pulley_turn": 1
   },
-  "time": "7h 47m 5s",
-  "grams": 80.82,
-  "support_pct": 2.7,
-  "mb": 9.9
+  "time": "9h 43m 42s",
+  "grams": 96.01,
+  "support_pct": 5.3,
+  "mb": 10.3
  },
  {
   "plate": "plate_07",
   "parts": {
-   "knuckle": 2
+   "post_top": 2
   },
-  "time": "7h 8m 27s",
-  "grams": 90.28,
-  "support_pct": 3.6,
-  "mb": 11.1
+  "time": "9h 16m 51s",
+  "grams": 113.42,
+  "support_pct": 11.0,
+  "mb": 12.7
  },
  {
   "plate": "plate_08",
   "parts": {
-   "knuckle": 2
+   "pole_cap": 1,
+   "head_frame2": 1
   },
-  "time": "7h 8m 27s",
-  "grams": 90.28,
-  "support_pct": 3.6,
-  "mb": 11.1
+  "time": "8h 44m 3s",
+  "grams": 98.49,
+  "support_pct": 1.8,
+  "mb": 9.2
  },
  {
   "plate": "plate_09",
   "parts": {
-   "knuckle": 2,
-   "servo_base": 1
+   "neck_fork": 1,
+   "post_foot": 1
   },
-  "time": "10h 51m 20s",
-  "grams": 127.4,
-  "support_pct": 2.6,
-  "mb": 14.6
+  "time": "8h 30m 29s",
+  "grams": 83.84,
+  "support_pct": 0.7,
+  "mb": 9.4
  },
  {
   "plate": "plate_10",
   "parts": {
-   "servo_base": 1,
-   "bracket_L": 2
+   "post_foot": 2
   },
-  "time": "10h 23m 1s",
-  "grams": 102.62,
-  "support_pct": 0.0,
-  "mb": 9.5
+  "time": "8h 40m 12s",
+  "grams": 97.15,
+  "support_pct": 0.4,
+  "mb": 10.4
  },
  {
   "plate": "plate_11",
   "parts": {
-   "bracket_L": 1,
-   "tilt_yoke": 2
+   "servo_base": 2,
+   "twist_servo_mount": 1
   },
-  "time": "9h 17m 17s",
-  "grams": 87.56,
+  "time": "11h 2m 47s",
+  "grams": 113.97,
   "support_pct": 0.0,
-  "mb": 7.0
+  "mb": 9.4
  },
  {
   "plate": "plate_12",
   "parts": {
-   "neck_top": 1,
-   "pitch_yoke": 1,
-   "pipe_saddle": 2
+   "bracket_L": 3
   },
-  "time": "10h 20m 30s",
-  "grams": 104.33,
-  "support_pct": 1.6,
-  "mb": 11.3
+  "time": "10h 3m 1s",
+  "grams": 98.18,
+  "support_pct": 0.0,
+  "mb": 8.9
  },
  {
   "plate": "plate_13",
   "parts": {
-   "rack": 2,
-   "pinion": 2
+   "tilt_yoke": 2,
+   "neck_top": 1
   },
-  "time": "9h 59m 53s",
-  "grams": 107.62,
-  "support_pct": 0.3,
-  "mb": 16.1
+  "time": "8h 59m 49s",
+  "grams": 76.46,
+  "support_pct": 1.0,
+  "mb": 7.5
  },
  {
   "plate": "plate_14",
   "parts": {
+   "pitch_yoke": 1,
+   "rack": 2,
+   "pinion": 1
+  },
+  "time": "10h 2m 17s",
+  "grams": 103.21,
+  "support_pct": 0.3,
+  "mb": 13.8
+ },
+ {
+  "plate": "plate_15",
+  "parts": {
+   "pinion": 1,
    "speaker_mount": 1,
    "paddle": 2,
-   "rack_guide": 2,
-   "yaw_hub": 1
+   "rack_guide": 1
   },
-  "time": "10h 45m 52s",
-  "grams": 100.76,
+  "time": "10h 32m 37s",
+  "grams": 100.19,
   "support_pct": 0.0,
-  "mb": 10.5
+  "mb": 10.7
+ },
+ {
+  "plate": "plate_16",
+  "parts": {
+   "rack_guide": 1,
+   "twist_pulley_servo": 1
+  },
+  "time": "2h 5m 22s",
+  "grams": 19.4,
+  "support_pct": 0.0,
+  "mb": 3.4
  }
 ]
