@@ -214,4 +214,16 @@ console.log('paper items: ' + SR.paperItems.length + ', types: ' + SR.types.leng
   cases.forEach(([q, plan]) => { if (!SR.plan.judge(q, plan).ok) { bad++; console.log('FAIL readable numbers: refused', SR.plan.text(plan), 'for', q.text.slice(0, 50)); } });
   console.log('readable numbers: percentages, times, pence and words count in every type; bare answers still refused');
 }
+/* hangar: the original parts stay open to buy; the showroom parts unlock at milestones first */
+{
+  require('../assets/sr-ship.js'); require('../assets/sr-hangar.js');
+  const HG = SR.hangar, S = { game: { credits: 99999, lessons: 0 }, mastery: {}, stats: {} };
+  const old = HG.buy(S, 'frame', 'dart'), early = HG.buy(S, 'frame', 'manta');
+  S.game.lessons = 15; const late = HG.buy(S, 'frame', 'manta');
+  const lk = HG.lock({ game: { lessons: 3 }, mastery: {}, stats: {} }, 'frame', 'manta');
+  if (!old || early || !late) { bad++; console.log('FAIL hangar locks: original', old, 'locked bought early', early, 'after milestone', late); }
+  if (lk.have !== 3 || lk.need !== 15 || !/15 lessons/.test(lk.text)) { bad++; console.log('FAIL hangar lock text', JSON.stringify(lk)); }
+  const legacy = SR.ship.CATS.reduce((n, c) => n + c.items.filter(i => !i[3]).length, 0), show = SR.ship.CATS.reduce((n, c) => n + c.items.filter(i => i[3]).length, 0);
+  console.log('hangar: ' + legacy + ' original parts open, ' + show + ' showroom parts behind milestones');
+}
 process.exit(bad ? 1 : 0);

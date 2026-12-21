@@ -259,6 +259,7 @@
       if (w.days.length >= 3) {
         delete S.game.weak[tid];
         S.game.weakDone = (S.game.weakDone || []).concat([{ tid: tid, title: w.title, at: Date.now() }]).slice(-40);
+        S.game.weakCleared = Math.max(S.game.weakCleared || 0, S.game.weakDone.length - 1) + 1;
         return 'cleared';
       }
       return 'day';
@@ -586,7 +587,7 @@
           done.length ? h('p', { class: 'sr-label' }, 'Cleared') : null,
           done.map(function (d) { return h('p', { class: 'sr-sub' }, '✓ ' + d.title); })));
       }, weak.length ? 'hot' : ''),
-      SR.hangar ? tile('Hangar', String(g.credits || 0), 'credits', openHangar, 'sr-hangtile') : null,
+      SR.hangar ? hangarTile() : null,
       tile('Space fact', String(Math.round((g.n || 0) / SR.game.PER * 100)), '%', factSheet),
       tile('Difficulty', 'Tier ' + tp.tier, '', function (el) {
         var tiers = [1, 2, 3, 4, 5].map(function (t) {
@@ -1339,6 +1340,23 @@
     });
     return card;
   }
+  /* the hangar tile tells him what is new and what is next, so there is always a reason to look */
+  function hangarTile() {
+    var el = tile('Hangar', String(S.game.credits || 0), 'credits', openHangar, 'sr-hangtile'), HG = SR.hangar;
+    var fresh = HG.fresh ? HG.fresh(S).length : 0, nx = HG.next ? HG.next(S) : null;
+    if (fresh) el.appendChild(h('span', { class: 'sr-hnext sr-hfresh' }, h('b', null, fresh + ' new'), ' to see'));
+    else if (nx) el.appendChild(h('span', { class: 'sr-hnext' }, 'Next: ' + nx.name + ' · ' + nx.lock.have + '/' + nx.lock.need));
+    return el;
+  }
+  /* parts that have unlocked since the last lesson, said once on the summary */
+  function hangarNews() {
+    var HG = SR.hangar; if (!HG || !HG.fresh) return null;
+    var told = S.game.htold || [], now = HG.fresh(S).filter(function (k) { return told.indexOf(k) < 0; });
+    if (!now.length) { var nx = HG.next ? HG.next(S) : null; return nx ? h('p', { class: 'sr-sub' }, 'Next in the hangar: ' + nx.name + '. ' + nx.lock.text + ' (' + nx.lock.have + ' of ' + nx.lock.need + ').') : null; }
+    S.game.htold = told.concat(now).slice(-80);
+    var names = now.map(HG.nameOf);
+    return h('p', { class: 'sr-ok' }, 'Unlocked in the hangar: ' + (names.length > 3 ? names.slice(0, 3).join(', ') + ' and ' + (names.length - 3) + ' more' : names.join(', ')) + '.');
+  }
   function openHangar() {
     if (!SR.hangar) return;
     clearInterval(timer);
@@ -1366,7 +1384,7 @@
         S.help.length ? h('p', { class: 'sr-hint' }, S.help.length + ' saved for a grown-up. Go through ' + (S.help.length === 1 ? 'it' : 'them') + ' before the next lesson.') : null,
         okToday >= goal ? h('p', { class: 'sr-ok' }, 'Daily goal met.') : h('p', { class: 'sr-sub' }, (goal - okToday) + ' more right answers for today’s goal.'),
         h('p', null, sess.pix + ' right answer' + (sess.pix === 1 ? '' : 's') + ' added to the space fact.' + (complete ? ' A fact is complete. See it on the home screen.' : '')),
-        moneyLine()),
+        moneyLine(), hangarNews()),
       ups.length ? h('section', { class: 'sr-card' }, h('p', { class: 'sr-label' }, 'Moving up'), ups.map(function (c) { return h('p', null, c.title + (c.change === 'master' ? ': secure at the top stage' : ': now at ' + SR.STAGES[c.stage])); })) : null,
       downs.length ? h('section', { class: 'sr-card' }, h('p', { class: 'sr-label' }, 'Needs another go'), downs.map(function (c) { return h('p', null, c.title + ': back to ' + SR.STAGES[c.stage]); })) : null,
       h('section', { class: 'sr-card' }, h('p', { class: 'sr-label' }, 'Questions'),
@@ -1393,6 +1411,9 @@
     ['open', 'weak', 'grad', 'msnSeen'].forEach(function (k) { if (!g[k] || Array.isArray(g[k])) g[k] = {}; });
     g.teach = Array.isArray(g.teach) ? g.teach : [];
     delete g.stuck;
+    /* lifetime counts for the hangar's milestones */
+    g.bestStreak = Math.max(g.bestStreak || 0, (S.stats && S.stats.streak) || 0);
+    g.weakCleared = Math.max(g.weakCleared || 0, (g.weakDone || []).length);
     S.settings.grads = g.grad;
     if (SR.ship && SR.ship.setLook) SR.ship.setLook(g.ship);
   }

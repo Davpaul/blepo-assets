@@ -133,6 +133,8 @@
       var got = F.credits(res);
       sim.runs++; if (res.score > sim.best) sim.best = res.score;
       if (res.win && sim.level < 8) sim.level++;
+      sim.top = Math.max(sim.top || 0, sim.level);
+      if (res.boss && res.nemesis) S.game.nemDown = (S.game.nemDown || 0) + 1;
       S.game.sim = sim; S.game.credits = (S.game.credits || 0) + got; S.game.creditsEarned = (S.game.creditsEarned || 0) + got;
       env.save();
       if (env.debug) SR.mission._sim = { res: res, credits: got };
@@ -321,6 +323,7 @@
         if (fails) note.textContent = 'Attempt ' + (fails + 1) + '. +' + Math.min(2, fails) + ' shield from Wren' + (fails >= 3 ? '. Assist is on: slower rocks.' : '.');
         var inst = SR.flight.run(host, cfg, function (res) {
           inst.stop();
+          if (res.boss && res.nemesis) env.S.game.nemDown = (env.S.game.nemDown || 0) + 1;
           if (res.win) next(); else { ms.fails[sc.id] = fails + 1; launch(); }
         });
         cur.stop = inst.stop; if (env.debug) SR.mission._cur.flight = inst;
