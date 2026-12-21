@@ -36,13 +36,28 @@
     if (last < text.length) out.push({ text: text.slice(last) });
     return out;
   };
+  /* Every number he can read in the question counts as his to type, not only the value a tap gives.
+     A tap on 1/4 gives 0.25, on 20% gives 0.2, on 07:45 gives minutes since midnight, but he may fairly
+     work with the 1 and the 4, the 20, or the 7 and the 45. Words count too: "two", "double", "a quarter".
+     Typing the bare answer is still caught by judge, which refuses a plan whose numbers are only the answer, 0 and 1. */
+  var WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
+    twenty: 20, thirty: 30, forty: 40, fifty: 50, hundred: 100, thousand: 1000, million: 1000000,
+    half: 2, halves: 2, halve: 2, third: 3, thirds: 3, quarter: 4, quarters: 4, fifth: 5, fifths: 5, sixth: 6, sixths: 6,
+    eighth: 8, eighths: 8, tenth: 10, tenths: 10, hundredth: 100, hundredths: 100,
+    twice: 2, double: 2, doubled: 2, triple: 3, treble: 3, dozen: 12 };
+  function readable(t, vs) {
+    var n = t.num, raw = String(n.s).replace(/^£/, '').replace(/,/g, '');
+    vs.push(n.v);
+    if (n.frac) raw.split('/').forEach(function (p) { var v = parseFloat(p); if (isFinite(v)) vs.push(v); });
+    if (n.pct) { var pv = parseFloat(raw); if (isFinite(pv)) vs.push(pv); }
+    if (n.time) { var hm = /(\d{1,2}):(\d{2})/.exec(raw); if (hm) { vs.push(+hm[1], +hm[2]); if (/p/i.test(raw) && +hm[1] < 12) vs.push(+hm[1] + 12); } }
+    if (/^£/.test(String(n.s)) && /\./.test(raw)) vs.push(Math.round(n.v * 100));
+  }
+  function words(text, vs) { (String(text).toLowerCase().match(/[a-z]+/g) || []).forEach(function (w) { if (WORDS[w]) vs.push(WORDS[w]); }); }
   P.questionNumbers = function (q) {
     var vs = [];
-    /* a fraction in the question is tapped as one number, but its top and bottom are question numbers too: 1/4 = ?/16 is fairly worked as 16 ÷ 4 */
-    String(q.text).split('\n').forEach(function (l) { P.tokenise(l).forEach(function (t) {
-      if (!t.num) return; vs.push(t.num.v);
-      if (t.num.frac) String(t.num.s).replace(/^£/, '').split('/').forEach(function (p) { var v = parseFloat(p.replace(/,/g, '')); if (isFinite(v)) vs.push(v); });
-    }); });
+    String(q.text).split('\n').forEach(function (l) { P.tokenise(l).forEach(function (t) { if (t.num) readable(t, vs); }); });
+    words(q.text, vs);
     return vs.concat(P.dataNumbers(q));
   };
   /* numbers he reads off a table or chart: he types these on the keys, and they count as from the question */
@@ -51,7 +66,7 @@
     function walk(x) {
       if (x == null) return;
       if (typeof x === 'number') { if (isFinite(x)) vs.push(x); return; }
-      if (typeof x === 'string') { P.tokenise(x).forEach(function (t) { if (t.num) vs.push(t.num.v); }); return; }
+      if (typeof x === 'string') { P.tokenise(x).forEach(function (t) { if (t.num) readable(t, vs); }); return; }
       if (Array.isArray(x)) return x.forEach(walk);
       if (typeof x === 'object') Object.keys(x).forEach(function (k) { if (k !== 'max' && k !== 'step' && k !== 'scale') walk(x[k]); });
     }

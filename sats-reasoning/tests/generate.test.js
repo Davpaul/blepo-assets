@@ -188,4 +188,30 @@ console.log('paper items: ' + SR.paperItems.length + ', types: ' + SR.types.leng
   if (bare.problem !== 'answer') { bad++; console.log('FAIL fraction parts: 4 × 1 alone should still count as typing the answer'); }
   console.log('fraction parts: 16 ÷ 4 accepted, 4 × 1 alone refused');
 }
+/* every number he can read counts as his: percentages, clock times, pence and number words, in every type */
+{
+  const close = (a, b) => Math.abs(a - b) < 1e-9, WORDS = { half: 2, third: 3, quarter: 4, two: 2, three: 3, four: 4, five: 5, double: 2, twice: 2, dozen: 12 };
+  const n = (v) => ({ k: 'n', v, s: String(v), src: 'k' }), op = (v) => ({ k: 'op', v });
+  let unseen = 0, typed = 0, eg = '';
+  for (const t of SR.templates) {
+    if (t.paper === 'arith' || t.paper === 'spot') continue;
+    for (let seed = 1; seed <= 40; seed++) {
+      let q; try { q = SR.makeQuestion(t, seed); } catch (e) { continue; }
+      if (!q || q.kind === 'spot' || typeof q.answer !== 'number') continue;
+      const qn = SR.plan.questionNumbers(q), text = String(q.text);
+      const seen = (text.match(/\d[\d,]*(\.\d+)?/g) || []).map(x => +x.replace(/,/g, '')).concat((text.toLowerCase().match(/[a-z]+/g) || []).filter(w => WORDS[w]).map(w => WORDS[w]));
+      const miss = seen.filter(v => !qn.some(x => close(x, v)));
+      if (miss.length) { unseen++; if (!eg) eg = t.id + ': ' + text.slice(0, 80) + ' | ' + miss.join(','); }
+      for (const [o, x] of [['×', 1], ['+', 0]]) { if (SR.plan.judge(q, [[n(q.answer), op(o), n(x)]]).ok) { typed++; if (!eg) eg = t.id + ' accepts the bare answer'; } }
+    }
+  }
+  if (unseen || typed) { bad++; console.log('FAIL readable numbers:', unseen, 'questions with unseen numbers,', typed, 'bare answers accepted |', eg); }
+  const cases = [
+    [{ text: 'Swimming is 20% of the pie, and 4 children chose swimming. How many children were asked?', answer: 20 }, [[n(100), op('÷'), n(20)], [{ k: 'ref' }, op('×'), n(4)]]],
+    [{ text: 'A school bag costs £100. In a sale there is 50% off. What is the sale price?', answer: 50 }, [[n(100), op('−'), n(50)]]],
+    [{ text: 'The bus leaves at 07:30 and arrives at 08:15. How many minutes is the journey?', answer: 45 }, [[n(60), op('−'), n(30)], [{ k: 'ref' }, op('+'), n(15)]]],
+    [{ text: 'Tom buys a pen for £1.45 and pays with £2. How much change in pence?', answer: 55 }, [[n(200), op('−'), n(145)]]]];
+  cases.forEach(([q, plan]) => { if (!SR.plan.judge(q, plan).ok) { bad++; console.log('FAIL readable numbers: refused', SR.plan.text(plan), 'for', q.text.slice(0, 50)); } });
+  console.log('readable numbers: percentages, times, pence and words count in every type; bare answers still refused');
+}
 process.exit(bad ? 1 : 0);
