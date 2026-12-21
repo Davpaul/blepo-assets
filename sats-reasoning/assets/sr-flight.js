@@ -84,7 +84,7 @@
   /* upgrade cards offered after each wave: pick one of three */
   F.CARDS = [
     { k: 'twin', name: 'Twin barrels', text: 'Another straight stream of fire.', max: 2 },
-    { k: 'spread', name: 'Wide spread', text: 'Angled shots either side.', max: 2 },
+    { k: 'spread', name: 'Wide spread', text: 'Angled shots either side. Level 2 fires four at full strength.', max: 2 },
     { k: 'rapid', name: 'Rapid cycle', text: 'Fire a quarter faster.', max: 3 },
     { k: 'heavy', name: 'Heavy rounds', text: 'Each shot hits harder.', max: 2 },
     { k: 'pierce', name: 'Piercing rounds', text: 'Shots go through the first thing they hit.', max: 1 },
@@ -122,7 +122,9 @@
    *  - between waves, a choice of three upgrade cards; the lesson sets the starting kit and the rerolls */
   F.run = function (host, cfg, done) {
     var h = cfg.h, kit = cfg.loadout || {}, nem = cfg.nemesis || null;
-    var assist = !!cfg.assist, slow = assist ? .72 : 1, T = cfg.tier || 1;
+    var assist = !!cfg.assist, base = assist ? .72 : 1, slow = base, T = cfg.tier || 1;
+    /* rank, as shoot-'em-ups call it: every stretch flown without a hit, the enemies fire faster and their shots fly quicker. A hit eases it back. */
+    var RANK_STEP = 7, RANK_MAX = 6;
     var waves = cfg.waves && cfg.waves.length ? cfg.waves : [{ kind: 'field', secs: cfg.seconds || 40 }];
     var bossHP = cfg.boss || (nem ? 40 + T * 14 : 0);
     var total = waves.reduce(function (a, w) { return a + w.secs; }, 0);
@@ -158,7 +160,7 @@
       st = { t: 0, shield: sh, maxShield: sh, x: W / 2, y: H - 70, tx: W / 2, ty: H - 70, inv: 0, fire: 0, miss: 0, score: 0, chips: 0,
         rocks: [], shots: [], bad: [], foes: [], ups: [], fx: [], txt: [], stars: [], beams: [], shake: 0, stop: 0, spawn: 1, sq: 1.5, boss: null, cd: 3.2,
         wave: 0, wt: 0, banner: 0, combo: 0, comboT: 0, best: 0, nova: kit.nova || 0, flash: 0, kills: 0, grazes: 0, paused: false, picks: [],
-        rerolls: kit.reroll || 0, up: { spread: kit.spread ? 1 : 0, rapid: kit.rapid ? 1 : 0 } };
+        rerolls: kit.reroll || 0, up: { spread: kit.spread ? 1 : 0, rapid: kit.rapid ? 1 : 0 }, calm: 0, rank: 0 };
       for (var i = 0; i < 46; i++) st.stars.push({ x: rnd(0, W), y: rnd(0, H), z: rnd(.3, 1) });
       showNova();
     }
@@ -188,7 +190,7 @@
     }
     function hurt() {
       if (st.inv > 0 || cfg.god || over) return;
-      st.shield--; st.inv = 1.6; st.shake = .4; st.stop = .09; st.combo = 0; st.comboT = 0; snd('hit'); explode(st.x, st.y, 2, '#ff4a3a');
+      st.calm = Math.max(0, st.calm - RANK_STEP * 2.5); st.shield--; st.inv = 1.6; st.shake = .4; st.stop = .09; st.combo = 0; st.comboT = 0; snd('hit'); explode(st.x, st.y, 2, '#ff4a3a');
       st.bad.forEach(function (b) { if (Math.hypot(b.x - st.x, b.y - st.y) < 70) b.dead = true; });   /* a little room to breathe */
       if (st.shield <= 0) end(false);
     }
@@ -205,9 +207,9 @@
     }
     function aimed(x, y, sp, spread, n, col) {
       var a0 = Math.atan2(st.y - y, st.x - x);
-      for (var i = 0; i < n; i++) { var a = a0 + (i - (n - 1) / 2) * spread; st.bad.push({ x: x, y: y, vx: Math.cos(a) * sp * slow, vy: Math.sin(a) * sp * slow, r: 4.5, c: col || '#ff6a4a' }); }
+      sp *= 1.3; for (var i = 0; i < n; i++) { var a = a0 + (i - (n - 1) / 2) * spread; st.bad.push({ x: x, y: y, vx: Math.cos(a) * sp * slow, vy: Math.sin(a) * sp * slow, r: 4.5, c: col || '#ff6a4a' }); }
     }
-    function ring(x, y, n, sp, off, col) { for (var i = 0; i < n; i++) { var a = off + i * 6.283 / n; st.bad.push({ x: x, y: y, vx: Math.cos(a) * sp * slow, vy: Math.sin(a) * sp * slow, r: 4, c: col || '#ffb03a' }); } }
+    function ring(x, y, n, sp, off, col) { sp *= 1.2; for (var i = 0; i < n; i++) { var a = off + i * 6.283 / n; st.bad.push({ x: x, y: y, vx: Math.cos(a) * sp * slow, vy: Math.sin(a) * sp * slow, r: 4, c: col || '#ffb03a' }); } }
     function killRock(r) {
       explode(r.x, r.y, r.size, '#d9a066'); snd('boom'); award(r.size * 10, r.x, r.y);
       if (r.size > 1) for (var i = 0; i < 2; i++) st.rocks.push(rock(r.x, r.y, r.size - 1, r.vx + (i ? 45 : -45) + rnd(-15, 15), Math.max(30, r.vy * .9) + rnd(0, 20)));
@@ -232,7 +234,7 @@
 
     /* the waves: each kind has its own mix, and the tier sets how hard they press */
     function spawnWave(dt) {
-      var k = wave().kind, rate = cfg.rate * (assist ? .8 : 1);
+      var k = wave().kind, rate = cfg.rate * (assist ? .8 : 1) * (1 + .06 * st.rank);
       st.spawn -= dt; st.sq -= dt;
       if (k === 'drones' && st.sq <= 0) {
         /* a squadron flies in along a curve, each drone glowing before it fires one aimed shot */
@@ -276,14 +278,14 @@
         if (f.k === 'drone' && f.path === 'drop') {
           f.y += (f.vy || 40) * slow * dt; f.x += Math.sin(f.t * 1.5) * 40 * f.side * dt; f.fire -= dt;
           if (f.fire < .45 && f.fire > 0) f.charge = 1 - f.fire / .45;
-          if (f.fire <= 0) { f.fire = 2.6 / slow; f.charge = 0; if (f.y < H - 160) aimed(f.x, f.y, 110, 0, 1); }
+          if (f.fire <= 0) { f.fire = 1.9 / slow; f.charge = 0; if (f.y < H - 160) aimed(f.x, f.y, 110, 0, 1); }
         } else if (f.k === 'drone') {
           if (f.t < 0) return;
           var u = f.t * .55 * slow; f.x = f.side < 0 ? -20 + u * (W + 40) : W + 20 - u * (W + 40); f.y = 50 + Math.sin(u * 3.1) * 90 + u * 60;
           if (u > 1.05) f.dead = true;
           f.fire -= dt;
           if (f.fire < .45 && f.fire > 0) f.charge = 1 - f.fire / .45;
-          if (f.fire <= 0) { f.fire = (T >= 4 ? 2.1 : 2.8) / slow; f.charge = 0; if (f.y > 10 && f.y < H - 160) aimed(f.x, f.y, 105 + T * 8, 0, 1); }
+          if (f.fire <= 0) { f.fire = (T >= 4 ? 1.6 : 2.1) / slow; f.charge = 0; if (f.y > 10 && f.y < H - 160) aimed(f.x, f.y, 105 + T * 8, 0, 1); }
         } else if (f.k === 'gun') {
           /* a gunship drops in, holds, charges, then fires a fan at the ship, and leaves after a while */
           if (f.y < f.hold && f.t < 9) f.y += 60 * slow * dt; else if (f.t >= 9) f.y -= 50 * dt;
@@ -291,7 +293,7 @@
           if (f.y < -40 && f.t > 9) f.dead = true;
           f.fire -= dt;
           if (f.fire < .55 && f.fire > 0) f.charge = 1 - f.fire / .55;
-          if (f.fire <= 0 && f.t < 9) { f.fire = (T >= 4 ? 1.9 : 2.5) / slow; f.charge = 0; aimed(f.x, f.y + 14, 95 + T * 8, .24, T >= 3 ? 5 : 3); snd('laser'); }
+          if (f.fire <= 0 && f.t < 9) { f.fire = (T >= 4 ? 1.5 : 1.9) / slow; f.charge = 0; aimed(f.x, f.y + 14, 95 + T * 8, .24, T >= 3 ? 5 : 3); snd('laser'); }
         } else if (f.k === 'lancer') {
           /* a lancer lines up over the ship, draws a warning line, then fires a beam straight down */
           if (f.y < f.hold) f.y += 70 * slow * dt;
@@ -420,7 +422,14 @@
     function update(dt) {
       if (st.paused) return;
       if (st.stop > 0) { st.stop -= dt; return; }     /* hit-stop: a frozen beat on a big hit */
-      st.t += dt; st.inv = Math.max(0, st.inv - dt); st.shake = Math.max(0, st.shake - dt); st.flash = Math.max(0, st.flash - dt);
+      st.t += dt;
+      if (!st.paused) {
+        st.calm += dt;
+        var rk = Math.min(RANK_MAX, Math.floor(st.calm / RANK_STEP));
+        if (rk > st.rank) { st.txt.push({ x: W / 2, y: 92, s: 'THREAT UP', t: 0, life: 1.1, c: '#ff8a5a', big: 1 }); }
+        st.rank = rk; slow = base * (1 + .08 * st.rank);
+      }
+      st.inv = Math.max(0, st.inv - dt); st.shake = Math.max(0, st.shake - dt); st.flash = Math.max(0, st.flash - dt);
       st.comboT = Math.max(0, st.comboT - dt); if (!st.comboT) st.combo = 0;
       if (st.endIn !== undefined) { st.endIn -= dt; if (st.endIn <= 0) { end(true); return; } }
       /* steering: the ship chases its target at a top speed, so it cannot teleport */
@@ -434,10 +443,11 @@
       /* guns: straight streams, angled spread, missiles and the wingmen */
       st.fire -= dt;
       if (st.fire <= 0) {
-        st.fire = .19 / (1 + .25 * lvl('rapid'));
-        var dmg = 1 + lvl('heavy'), streams = 2 + lvl('twin'), pierce = lvl('pierce');
+        st.fire = .21 / (1 + .25 * lvl('rapid'));
+        var dmg = 1 + lvl('heavy'), streams = 1 + lvl('twin'), pierce = lvl('pierce');
         for (var i = 0; i < streams; i++) { var off = (i - (streams - 1) / 2) * 8; st.shots.push({ x: st.x + off, y: st.y - 12, vx: 0, vy: -560, d: dmg, p: pierce }); }
-        if (lvl('spread')) { var fan = lvl('spread') >= 2 ? [-1, -.5, .5, 1] : [-1, 1]; fan.forEach(function (s) { st.shots.push({ x: st.x + s * 6, y: st.y - 8, vx: s * 160, vy: -520, d: dmg, p: pierce }); }); }
+        /* spread from the lesson starts as two thin side shots at half strength; the card makes it full and wider */
+        if (lvl('spread')) { var full = lvl('spread') >= 2, fan = full ? [-1, -.5, .5, 1] : [-1, 1]; fan.forEach(function (s) { st.shots.push({ x: st.x + s * 6, y: st.y - 8, vx: s * (full ? 160 : 110), vy: -520, d: full ? dmg : dmg * .5, p: pierce, thin: !full }); }); }
         if (st.wing) st.wing.forEach(function (w) { st.shots.push({ x: w.x, y: w.y - 8, vx: 0, vy: -540, d: 1, p: 0 }); });
         if (((st.t * 5) | 0) % 3 === 0) snd('laser');
       }
