@@ -178,4 +178,14 @@ console.log('paper items: ' + SR.paperItems.length + ', types: ' + SR.types.leng
   }
   console.log('missions: ' + n + ' maths questions, 5 stories, puzzles solvable, tier gate holds');
 }
+/* a fraction's top and bottom count as question numbers: 1/4 = ?/16 worked as 16 ÷ 4, then × 1 */
+{
+  const q = { text: 'Archie says that 1/4 = ?/16. What number goes in place of the question mark?', answer: 4 };
+  const n = (v, src) => ({ k: 'n', v, s: String(v), src }), op = (v) => ({ k: 'op', v });
+  const good = SR.plan.judge(q, [[n(16, 'q'), op('÷'), n(4, 'k')], [n(4, 'k'), op('×'), n(1, 'k')]]);
+  const bare = SR.plan.judge(q, [[n(4, 'k'), op('×'), n(1, 'k')]]);
+  if (!good.ok) { bad++; console.log('FAIL fraction parts: 16 ÷ 4 then 4 × 1 was refused', JSON.stringify(good)); }
+  if (bare.problem !== 'answer') { bad++; console.log('FAIL fraction parts: 4 × 1 alone should still count as typing the answer'); }
+  console.log('fraction parts: 16 ÷ 4 accepted, 4 × 1 alone refused');
+}
 process.exit(bad ? 1 : 0);

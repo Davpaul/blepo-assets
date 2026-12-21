@@ -38,7 +38,11 @@
   };
   P.questionNumbers = function (q) {
     var vs = [];
-    String(q.text).split('\n').forEach(function (l) { P.tokenise(l).forEach(function (t) { if (t.num) vs.push(t.num.v); }); });
+    /* a fraction in the question is tapped as one number, but its top and bottom are question numbers too: 1/4 = ?/16 is fairly worked as 16 ÷ 4 */
+    String(q.text).split('\n').forEach(function (l) { P.tokenise(l).forEach(function (t) {
+      if (!t.num) return; vs.push(t.num.v);
+      if (t.num.frac) String(t.num.s).replace(/^£/, '').split('/').forEach(function (p) { var v = parseFloat(p.replace(/,/g, '')); if (isFinite(v)) vs.push(v); });
+    }); });
     return vs.concat(P.dataNumbers(q));
   };
   /* numbers he reads off a table or chart: he types these on the keys, and they count as from the question */
