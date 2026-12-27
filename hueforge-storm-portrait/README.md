@@ -1,5 +1,7 @@
 # HueForge-style storm portrait
 
+**Newer version: see [`v2-kromacut`](v2-kromacut/). The swap heights below are for the original version only, so do not mix the two.**
+
 A 200 x 150mm height-map print. Brighter areas print taller, and the filament changes for the whole layer at set heights.
 
 ## Files

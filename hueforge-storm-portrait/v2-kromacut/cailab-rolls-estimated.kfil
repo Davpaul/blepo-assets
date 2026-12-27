@@ -1,0 +1,49 @@
+{
+  "id": "cailab-my-rolls-estimated",
+  "name": "CaiLab rolls (estimated)",
+  "version": 3,
+  "filaments": [
+    {
+      "id": "cailab/midnight-black",
+      "color": "#141416",
+      "td": 0.1,
+      "name": "Silk Midnight Black",
+      "brand": "CaiLab"
+    },
+    {
+      "id": "cailab/blue",
+      "color": "#1F56B0",
+      "td": 0.29,
+      "name": "Silk Blue",
+      "brand": "CaiLab"
+    },
+    {
+      "id": "cailab/ice-blue",
+      "color": "#9BE3E6",
+      "td": 0.6,
+      "name": "PLA+ Ice Blue",
+      "brand": "CaiLab"
+    },
+    {
+      "id": "cailab/pearl-white",
+      "color": "#F0EFE9",
+      "td": 0.64,
+      "name": "Silk Pearl White",
+      "brand": "CaiLab"
+    },
+    {
+      "id": "cailab/gold",
+      "color": "#C9983A",
+      "td": 0.47,
+      "name": "Silk Gold",
+      "brand": "CaiLab"
+    },
+    {
+      "id": "cailab/ruby",
+      "color": "#C8202F",
+      "td": 0.23,
+      "name": "PLA+ Ruby",
+      "brand": "CaiLab"
+    }
+  ]
+}
