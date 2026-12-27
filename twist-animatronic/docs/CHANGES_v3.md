@@ -7,7 +7,7 @@ Version 3 is the layout from the renders on 19 December 2026:
 - Body twist turns only a plywood beam carrying the pole. It is driven by a GT2 belt.
 - The three pull units clamp upright on the pole, so the sheaths run straight up to the lean.
 
-**Not updated yet:** `BUILD.md`, the picture manual PDF, `SHOPPING.md`, `FASTENERS.md` and `WIRING.md` still describe version 2. This page and the G-code in `print/` are the current ones.
+All the docs, the picture manual, the STEP file and the board templates (`docs/boards/`) now describe version 3.
 
 ## Part codes
 
@@ -38,6 +38,8 @@ The parts you printed before the codes were added don't have them. Mark those wi
 
 ## Parts you've already printed
 
+From the printer chat's log, now in `print/printed.json`.
+
 | Part | Printed | Still used? |
 |---|---|---|
 | jaw_lever | 1 | Yes, unchanged |
@@ -45,7 +47,9 @@ The parts you printed before the codes were added don't have them. Mark those wi
 | neck_cross | 1 | Yes, unchanged |
 | rod_cap | 2 | Yes, unchanged |
 | neck_leg | 1 | Yes, unchanged |
-| knuckle | 3 | Yes, but only 2 are needed now (neck and speaker). One spare. |
+| servo_base | 2 | Yes, unchanged |
+| bracket_L | 2 | Yes, 1 more to print |
+| knuckle | 9 | 2 are needed (neck and speaker). 7 spare, about 315 g |
 
 ## Parts that changed
 
@@ -61,7 +65,7 @@ The parts you printed before the codes were added don't have them. Mark those wi
 | post_top | 2 | Caps each arm post with a toothed boss. The arm unit bolts on as it did on a knuckle. |
 | pole_cap | 1 | Top of the pole. The lean stack's bracket_L screws onto it. |
 | pole_pull_mount | 1 | Clamps on the pole and holds the three pull units upright. About 11.5 hours on its own. |
-| twist_servo_mount | 1 | Holds the twist servo on the fixed plate. Slotted holes so you can slide it to tension the belt. |
+| twist_servo_mount | 1 | Holds the twist servo on the fixed plate. Slotted holes so you can slide it to tension the belt. Plate widened 2 mm each side on 27 Dec so the slots don't break through the ends. |
 | twist_pulley_servo | 1 | 40-tooth GT2 pulley on the twist servo horn. |
 | twist_pulley_turn | 1 | 72-tooth GT2 pulley on the turning beam. Both belt ends clamp in its back slots. |
 | tripod_foot | 1 | Under the fixed plate. Holds the 1/4-20 tripod nut and the M8 pivot nut. |
@@ -87,13 +91,14 @@ bracket_L x3, roll_yoke, pitch_yoke, tilt_yoke x2, neck_fork, neck_top, head_fra
 |---|---|---|
 | Add | M8 x 100 bolt, M8 nut, 2 large M8 washers | Turntable pivot through the beam, lazy susan and plate |
 | Add | About 40 cm of your 6 mm GT2 belt | Body twist |
-| Add | 25 mm PVC electrical conduit, about 1.5 m | Pole 25 cm, arm posts 2 x 23 cm, entry pipe 48 cm |
+| Add | 25 mm PVC electrical conduit, one 2 m length | Pole 22 cm, arm posts 2 x 22 cm, entry pipe 48 cm |
 | Add | About 0.6 kg of steel nuts or washers | Counterweight on the back of the entry pipe (the clamp cup isn't drawn yet) |
 | Add | Your bearing | Under the pole end of the beam. The gap is 8.5 mm. The holder isn't drawn yet. |
-| Add | About 24 extra 3.5 x 16 screws | Post feet 12, pole cap 4, twist servo mount 4, big pulley 4 |
+| Change | Wood screws: 32 x 3.5 x 12 and 20 x 3.5 x 16 | See FASTENERS.md for where each goes |
 | Change | M5 x 25 pinch bolts: 12 needed instead of 14 | Knuckles 2, carriage 2, post feet 3, post tops 2, pole cap 1, pole mount 2 |
 | Drop | M6 x 50 bolts | No knuckle pairs left |
-| Drop | The 3 x M3 screws for yaw_hub | Part gone |
+| Drop | The M3 screws for yaw_hub and the 3.5 x 20 screws | Part gone |
+| Add | One M3 x 20 | Belt clamp in the big pulley |
 
 ## Limits from testing
 

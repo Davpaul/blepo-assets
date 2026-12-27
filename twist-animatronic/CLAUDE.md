@@ -9,7 +9,8 @@ Written from the user's earlier chats. Update it when something changes. Anythin
 - Material: PETG. Slicer used so far: PrusaSlicer, profile at `print/scad/artillery_x1_PETG.ini`.
 - G-code for Klipper: use `gcode_flavor = klipper`. The user's own start macro name (for example `PRINT_START`) is unknown, so the profile uses plain G-code that Klipper accepts. Ask before assuming macro names.
 - The user has already started printing the main parts, so do not redesign existing parts without asking and offering an add-on set. They find sorting AliExpress listings painful, so give exact search words and counts (see `docs/FASTENERS.md`).
-- The user prefers everything on one plate where it fits. The main rig is sliced into 17 plates under 12 hours each (`print/gcode/PLATES.md`, zip of G-code in `print/`), using `print/slice_all.py` and `print/artillery_x1_PETG_parts.ini`. Raw G-code is not committed because it is about 156 MB.
+- The user prefers everything on one plate where it fits. The main rig is sliced into plates under 12 hours each (`print/gcode/PLATES.md`, zip of G-code in `print/`), using `print/slice_all.py` (its default profile is `print/artillery_x1_PETG_parts.ini`). It leaves out `print/printed.json`. Raw G-code is not committed because it is about 150 MB.
+- The printer chat session keeps the accurate print ledger at `~/twist-gcode-work2/PRINT_LOG.md` on the user's computer. Check it before changing `printed.json`. As of 19 Dec: knuckle 9 (7 spare), servo_base 2, bracket_L 2, drum 3, rod_cap 2, jaw_lever, neck_cross, neck_leg.
 
 ## Where they are
 
@@ -19,7 +20,7 @@ Written from the user's earlier chats. Update it when something changes. Anythin
 ## The project
 
 - Twist is a hand puppet. The rig replaces the hand and goes in through the hole in his back. Puppet measurements are unknown (head width and depth, neck opening, back-hole size and height).
-- Current design is version 3 (see `docs/CHANGES_v3.md`): lean on a pole, entry pipe at 30 deg with a counterweight, arms on a fixed plate, body twist turns only a beam via a GT2 belt (40T:72T), pull units clamped on the pole. Version 2 docs (BUILD, manual PDF, SHOPPING, FASTENERS, WIRING) are not updated yet. Version 1 is at commit `ba3692b`.
+- Current design is version 3 (see `docs/CHANGES_v3.md`): lean on a pole, entry pipe at 30 deg with a counterweight, arms on a fixed plate, body twist turns only a beam via a GT2 belt (40T:72T), pull units clamped on the pole. All docs, the manual PDF, the STEP and the board templates (`cad/boards.py`, `docs/boards/`) are V3 as of 27 Dec. FASTENERS counts come from the steps in `cad/manual.py`. Version 1 is at commit `ba3692b`.
 - The user has a 10 m reel of 6 mm GT2 PU steel-core belt (keep belt use short), a bearing for under the pole end (type unknown, holder not drawn), and plans 25 mm PVC electrical conduit for the pipes.
 - The user likes to see renders before tests are run; run the long collision sweep only once a layout is agreed.
 - User wants it cheap: scrap motors and parts welcome (noise is fine), timber and pipe over printing, and printed replacements for cheap hardware (M5 washers, knobs, standoffs, sheath clips, GT2 pulleys). No speaker mount in the small-parts set.

@@ -28,114 +28,132 @@ def font(sz, bold=True):
 
 
 # ---------------------------------------------------------------- the step list
-SERVO = {'servo_yaw': 'MG996R', 'servo_lean_roll': 'DS3218', 'servo_lean_pitch': 'DS3218', 'servo_head_twist': 'MG996R',
+SERVO = {'servo_yaw': 'MG996R', 'servo_lean_roll': '20-25 kg', 'servo_lean_pitch': '25 kg', 'servo_head_twist': 'MG996R',
          'servo_nod': 'MG996R', 'servo_tilt': 'MG996R', 'servo_jaw': 'MG996R'}
 F = lambda kind, size, qty, note='': (kind, size, qty, note)
+EARS = F('wood', 'ST4.2 x 16', 4, 'servo ears')
+PINCH = lambda n=1: [F('bolt', 'M5 x 25', n), F('nyloc', 'M5', n)]
 
 STEPS = [
     # (stage, title, new items, fasteners, note, options)
-    ('1  BASE', 'Tripod base and body twist servo', ['tripod_base', 'servo_yaw'],
-     [F('nut', '1/4"-20', 1, 'press into the floor first'), F('wood', 'ST4.2 x 16', 4, 'servo ears, no nut')],
-     'Servo shaft toward the middle of the square flange. Rubber grommets off.', {}),
-    ('1  BASE', 'Fixed deck on top of the base', ['deck_fixed'], [F('wood', '3.5 x 16', 4)],
-     'Plywood 12 mm. Hole 70 mm for the servo.', {}),
-    ('1  BASE', 'Lazy susan bearing', ['lazy_susan'], [F('wood', '3.5 x 10', 4)], 'Centre it on the servo shaft.', {}),
-    ('1  BASE', 'Yaw hub on the servo horn', ['yaw_hub'], [F('bolt', 'M3 x 8', 4)],
-     'Servo at centre. Disc horn goes on first.', {}),
-    ('1  BASE', 'Turntable deck', ['deck_turntable'], [F('wood', '3.5 x 10', 4), F('wood', '3.5 x 20', 4)],
-     'Short screws fix the bearing. Long screws go down into the hub.', {}),
-    ('2  LEAN', 'Bracket and first lean servo', ['lean_bracket_L', 'servo_lean_roll'],
-     [F('wood', '3.5 x 16', 4), F('wood', 'ST4.2 x 16', 4, 'servo ears'), F('nyloc', 'M5', 1)],
-     'Press the M5 nyloc nut into the hex pocket inside the back of the cage first.', {}),
-    ('2  LEAN', 'Roll yoke', ['lean_roll_yoke'],
+    ('1  BASE', 'Tripod foot under the fixed plate', ['tripod_foot', 'deck_fixed'],
+     [F('nut', '1/4"-20', 1, 'from below'), F('nut', 'M8', 1, 'from above'), F('wood', '3.5 x 16', 4)],
+     'Press both nuts in first. Drill the plate from the template (docs/boards). The foot centres on the 8.5 mm pivot hole.',
+     {'view': 'below', 'frame': ['tripod_foot']}),
+    ('1  BASE', 'Twist servo on the fixed plate', ['twist_servo_mount', 'servo_yaw'],
+     [EARS, F('wood', '3.5 x 12', 4, 'mid-slot')],
+     'Shaft up, near the front right. Screws in the middle of the slots so it can slide to tension the belt.', {}),
+    ('1  BASE', 'Small pulley on the twist servo', ['twist_pulley_servo'], [F('bolt', 'M3 x 12', 4)],
+     'Servo centred first. Disc horn on, then the 40-tooth pulley on the horn.', {}),
+    ('1  BASE', 'Lazy susan', ['lazy_susan'], [F('wood', '3.5 x 12', 4)],
+     'Centre it on the pivot hole. Drill for its own holes.', {}),
+    ('1  BASE', 'Turning beam and big pulley', ['turn_beam', 'twist_pulley_turn', 'pivot_bolt'],
+     [F('bolt', 'M8 x 100', 1), F('washer', 'M8 large', 2), F('wood', '3.5 x 12', 8, 'pulley + bearing')],
+     'Bolt down through pulley, beam, bearing and plate into the M8 nut in the foot. Snug: the beam must still turn.', {}),
+    ('1  BASE', 'Belt', ['twist_belt'], [F('bolt', 'M3 x 20', 1, 'belt clamp')],
+     'About 40 cm of 6 mm GT2. Wrap it round both pulleys, tuck both ends in the slots at the back of the big pulley, '
+     'clamp. Slide the servo out until the belt twangs, then tighten its screws.', {}),
+    ('1  BASE', 'Your bearing under the pole end', ['pole_support'], [],
+     'Not drawn yet. Something that carries the end of the beam on the plate: the gap is 8.5 mm.',
+     {'frame': ['pole_support', 'turn_beam']}),
+    ('2  POLE', 'Pole foot, pole and pull-unit mount', ['post_foot_pole', 'pipe_pole', 'pole_pull_mount'],
+     [F('wood', '3.5 x 16', 4)] + PINCH(3),
+     '25 mm PVC conduit, 25 cm. Slide the mount down onto the foot before you tighten it.', {}),
+    ('2  POLE', 'Pole cap', ['pole_cap'], PINCH(1), 'The flat top must face forward and sit level.', {}),
+    ('3  LEAN', 'Bracket and side-lean servo', ['lean_bracket_L', 'servo_lean_roll'],
+     [F('wood', '3.5 x 16', 4), EARS, F('nyloc', 'M5', 1)],
+     'Screw the bracket to the pole cap. M5 nyloc into the hex pocket inside the back of the cage first. '
+     'No servo yet? Fit it later and zip-tie the roll yoke still for now.', {}),
+    ('3  LEAN', 'Roll yoke', ['lean_roll_yoke'],
      [F('bolt', 'M5 x 16', 1), F('nyloc', 'M5', 1), F('washer', 'M5', 3), F('bolt', 'M3 x 8', 4)],
      'Servo centred. One washer between yoke and cage, two under the bolt head.', {}),
-    ('2  LEAN', 'Second lean servo', ['servo_lean_pitch'], [F('wood', 'ST4.2 x 16', 4, 'servo ears')],
-     'Shaft toward the front.', {}),
-    ('2  LEAN', 'Pitch yoke', ['lean_pitch_yoke'],
+    ('3  LEAN', 'Forward-lean servo (25 kg)', ['servo_lean_pitch'], [EARS], 'Shaft toward the front.', {}),
+    ('3  LEAN', 'Pitch yoke', ['lean_pitch_yoke'],
      [F('nut', 'M4', 4), F('bolt', 'M5 x 16', 1), F('nyloc', 'M5', 1), F('washer', 'M5', 3), F('bolt', 'M3 x 8', 4)],
      'Press four M4 nuts into the pockets under the top plate first.', {}),
-    ('2  LEAN', 'Carriage', ['carriage'], [F('bolt', 'M4 x 12', 4)], 'It holds the boom pipe.', {}),
-    ('3  FRAME', 'Boom pipe', ['pipe_boom'], [F('bolt', 'M5 x 25', 2), F('nyloc', 'M5', 2)],
-     'Slide it through. You can move it later to balance the rig.', {}),
-    ('3  FRAME', 'Knuckle pair at the back of the boom', ['knuckle_1', 'knuckle_2'],
-     [F('bolt', 'M6 x 50', 1), F('knob', 'knob_m6', 1), F('bolt', 'M5 x 25', 2), F('nyloc', 'M5', 2)],
-     'Teeth face each other. They lock every 15 degrees.', {}),
-    ('3  FRAME', 'Mast pipe', ['pipe_mast'], [], 'Stands straight up.', {}),
-    ('3  FRAME', 'Knuckle pair at the top of the mast', ['knuckle_3', 'knuckle_4'],
-     [F('bolt', 'M6 x 50', 1), F('knob', 'knob_m6', 1), F('bolt', 'M5 x 25', 2), F('nyloc', 'M5', 2)],
-     'Angle the second knuckle so the entry pipe points forward and up about 30 degrees.', {}),
-    ('3  FRAME', 'Entry pipe', ['pipe_entry'], [], 'This is the part that goes through the hole in his back.', {}),
-    ('3  FRAME', 'Knuckle on the end of the entry pipe', ['knuckle_5'], [F('bolt', 'M5 x 25', 1), F('nyloc', 'M5', 1)], '', {}),
-    ('3  FRAME', 'Neck leg', ['neck_leg'], [F('bolt', 'M6 x 35', 1), F('nut', 'M6', 1)],
+    ('3  LEAN', 'Carriage', ['carriage'], [F('bolt', 'M4 x 12', 4)], 'The angled clamp points forward and up.', {}),
+    ('4  ENTRY PIPE', 'Entry pipe and counterweight', ['pipe_entry', 'counterweight'], PINCH(2),
+     '48 cm of conduit. It rises 30 degrees into the hole in his back. About 0.6 kg on the back end '
+     '(the cup is not drawn yet). Slide the pipe until the rig balances.', {}),
+    ('4  ENTRY PIPE', 'Knuckle and neck leg', ['knuckle_5', 'neck_leg'],
+     PINCH(1) + [F('bolt', 'M6 x 35', 1), F('nut', 'M6', 1)],
      'Nut goes in the hex pocket on the outside of the leg.', {}),
-    ('3  FRAME', 'Electronics board on the mast',
-     ['pipe_saddle_1', 'pipe_saddle_2', 'electronics_board'],
-     [F('wood', '3.5 x 12', 4), F('bolt', 'M5 x 25', 2), F('nyloc', 'M5', 2)], 'Board faces the back.', {'view': 'back'}),
-    ('3  FRAME', 'Outrigger pipe and its knuckles', ['knuckle_6', 'knuckle_7', 'pipe_outrigger'],
-     [F('bolt', 'M6 x 50', 1), F('knob', 'knob_m6', 1), F('bolt', 'M5 x 25', 2), F('nyloc', 'M5', 2)],
-     'Carries the two arm units.', {}),
-    ('4  HEAD', 'Neck fork', ['neck_fork'], [F('nut', 'M4', 2), F('bolt', 'M4 x 16', 2)],
+    ('5  HEAD', 'Neck fork', ['neck_fork'], [F('nut', 'M4', 2), F('bolt', 'M4 x 16', 2)],
      'Press the M4 nuts into the leg first. Fork sockets face down.', {}),
-    ('4  HEAD', 'Neck cross', ['neck_cross'], [F('bolt', 'M3 x 40', 1), F('nyloc', 'M3', 1)],
+    ('5  HEAD', 'Neck cross', ['neck_cross'], [F('bolt', 'M3 x 40', 1), F('nyloc', 'M3', 1)],
      'This is the nod pin. Snug, then back off a quarter turn.', {}),
-    ('4  HEAD', 'Head frame and head twist servo', ['head_frame2', 'servo_head_twist'],
-     [F('wood', 'ST4.2 x 16', 4, 'servo ears')], 'Servo from below, shaft pointing down.', {}),
-    ('4  HEAD', 'Neck top', ['neck_top'], [F('bolt', 'M3 x 6', 4), F('bolt', 'M3 x 35', 1), F('nyloc', 'M3', 1)],
+    ('5  HEAD', 'Head frame and head twist servo', ['head_frame2', 'servo_head_twist'], [EARS],
+     'Servo from below, shaft pointing down.', {}),
+    ('5  HEAD', 'Neck top', ['neck_top'], [F('bolt', 'M3 x 6', 4), F('bolt', 'M3 x 35', 1), F('nyloc', 'M3', 1)],
      'Bolts onto the servo horn. M3 x 35 is the tilt pin.', {}),
-    ('4  HEAD', 'Jaw and paddles', ['jaw_lever', 'paddle_upper', 'paddle_lower'],
+    ('5  HEAD', 'Jaw and paddles', ['jaw_lever', 'paddle_upper', 'paddle_lower'],
      [F('bolt', 'M3 x 45', 1), F('nyloc', 'M3', 1), F('bolt', 'M4 x 16', 4), F('nut', 'M4', 4)],
      'Hinge pin leaves the jaw free to swing.', {}),
-    ('5  LINES', 'Pull units on the electronics board',
+    ('6  LINES', 'Pull units on the pole',
      ['pull_unit_nod', 'pull_unit_tilt', 'pull_unit_jaw', 'servo_nod', 'servo_tilt', 'servo_jaw',
       'drum_nod', 'drum_tilt', 'drum_jaw'],
      [F('wood', '3.5 x 12', 12), F('wood', 'ST4.2 x 16', 12, 'servo ears'), F('bolt', 'M3 x 12', 12)],
-     'Nod, tilt, jaw from left to right. Servos at centre before the drums go on.', {'view': 'back'}),
-    ('5  LINES', 'Run the five lines',
-     [], [],
-     'PTFE sheath from each pull-unit socket to its socket on the neck. Fishing line through the sheath, '
-     'knot at the neck, clamp at the drum. Nod: 2 lines, tilt: 2 lines, jaw: 1 line and a rubber band. Route is schematic: keep curves gentle.',
+     'Nod on the left, tilt on the right, jaw at the back. Sheath sockets point up. Servos at centre before the drums go on.',
+     {'view': 'back'}),
+    ('6  LINES', 'Run the five lines', [], [F('bolt', 'M3 x 8', 3, 'line clamps'), F('washer', 'M3', 3)],
+     'PTFE sheath from each pull-unit socket up the pole, along the entry pipe, to its socket at the neck. '
+     'Nod: 2 lines, tilt: 2 lines, jaw: 1 line and a rubber band. Leave loose loops where the lean bends.',
      {'view': 'back', 'mark': ['pull_unit_nod', 'pull_unit_tilt', 'pull_unit_jaw', 'neck_top', 'neck_fork',
                                'jaw_lever', 'head_frame2'], 'lines': True}),
-    ('6  ARMS', 'Right arm: base on the outrigger', ['knuckle_arm_r', 'arm_base_r', 'servo_pan_r'],
-     [F('bolt', 'M6 x 30', 1), F('nut', 'M6', 1), F('wood', 'ST4.2 x 16', 4, 'servo ears')], '', {}),
-    ('6  ARMS', 'Right arm: tilt servo', ['arm_bracket_L_r', 'servo_tilt_r'],
-     [F('bolt', 'M3 x 6', 4), F('wood', 'ST4.2 x 16', 4, 'servo ears')], 'Bracket bolts to the pan servo horn.', {}),
-    ('6  ARMS', 'Right arm: tilt yoke', ['arm_tilt_yoke_r'],
+    ('7  ARMS', 'Right arm: post', ['post_foot_r', 'pipe_post_r', 'post_top_r'],
+     [F('wood', '3.5 x 16', 4)] + PINCH(2), '23 cm of conduit. The post top\'s boss points to the side shown.', {}),
+    ('7  ARMS', 'Right arm: base and pan servo', ['arm_base_r', 'servo_pan_r'],
+     [F('bolt', 'M6 x 30', 1), F('nut', 'M6', 1), EARS], 'The M6 goes in from under the post top.', {}),
+    ('7  ARMS', 'Right arm: tilt servo', ['arm_bracket_L_r', 'servo_tilt_r'], [F('bolt', 'M3 x 6', 4), EARS],
+     'Bracket bolts to the pan servo horn.', {}),
+    ('7  ARMS', 'Right arm: tilt yoke', ['arm_tilt_yoke_r'],
      [F('nut', 'M4', 4), F('bolt', 'M5 x 16', 1), F('nyloc', 'M5', 1), F('washer', 'M5', 3), F('bolt', 'M3 x 8', 4)], '', {}),
-    ('6  ARMS', 'Right arm: piston stage and servo', ['arm_slide_stage_r', 'servo_ext_r'],
-     [F('bolt', 'M4 x 10', 4), F('wood', 'ST4.2 x 16', 4, 'servo ears')], '', {}),
-    ('6  ARMS', 'Right arm: pinion', ['arm_pinion_r'], [F('bolt', 'M3 x 12', 4)], 'Servo at centre first.', {}),
-    ('6  ARMS', 'Right arm: rack and guide', ['arm_rack_guide_r', 'arm_rack_r'],
+    ('7  ARMS', 'Right arm: piston stage and servo', ['arm_slide_stage_r', 'servo_ext_r'], [F('bolt', 'M4 x 10', 4), EARS], '', {}),
+    ('7  ARMS', 'Right arm: pinion', ['arm_pinion_r'], [F('bolt', 'M3 x 12', 4)], 'Servo at centre first.', {}),
+    ('7  ARMS', 'Right arm: rack and guide', ['arm_rack_guide_r', 'arm_rack_r'],
      [F('nut', 'M4', 2), F('bolt', 'M4 x 16', 2), F('bolt', 'M3 x 16', 1), F('nut', 'M3', 1)],
-     'Rack teeth mesh with the pinion at mid travel. M3 bolt in the tail is the end stop.', {'frame': ['arm_rack_guide_r', 'arm_pinion_r', 'arm_rack_r']}),
-    ('6  ARMS', 'Right arm: clamp the puppet arm rod', ['arm_rod_cap_r', 'arm_rod_r'],
+     'Rack teeth mesh with the pinion at mid travel. M3 bolt in the tail is the end stop.',
+     {'frame': ['arm_rack_guide_r', 'arm_pinion_r', 'arm_rack_r']}),
+    ('7  ARMS', 'Right arm: clamp the puppet arm rod', ['arm_rod_cap_r', 'arm_rod_r'],
      [F('bolt', 'M3 x 16', 2), F('nut', 'M3', 2)], 'Rods from 2 to 8 mm fit the V.', {'frame': ['arm_rod_cap_r']}),
-    ('6  ARMS', 'Left arm: build it the same way', [n for n in [
-        'knuckle_arm_l', 'arm_base_l', 'servo_pan_l', 'arm_bracket_L_l', 'servo_tilt_l', 'arm_tilt_yoke_l',
-        'arm_slide_stage_l', 'servo_ext_l', 'arm_rack_guide_l', 'arm_pinion_l', 'arm_rack_l', 'arm_rod_cap_l',
-        'arm_rod_l']], [], 'Repeat the seven right arm steps, mirrored.',
-     {'noexplode': True, 'frame': ['arm_base_l', 'arm_slide_stage_l', 'arm_rack_l']}),
-    ('7  SPEAKER AND BOARD', 'Speaker', ['knuckle_speaker', 'speaker_mount'],
-     [F('bolt', 'M6 x 30', 1), F('nut', 'M6', 1), F('bolt', 'M5 x 25', 1), F('nyloc', 'M5', 1)],
-     'Screw the speaker to the cradle through the diagonal slots.', {'view': 'back'}),
-    ('7  SPEAKER AND BOARD', 'Pi, servo boards, converter and amplifier',
-     ['raspberry_pi', 'servo_driver_1', 'servo_driver_2', 'buck_converter', 'amp'],
-     [F('standoff', 'M2.5 x 8', 20)], 'Wire it up using the wiring guide before you power it.', {'view': 'back'}),
+    ('7  ARMS', 'Left arm: build it the same way', [
+        'post_foot_l', 'pipe_post_l', 'post_top_l', 'arm_base_l', 'servo_pan_l', 'arm_bracket_L_l', 'servo_tilt_l',
+        'arm_tilt_yoke_l', 'arm_slide_stage_l', 'servo_ext_l', 'arm_rack_guide_l', 'arm_pinion_l', 'arm_rack_l',
+        'arm_rod_cap_l', 'arm_rod_l'], [], 'Repeat the eight right arm steps, mirrored.',
+     {'noexplode': True, 'frame': ['post_foot_l', 'arm_slide_stage_l', 'arm_rack_l'], 'repeat': 'right arm'}),
+    ('8  SPEAKER AND ESP32', 'Speaker on the left arm post', ['knuckle_speaker', 'speaker_mount'],
+     PINCH(1) + [F('bolt', 'M6 x 30', 1), F('nut', 'M6', 1)],
+     'Screw the speaker to the cradle through the diagonal slots.', {}),
+    ('8  SPEAKER AND ESP32', 'ESP32 on the fixed plate', ['esp32_board'], [F('wood', '3.5 x 12', 4)],
+     'On a screw-terminal breakout or a small board, screwed to the plate front left. Wire it with WIRING.md.', {}),
 ]
 
-HARDWARE = [  # (kind, size, total, where). Counts for the whole build; FASTENERS.md has the buying counts with spares
-    ('wood', 'ST4.2 x 16', 52, 'servo ears, no nut'), ('bolt', 'M4 x 16', 10, 'paddles, rack guides, fork'),
-    ('nut', 'M4', 22, 'pressed into parts'), ('bolt', 'M4 x 10', 8, 'slide stages'), ('bolt', 'M4 x 12', 4, 'carriage'),
-    ('bolt', 'M3 x 6', 12, 'brackets, neck top'), ('bolt', 'M3 x 8', 20, 'yokes, hub, clamps'),
-    ('bolt', 'M3 x 12', 20, 'drums, pinions'), ('bolt', 'M3 x 16', 6, 'rod clamps, stops'),
-    ('bolt', 'M3 rod', 3, 'pins 35, 40, 45 mm'), ('nut', 'M3', 6, 'rod clamps, stops'), ('nyloc', 'M3', 3, 'pins'),
-    ('bolt', 'M5 x 16', 4, 'yoke pivots'), ('bolt', 'M5 x 25', 14, 'clamp pinch bolts'), ('nyloc', 'M5', 18, ''),
-    ('washer', 'M5', 40, 'print them'), ('bolt', 'M6 x 30', 3, 'arm bases, speaker'), ('bolt', 'M6 x 35', 1, 'neck leg'),
-    ('bolt', 'M6 x 50', 3, 'knuckle pairs'), ('nut', 'M6', 7, 'knobs, bases, neck leg'), ('knob', 'knob_m6', 3, 'print them'),
-    ('wood', '3.5 x 10', 8, 'bearing, deck'), ('wood', '3.5 x 12', 16, 'board, pull units'),
-    ('wood', '3.5 x 16', 8, 'base, bracket'), ('wood', '3.5 x 20', 4, 'hub'), ('standoff', 'M2.5 x 8', 20, 'print them'),
-]
+
+def _totals():
+    """Hardware for the whole build, added up from the steps (the left arm repeats the right arm's)."""
+    tot, where = {}, {}
+    right = [s for s in STEPS if s[1].startswith('Right arm')]
+    for st in STEPS:
+        fl = [f for s in right for f in s[3]] if st[5].get('repeat') else st[3]
+        for kind, size, qty, _ in fl:
+            k = (kind, size)
+            tot[k] = tot.get(k, 0) + qty
+            stage = st[0].split(None, 1)[1].lower().replace(' and esp32', '').replace('entry ', '')
+            where.setdefault(k, []).append(stage)
+    order = ['wood', 'bolt', 'nut', 'nyloc', 'washer']
+    out = []
+    def key(kv):
+        (kind, size), _ = kv
+        nums = [float(t) for t in size.replace('"', ' ').replace('-', ' ').replace('/', ' ').replace('M', ' ').split()
+                if t.replace('.', '').isdigit()]
+        return order.index(kind), size.split()[0], nums
+    for (kind, size), n in sorted(tot.items(), key=key):
+        w = ', '.join(dict.fromkeys(where[(kind, size)]))
+        out.append((kind, size, n, w[:28]))
+    return out
+
+
+HARDWARE = _totals()
 
 
 # ------------------------------------------------------------------- icons
@@ -238,7 +256,7 @@ def make_actor(pd, col, edges=True, opacity=1.0, pos=(0, 0, 0)):
     return out
 
 
-VIEWS = {'front': (1.0, 1.1, 0.62), 'back': (0.95, -1.1, 0.62)}
+VIEWS = {'front': (1.0, 1.1, 0.62), 'back': (0.95, -1.1, 0.62), 'below': (1.0, 1.1, -0.55)}
 
 
 def render_step(sc, shown_old, new, explode_vec, frame, view, size=1100, mark=None, lines=False, tubes=()):
@@ -323,14 +341,21 @@ def arrow(d, a, b, col=INK, w=7):
 
 
 def line_tubes(sc):
-    """Five lines from the three drums up the mast and entry pipe to the neck (schematic routing)."""
+    """Five lines from the three drums up the pole, past the lean, along the entry pipe to the neck (schematic)."""
     out = []
+    pole, cap, car = sc.centre(['pipe_pole']), sc.centre(['pole_cap']), sc.centre(['carriage'])
+    fork, top = sc.centre(['neck_fork']), sc.centre(['neck_top'])
     spec = [('drum_nod', (0.95, 0.35, 0.10), (-5, 5)), ('drum_tilt', (0.10, 0.55, 0.95), (-5, 5)), ('drum_jaw', (0.15, 0.7, 0.25), (0,))]
     for dn, col, offs in spec:
         c = sc.centre([dn])
+        dx, dy = c[0] - pole[0], c[1] - pole[1]
+        n = max(1e-6, (dx * dx + dy * dy) ** 0.5)
+        ux, uy = dx / n, dy / n
         for o in offs:
-            pts = [(c[0] + o, c[1] - 6, c[2] + o), (c[0] + o, c[1] - 26, c[2] + 34), (c[0] + o, c[1] - 26, 430),
-                   (o, -178, 432), (o, -30, 492), (o, 12, 542), (o * 3, 18, 562)]
+            px, py = pole[0] + ux * 30 - uy * o, pole[1] + uy * 30 + ux * o
+            pts = [(c[0], c[1], c[2] + 30), (px, py, c[2] + 60), (px, py, cap[2] - 40),
+                   (car[0] + o, car[1] - 40, car[2] + 30), (car[0] + o, car[1] + 10, car[2] + 45),
+                   (fork[0] + o, fork[1] - 20, fork[2] - 30), (fork[0] + o * 3, fork[1], fork[2] - 5)]
             out.append((pts, col))
     return out
 
@@ -364,10 +389,10 @@ def page_cover(sc):
     d.text((PW // 2, 150), 'TWIST', font=font(170), fill=INK, anchor='mm')
     d.text((PW // 2, 290), 'animatronic core', font=font(64, False), fill=INK, anchor='mm')
     names = [n for n in sc.names]
-    im, _ = render_step(sc, names, [], (0, 0, 0), ['tripod_base', 'head_frame2', 'arm_rod_l', 'arm_rod_r'], 'front', 1150)
+    im, _ = render_step(sc, names, [], (0, 0, 0), ['tripod_foot', 'head_frame2', 'arm_rod_l', 'arm_rod_r', 'deck_fixed'], 'front', 1150)
     p.paste(im, (45, 380))
     d.text((PW // 2, 1600), 'Assembly instructions', font=font(46), fill=INK, anchor='mm')
-    d.text((PW // 2, 1665), 'about 150 hours of printing, 1 weekend to build', font=font(28, False), fill=(110, 110, 110), anchor='mm')
+    d.text((PW // 2, 1665), 'about 150 hours of printing, 1 weekend to build. Version 3.', font=font(28, False), fill=(110, 110, 110), anchor='mm')
     return p
 
 
@@ -395,7 +420,7 @@ def page_parts():
     p = blank()
     d = ImageDraw.Draw(p)
     d.text((60, 60), 'Printed parts', font=font(70), fill=INK)
-    d.text((60, 155), 'All 50 pieces. Quantities are on the plate list. Print the four test parts first.', font=font(28, False), fill=(90, 90, 90))
+    d.text((60, 155), 'All 48 pieces (49 with the accessory mount). Quantities are on the plate list.', font=font(28, False), fill=(90, 90, 90))
     img = Image.open(os.path.join(DOCS, 'img', 'printed_parts.png')).convert('RGB')
     r = min((PW - 100) / img.width, (PH - 300) / img.height)
     img = img.resize((int(img.width * r), int(img.height * r)))
@@ -433,7 +458,7 @@ def page_step(sc, idx, total, stage, title, new, fast, note, opt, shown_old, all
         callout(p, x, 175, f, cw)
         x += cw + 10
     view = opt.get('view', 'front')
-    frame = opt.get('frame') or new or opt.get('mark') or ['tripod_base']
+    frame = opt.get('frame') or new or opt.get('mark') or ['tripod_foot']
     mark = opt.get('mark')
     explode = (0, 0, 0)
     if new and not opt.get('noexplode'):
@@ -492,15 +517,17 @@ def main():
     sc = Scene(a)
     pages = [page_cover(sc),
              page_text('Before you start', [
-                 ('Tools', ['2, 2.5, 3, 4 mm hex keys.  7, 8, 10 mm spanners.  Drill with 3 and 4.5 mm bits.',
-                            'Hole saw or jigsaw (70 mm).  Hacksaw.  Soldering iron.  Multimeter.']),
-                 ('Three habits', ['1. Centre every servo before fitting its horn (run center.py).',
+                 ('Tools', ['2, 2.5, 3, 4 mm hex keys.  7, 8, 10, 13 mm spanners.  Drill with 2.5 and 8.5 mm bits.',
+                            'Jigsaw for the beam.  Hacksaw for the conduit.  Soldering iron.  Multimeter.']),
+                 ('Boards', ['Two pieces of 12 mm plywood. Print the templates in docs/boards at 100 %, check the',
+                             '50 mm bar with a ruler, stick them on and drill through the crosses.']),
+                 ('Three habits', ['1. Centre every servo before fitting its horn (press Home on the ESP32 panel).',
                                    '2. Take the rubber grommets off the servo ears.',
                                    '3. Pivot bolts are hinges: snug, then back off a quarter turn.']),
-                 ('Before printing everything', ['Print a bracket_L, a knuckle, a tilt_yoke and a neck_fork first.',
-                                                 'Check them against your servos, your pipe and your PTFE tube.']),
+                 ('Before printing everything', ['Print the small 40-tooth pulley, a bracket_L, a knuckle and a neck_fork',
+                                                 'first. Check them on your belt, servos, conduit and PTFE tube.']),
                  ('Servos', ['MG996R: body twist, head twist, nod, tilt, jaw, all six arm servos.',
-                             'DS3218: the two body-lean servos.']),
+                             '25 kg: forward lean.  20 to 25 kg: side lean.']),
                  ('Colour code', ['Orange and blue pieces: printed.  Black: servos.  White: pipe.  Wood colour: plywood.',
                                   'New parts are shown in colour. Everything already built is grey.'])]),
              page_parts(), page_hardware()]
@@ -515,10 +542,10 @@ def main():
     p = blank()
     d = ImageDraw.Draw(p)
     d.text((PW // 2, 130), 'Done', font=font(150), fill=INK, anchor='mm')
-    im, _ = render_step(sc, sc.names, [], (0, 0, 0), ['tripod_base', 'head_frame2', 'arm_rod_l', 'arm_rod_r'], 'front', 1150)
+    im, _ = render_step(sc, sc.names, [], (0, 0, 0), ['tripod_foot', 'head_frame2', 'arm_rod_l', 'arm_rod_r', 'deck_fixed'], 'front', 1150)
     p.paste(im, (45, 230))
     for k, t in enumerate(['Next: wiring, then the software, then calibrate.',
-                           'See WIRING.md and the Stage 6 and 7 sections of BUILD.md.',
+                           'See WIRING.md and the Stage 9 and 10 sections of BUILD.md.',
                            'Fit it to the puppet last: paddles in the mouth, rods in the arm clamps.']):
         d.text((PW // 2, 1480 + k * 55), t, font=font(32, False), fill=INK, anchor='mm')
     pages.append(p)

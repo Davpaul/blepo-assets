@@ -16,7 +16,7 @@ MAX_HOURS = 12.0          # keep each plate to an overnight print; a failure the
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--pipe', default='25.0mm')
-ap.add_argument('--profile', default=os.path.join(HERE, 'scad', 'artillery_x1_PETG.ini'))
+ap.add_argument('--profile', default=os.path.join(HERE, 'artillery_x1_PETG_parts.ini'))
 ap.add_argument('--hours', type=float, default=MAX_HOURS)
 ap.add_argument('--only', help='slice one part on its own (for support checks)')
 a = ap.parse_args()

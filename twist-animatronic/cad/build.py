@@ -160,7 +160,12 @@ if __name__ == '__main__':
     json.dump(rows, open(os.path.join(OUT, 'parts.json'), 'w'), indent=1)
     if '--step' in sys.argv:
         asm = cq.Assembly()
-        for name, shape, col, link in assembly.build():
+        for name, shape, col, link in assembly.build(25.0):          # 25 mm conduit, rest pose
             asm.add(shape, name=name, color=cq.Color(*col))
-        asm.save(os.path.join(OUT, 'twist_core_assembly.step'))
+        step = os.path.join(OUT, 'twist_core_assembly.step')
+        asm.save(step)
+        import zipfile
+        with zipfile.ZipFile(step + '.zip', 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+            z.write(step, os.path.basename(step))
+        os.remove(step)
         print('STEP written')

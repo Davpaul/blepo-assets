@@ -17,8 +17,8 @@ Every plate is under 12 hours.
 | `plate_07.gcode` | 9h 18m 28s | 114 g | A1 post_top x2 |
 | `plate_08.gcode` | 8h 44m 42s | 99 g | L1 pole_cap x1, H6 head_frame2 x1 |
 | `plate_09.gcode` | 8h 31m 19s | 84 g | H3 neck_fork x1, B5 post_foot x1 |
-| `plate_10.gcode` | 8h 40m 12s | 97 g | B5 post_foot x2 |
-| `plate_11.gcode` | 10h 1m 45s | 100 g | B2 twist_servo_mount x1, L2 bracket_L x1, A3 tilt_yoke x1 |
+| `plate_10.gcode` | 8h 40m 11s | 97 g | B5 post_foot x2 |
+| `plate_11.gcode` | 10h 11m 28s | 101 g | B2 twist_servo_mount x1, L2 bracket_L x1, A3 tilt_yoke x1 |
 | `plate_12.gcode` | 11h 8m 46s | 99 g | A3 tilt_yoke x1, H5 neck_top x1, L4 pitch_yoke x1, A6 rack x1 |
 | `plate_13.gcode` | 9h 47m 14s | 102 g | A6 rack x1, A7 pinion x2, S1 speaker_mount x1 |
 | `plate_14.gcode` | 8h 4m 43s | 72 g | H8 paddle x2, A5 rack_guide x2, B3 twist_pulley_servo x1 |
