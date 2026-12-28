@@ -18,7 +18,7 @@ input[type=text],input[type=number]{background:#2f333c;color:#eee;border:0;borde
 <h2>Poses</h2><div id="poses"></div>
 <div class="row"><input id="pn" type="text" placeholder="new pose name"><button onclick="post('save_pose',{name:pn.value})">Save current as pose</button></div>
 <h2>Joints</h2><div id="joints"></div>
-<small>Servos not fitted yet (no pin in config.json) are hidden. Gamepad: left stick head, right stick body, right trigger jaw, d-pad up/down both arms.</small>
+<small>Servos not fitted yet (no channel in config.json) are hidden. Gamepad: left stick head, right stick body, right trigger jaw, d-pad up/down both arms.</small>
 <details><summary>Calibration</summary><div id="cal"></div>
 <button onclick="post('save_config')">Save calibration to config.json</button></details>
 <script>

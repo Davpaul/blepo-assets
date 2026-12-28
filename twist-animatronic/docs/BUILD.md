@@ -45,17 +45,17 @@ The DXF files in the same folder are for a laser or CNC.
 
 You wire as you build. Get everything in the wiring kit list in [WIRING.md](WIRING.md#wiring-kit) first.
 
-The picture manual has this drawn out: pages W1 to W7.
+The picture manual has this drawn out: pages W1 to W5.
 
-1. **Build the servo bus board** on the bench ([WIRING.md](WIRING.md#the-servo-bus-board), manual pages W2 to W4): cut the signal track 12 times, bare wire along + and -, 13 three-pin headers, the capacitor, 13 signal wires and a ground wire.
+1. **Servo board** (PCA9685, manual page W2): if its pins came loose, solder them on. Fit the 1000 µF capacitor if there's an empty spot for it.
 2. Push the ESP32 into its screw-terminal breakout, USB socket toward the left edge of the plate.
-3. Screw both boards to the fixed plate, front left (the template shows the spot), on 7 mm spacers with 3 x 20 screws. DC jack and switch beside them with 3 x 12.
-4. Signal wires into the screw terminals with the matching GPIO numbers, ground wire into a GND (manual page W5).
-5. **Power in** (page W6): the fuse goes in the brick's lead near the brick. Jack + through the switch to the bus board +, jack - straight to the bus board -. Use 16 AWG.
+3. Screw both boards to the fixed plate, front left (the template shows the spot), on 7 mm spacers: 3 x 20 screws for the breakout, 2.5 x 20 for the servo board. Servo pins toward the back. DC jack and switch beside them with 3 x 12.
+4. **Four wires** (page W3): servo board VCC to ESP32 3V3, GND to GND, SDA to GPIO 21, SCL to GPIO 22.
+5. **Power in** (page W4): the fuse goes in the brick's lead near the brick. Jack + through the switch to the servo board's V+ screw, jack - to its GND screw. Use 16 AWG.
 6. Before plugging in any servo, switch on and check 5 to 6 V across + and - with a multimeter.
 7. Flash the firmware and copy the files on ([esp32/README.md](../esp32/README.md)). Power the ESP32 from USB. Open the panel with the servo switch off, then switch the servos on.
 
-From here on, **every servo goes the same way**: plug its lead (and any extension) into its row, servo power on, press **Home**, then fit the horn. Brown wire to -. Each stage below says which row and what lead.
+From here on, **every servo goes the same way**: plug its lead (and any extension) into its channel on the servo board, servo power on, press **Home**, then fit the horn. Brown wire to GND. Each stage below says which channel and what lead.
 
 ## Stage 3: Base and body twist
 
@@ -63,7 +63,7 @@ From here on, **every servo goes the same way**: plug its lead (and any extensio
 
 1. Press the 1/4"-20 nut into the bottom of `tripod_foot` (B1) and an M8 nut into the pocket on top. Screw the foot under the fixed plate with four 3.5 x 16, centred on the pivot hole.
 2. Twist servo into `twist_servo_mount` (B2), shaft up, four self-tapping screws. Screw the mount to the plate, front right, with four 3.5 x 12 in the middle of the slots.
-3. **Wire it:** body twist into row GPIO 13. Its own lead reaches. Press **Home**, then fit the disc horn and `twist_pulley_servo` (B3, 40 teeth) on the horn with four M3 x 12.
+3. **Wire it:** body twist into channel 0. Its own lead reaches. Press **Home**, then fit the disc horn and `twist_pulley_servo` (B3, 40 teeth) on the horn with four M3 x 12.
 4. Lazy susan on the plate, centred on the pivot hole, with 3.5 x 12 screws.
 5. `twist_pulley_turn` (B4, 72 teeth) on the beam over its pivot hole, four 3.5 x 12.
 6. Sit the beam on the lazy susan, pole end toward the back. Push the M8 x 100 down through a large washer, the pulley, the beam, the lazy susan and the plate, into the nut in the foot. Snug it, then check the beam still turns freely. Screw the bearing's top ring to the beam.
@@ -92,10 +92,10 @@ Cut the 25 mm PVC electrical conduit with a hacksaw. Square the ends with a file
 ## Stage 5: Body lean
 
 1. Screw a `bracket_L` (L2) to the pole cap with four 3.5 x 16. Fit the side-lean servo, shaft pointing forward.
-   **Wire it:** side lean into row GPIO 27, with a 100 cm extension. Run it down the pole, a loose loop at the pivot, then across the plate.
+   **Wire it:** side lean into channel 2, with a 100 cm extension. Run it down the pole, a loose loop at the pivot, then across the plate.
    **No side-lean servo yet?** Build the joint anyway and zip-tie the roll yoke to the cage so it can't swing. The firmware ignores a joint with no pin.
 2. Build the joint with a `roll_yoke` (L3) over it. Fit the 25 kg servo in the cage on top of the roll yoke for forward lean.
-   **Wire it:** forward lean into row GPIO 14, with a 100 cm extension, the same way down the pole. Leave a loose loop where the lean bends.
+   **Wire it:** forward lean into channel 1, with a 100 cm extension, the same way down the pole. Leave a loose loop where the lean bends.
 3. Press four M4 nuts into the pockets under the top plate of the `pitch_yoke` (L4), then build that joint over the 25 kg servo.
 4. Bolt the `carriage` (L5) on top with four M4 x 12. The angled clamp points forward and up.
 
@@ -116,7 +116,7 @@ The head carries one servo. A small two-way joint lets it nod and tilt, four lin
 1. Press two M4 nuts into the pockets under the tab of `neck_leg`. Sit `neck_fork` (H3) on the tab and fix it with two M4 x 16 from above.
 2. Drop `neck_cross` (H4) into the fork, low hole side to side. Push a 40 mm M3 pin through fork and cross, add a nyloc nut, snug it and back off a quarter turn. This is the nod pin.
 3. Head-twist servo into the cage of `head_frame2` (H6), pushed in from below with its shaft pointing down.
-   **Wire it:** head twist into row GPIO 16. It's the longest run: a 100 cm and a 50 cm extension joined. Run it along the entry pipe with the sheaths, a loop at the neck and at the lean, down the pole. Press **Home**, then fit a disc horn.
+   **Wire it:** head twist into channel 3. It's the longest run: a 100 cm and a 50 cm extension joined. Run it along the entry pipe with the sheaths, a loop at the neck and at the lean, down the pole. Press **Home**, then fit a disc horn.
 4. Bolt `neck_top` (H5) to that horn from underneath with four M3 x 6, posts pointing down.
 5. Lower `neck_top` over the cross so its tabs straddle it front and back. Push a 35 mm M3 pin through front to back. This is the tilt pin.
 6. Hold `jaw_lever` (H7) under the front of `head_frame2`, cheeks outside the hinge block, lever on the same side as the small sheath block. A 45 mm M3 pin through as the hinge, nyloc nut, leave it free.
@@ -134,7 +134,7 @@ Do this once the ESP32 is wired, so you can centre the servos.
 
 **Pull units.** Screw the three `pull_unit` parts (L7) to the pads of the pole mount, sheath sockets pointing up, four 3.5 x 12 each. Nod on the left pad, tilt on the right, jaw at the back. Drop a servo in each.
 
-**Wire them:** nod into row GPIO 18, tilt into 17, jaw into 19, each with a 50 cm extension, down the pole and across the plate. Press **Home**, then fit a horn and bolt a `drum` (L8) to it with four M3 x 12, the slot in the drum's rim pointing away from the sockets.
+**Wire them:** nod into channel 4, tilt into 5, jaw into 6, each with a 50 cm extension, down the pole and across the plate. Press **Home**, then fit a horn and bolt a `drum` (L8) to it with four M3 x 12, the slot in the drum's rim pointing away from the sockets.
 
 **Sheaths.** Cut five lengths of PTFE tube with a sharp blade, square ends. Run each from its pull-unit socket up the pole, past the lean stack, along the entry pipe to the neck:
 
@@ -167,7 +167,7 @@ The arms stand on the fixed plate. They don't twist or lean with the body.
 1. Screw a `post_foot` to the plate at each arm position, four 3.5 x 16. Push in a 22 cm post and nip the pinch bolt.
 2. `post_top` (A1) on each post, M5 x 25 pinch bolt. Turn it so its toothed boss sits on the side the template shows.
 3. Pan servo into `servo_base` (A2). Bolt the base to the post top with an M6 x 30 from underneath and an M6 nut.
-   **Wire it**, then **Home**, then the horn. Right arm: pan 25, tilt 26, piston 32. Left arm: pan 21, tilt 22, piston 23. Each gets a 50 cm extension, run down its post and along the plate. Leave a loop at each joint the lead crosses.
+   **Wire it**, then **Home**, then the horn. Left arm: pan 8, tilt 9, piston 10. Right arm: pan 12, tilt 13, piston 14. Each gets a 50 cm extension, run down its post and along the plate. Leave a loop at each joint the lead crosses.
 4. `bracket_L` onto that horn (M3 x 6 from inside), tilt servo into it. Wire it, **Home**, horn.
 5. `tilt_yoke` (A3, four M4 nuts in first) over the tilt servo.
 6. Bolt `slide_stage` (A4) on top with four M4 x 10. Two go in through the floor of the cage, two through the access holes in the shelf.

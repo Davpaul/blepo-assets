@@ -10,15 +10,23 @@ class Pin:
     def __init__(self, n): self.n = n
 
 
-class PWM:
+class I2C:
+    """Fake bus with a PCA9685 on it: decodes channel writes back to pulse lengths in ns, keyed by channel."""
     log = {}
-    def __init__(self, pin, freq=50): self.pin = pin.n; self.freq = freq; PWM.log[pin.n] = 0
-    def duty_ns(self, v=None):
-        if v is not None: PWM.log[self.pin] = v
-        return PWM.log[self.pin]
+    pre = None
+    def __init__(self, bus, scl=None, sda=None, freq=None): self.scl, self.sda = scl.n, sda.n
+    def writeto_mem(self, addr, reg, data):
+        assert addr == 0x40
+        if reg == 0xFE: I2C.pre = data[0]
+        elif reg >= 6:
+            assert len(data) == 4
+            ch = (reg - 6) // 4
+            period = 1e9 * (I2C.pre + 1) * 4096 / 25e6
+            I2C.log[ch] = 0 if data[3] & 0x10 else (data[2] | data[3] << 8) * period / 4096
 
 
-sys.modules['machine'] = types.SimpleNamespace(Pin=Pin, PWM=PWM)
+PWM = I2C                                          # the asserts below read PWM.log, now keyed by PCA9685 channel
+sys.modules['machine'] = types.SimpleNamespace(Pin=Pin, I2C=I2C)
 tmp = tempfile.mkdtemp()
 for f in ('main.py', 'config.json', 'panel.html'):
     shutil.copy(os.path.join(ESP, f), tmp)
@@ -26,10 +34,11 @@ os.chdir(tmp); sys.path.insert(0, tmp)
 import main                                        # noqa: E402
 
 cfg = json.load(open('config.json'))
-# ---- pins are legal and distinct
-pins = [j['pin'] for j in cfg['joints'].values() if j['pin'] is not None]
-bad = set(range(6, 12)) | {0, 2, 12, 15} | set(range(34, 40))
-assert len(pins) == len(set(pins)) == 11 and not (set(pins) & bad), pins
+# ---- channels are legal and distinct, I2C on the usual pins
+chs = [j['ch'] for j in cfg['joints'].values() if j['ch'] is not None]
+assert len(chs) == len(set(chs)) == 12 and all(0 <= c <= 15 for c in chs), chs
+assert cfg['pca9685'] == {'sda': 21, 'scl': 22, 'address': 64}
+YAW, JAW = cfg['joints']['yaw']['ch'], cfg['joints']['jaw']['ch']
 # ---- same maths as the Pi version
 sys.path.insert(0, PI)
 from twist.rig import Rig as PiRig                 # noqa: E402
@@ -45,7 +54,8 @@ assert abs(es.pulse('head_pitch', 20) - (1500 + 20 * 1.95 * 2000 / 180)) < 1e-6
 assert es.pulse('pan_r', 45) == 1000 if cfg['joints']['pan_r']['invert'] else True
 es.set('head_roll', 90); assert es.target['head_roll'] == 25
 for _ in range(100): es.step(0.02)
-assert PWM.log[13] == 1500000, PWM.log                       # yaw at centre, in nanoseconds
+assert abs(PWM.log[YAW] - 1500000) < 5000, PWM.log            # yaw at centre, in nanoseconds (PCA9685 steps are about 4.9 us)
+assert I2C.pre == 121                                         # 50 Hz
 es.set('jaw', 30, direct=True); es.step(0.02); assert es.pos['jaw'] == 30
 es.set('head_yaw', 60); es.step(0.02); assert 0 < es.pos['head_yaw'] < 60
 es.relax(); assert all(v == 0 for v in PWM.log.values()); es.wake()
@@ -65,7 +75,7 @@ async def web():
     call = lambda f, *a: loop.run_in_executor(None, f, *a)
     assert b'Twist' in await call(get, '/') and b'Voice' not in await call(get, '/')
     st = json.loads(await call(get, '/api/state'))
-    assert st['joints']['yaw']['present'] and not st['joints']['lean_roll']['present'] and len(st['joints']) == 13
+    assert st['joints']['yaw']['present'] and st['joints']['lean_roll']['present'] and not st['joints']['ext_r']['present'] and len(st['joints']) == 13
     await call(post, '/api/set', {'tilt_l': 30, 'ext_l': 500}); assert rig.target['tilt_l'] == 30 and rig.target['ext_l'] == 90
     await call(post, '/api/pose', {'name': 'curious'}); assert rig.target['head_roll'] == 18
     await call(post, '/api/save_pose', {'name': 'mine'}); assert 'mine' in json.load(open('config.json'))['poses']
@@ -74,9 +84,9 @@ async def web():
     await call(post, '/api/idle', {'on': True}); await asyncio.sleep(0.3); assert rig.idle_on
     await call(post, '/api/pose', {'name': 'home'}); assert not rig.idle_on
     await asyncio.sleep(1.0)
-    assert abs(PWM.log[19] - rig.pulse('jaw', rig.pos['jaw']) * 1000) < 2000                # servo loop is writing pulses
-    await call(post, '/api/relax', {}); await asyncio.sleep(0.1); assert not rig.enabled and PWM.log[13] == 0
-    await call(post, '/api/wake', {}); await asyncio.sleep(0.1); assert rig.enabled and PWM.log[13] > 0
+    assert abs(PWM.log[JAW] - rig.pulse('jaw', rig.pos['jaw']) * 1000) < 6000                # servo loop is writing pulses
+    await call(post, '/api/relax', {}); await asyncio.sleep(0.1); assert not rig.enabled and PWM.log[YAW] == 0
+    await call(post, '/api/wake', {}); await asyncio.sleep(0.1); assert rig.enabled and PWM.log[YAW] > 0
     try:
         await call(post, '/api/set', {'nope': 1}); raise SystemExit('bad joint accepted')
     except urllib.error.HTTPError as e:

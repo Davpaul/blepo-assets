@@ -31,7 +31,7 @@ NEMA 17 steppers on TMC2208 or TMC2209 drivers for nod, tilt, mouth and body twi
 ## Still to do
 
 - **Firmware:** arm limits so hands and rods can't hit the head, arms swing out before a side lean, 18 degree lean limits for the test puppet, and playing the emotion files.
-- **Config:** `lean_roll` needs a pin in `esp32/config.json`. Set `range_deg` to 270 if the 35 kg servos are the 270 degree type.
+- **Electronics:** now a PCA9685 servo board (28 Dec). Firmware, manual (pages W1 to W5) and WIRING.md updated. `lean_roll` is on channel 2. Set `range_deg` to 270 if the 35 kg servos are the 270 degree type.
 - **Hardware:** holder for the bearing under the pole end (bearing type unknown).
 - **Measure:** the real Twist (height, back hole height and width, inside of the head) before cutting pipe for him, and the eye screens once bought.
 

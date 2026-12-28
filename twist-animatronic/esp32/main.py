@@ -1,4 +1,4 @@
-# Twist servo controller for an ESP32 (MicroPython). Drives the servos straight from the ESP32's PWM pins.
+# Twist servo controller for an ESP32 (MicroPython). Drives the servos through a PCA9685 16-channel board on I2C.
 # Web panel on http://twist.local or the IP address printed on the serial console.
 import json
 import math
@@ -8,7 +8,7 @@ try:
     import uasyncio as asyncio
 except ImportError:                      # lets the same file run under normal Python for testing
     import asyncio
-from machine import Pin, PWM
+from machine import Pin, I2C
 
 try:
     import network
@@ -31,6 +31,47 @@ def rnd():
         return random.random()
 
 
+class PCA9685:
+    """Minimal driver: 50 Hz servo pulses on 16 channels. Pulse lengths are set in nanoseconds."""
+    OSC = 25000000
+
+    def __init__(self, i2c, addr=0x40, freq=50):
+        self.i2c, self.addr = i2c, addr
+        pre = int(self.OSC / (4096 * freq) + 0.5) - 1
+        self._w(0x00, 0x10)                      # MODE1: sleep, so the prescaler can be set
+        self._w(0xFE, pre)
+        self._w(0x00, 0x20)                      # wake, register auto-increment
+        time.sleep(0.001)
+        self._w(0x01, 0x04)                      # MODE2: totem-pole outputs
+        self.period_ns = 1e9 * (pre + 1) * 4096 / self.OSC
+        for ch in range(16):
+            self.set_ns(ch, 0)
+
+    def _w(self, reg, val):
+        self.i2c.writeto_mem(self.addr, reg, bytes([val]))
+
+    def set_ns(self, ch, ns):
+        if ns <= 0:
+            data = bytes([0, 0, 0, 0x10])        # full off: the servo goes limp
+        else:
+            off = min(4095, int(ns * 4096 / self.period_ns + 0.5))
+            data = bytes([0, 0, off & 0xFF, off >> 8])
+        self.i2c.writeto_mem(self.addr, 0x06 + 4 * ch, data)
+
+    def channel(self, ch):
+        return Channel(self, ch)
+
+
+class Channel:
+    """Looks like machine.PWM to the rest of the code: duty_ns(pulse length in ns)."""
+
+    def __init__(self, pca, ch):
+        self.pca, self.ch = pca, ch
+
+    def duty_ns(self, ns):
+        self.pca.set_ns(self.ch, ns)
+
+
 class Rig:
     """Named joints, calibration, limits, easing and the neck mixing. Same maths as the Pi version."""
 
@@ -43,9 +84,12 @@ class Rig:
         self.enabled = not cfg.get('start_relaxed', False)
         self.idle_on = False
         self.pwm = {}
+        b = cfg.get('pca9685', {})
+        i2c = I2C(0, scl=Pin(b.get('scl', 22)), sda=Pin(b.get('sda', 21)), freq=400000)
+        self.pca = PCA9685(i2c, b.get('address', 0x40))
         for n, j in self.joints.items():
-            if j.get('pin') is not None:
-                self.pwm[n] = PWM(Pin(j['pin']), freq=50)
+            if j.get('ch') is not None:
+                self.pwm[n] = self.pca.channel(j['ch'])
         self._release_all()
 
     # ------------------------------------------------------------ maths

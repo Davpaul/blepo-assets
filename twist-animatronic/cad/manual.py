@@ -28,32 +28,32 @@ def font(sz, bold=True):
 
 
 # ---------------------------------------------------------------- the step list
-SERVO = {'servo_yaw': 'MG996R', 'servo_lean_roll': '20-25 kg', 'servo_lean_pitch': '25 kg', 'servo_head_twist': 'MG996R',
+SERVO = {'servo_yaw': 'MG996R', 'servo_lean_roll': '35 kg', 'servo_lean_pitch': '35 kg', 'servo_head_twist': 'MG996R',
          'servo_nod': 'MG996R', 'servo_tilt': 'MG996R', 'servo_jaw': 'MG996R'}
 F = lambda kind, size, qty, note='': (kind, size, qty, note)
 EARS = F('wood', 'ST4.2 x 16', 4, 'servo ears')
 PINCH = lambda n=1: [F('bolt', 'M5 x 25', n), F('nyloc', 'M5', n)]
 
-# Servo leads: (label, GPIO, extension to add to a 30 cm servo lead, where it runs).
+# Servo leads: (label, PCA9685 channel, extension to add to a 30 cm servo lead, where it runs).
 # Lengths come from the CAD route plus slack for the joints it crosses (see docs/WIRING.md).
 LEADS = {
-    'servo_yaw': ('body twist', 13, None, 'straight to the bus board along the plate'),
-    'servo_lean_roll': ('side lean', 27, '100 cm', 'down the pole, loop at the pivot, across the plate'),
-    'servo_lean_pitch': ('forward lean', 14, '100 cm', 'down the pole, loop at the pivot, across the plate'),
-    'servo_head_twist': ('head twist', 16, '100 + 50 cm', 'along the entry pipe with the sheaths, down the pole'),
-    'servo_nod': ('head nod', 18, '50 cm', 'down the pole, loop at the pivot, across the plate'),
-    'servo_tilt': ('head tilt', 17, '50 cm', 'down the pole, loop at the pivot, across the plate'),
-    'servo_jaw': ('jaw', 19, '50 cm', 'down the pole, loop at the pivot, across the plate'),
-    'servo_pan_r': ('right arm pan', 25, '50 cm', 'down the right post, across the plate'),
-    'servo_tilt_r': ('right arm tilt', 26, '50 cm', 'down the right post, across the plate'),
-    'servo_ext_r': ('right arm piston', 32, '50 cm', 'down the right post, across the plate'),
-    'servo_pan_l': ('left arm pan', 21, '50 cm', 'down the left post to the bus board'),
-    'servo_tilt_l': ('left arm tilt', 22, '50 cm', 'down the left post to the bus board'),
-    'servo_ext_l': ('left arm piston', 23, '50 cm', 'down the left post to the bus board'),
+    'servo_yaw': ('body twist', 0, None, 'straight to the servo board along the plate'),
+    'servo_lean_pitch': ('forward lean', 1, '100 cm', 'down the pole, loop at the pivot, across the plate'),
+    'servo_lean_roll': ('side lean', 2, '100 cm', 'down the pole, loop at the pivot, across the plate'),
+    'servo_head_twist': ('head twist', 3, '100 + 50 cm', 'along the entry pipe with the sheaths, down the pole'),
+    'servo_nod': ('head nod', 4, '50 cm', 'down the pole, loop at the pivot, across the plate'),
+    'servo_tilt': ('head tilt', 5, '50 cm', 'down the pole, loop at the pivot, across the plate'),
+    'servo_jaw': ('jaw', 6, '50 cm', 'down the pole, loop at the pivot, across the plate'),
+    'servo_pan_l': ('left arm pan', 8, '50 cm', 'down the left post to the servo board'),
+    'servo_tilt_l': ('left arm tilt', 9, '50 cm', 'down the left post to the servo board'),
+    'servo_ext_l': ('left arm piston', 10, '50 cm', 'down the left post to the servo board'),
+    'servo_pan_r': ('right arm pan', 12, '50 cm', 'down the right post, across the plate'),
+    'servo_tilt_r': ('right arm tilt', 13, '50 cm', 'down the right post, across the plate'),
+    'servo_ext_r': ('right arm piston', 14, '50 cm', 'down the right post, across the plate'),
 }
 W = lambda *names: {'wire': list(names)}
-ELEC = ['esp32_board', 'esp32_terminals', 'esp32_devkit', 'esp32_module', 'bus_board', 'bus_headers', 'bus_pins', 'bus_cap',
-        'power_jack', 'power_switch', 'power_switch_rocker']
+ELEC = ['esp32_board', 'esp32_terminals', 'esp32_devkit', 'esp32_module', 'pca_board', 'pca_headers', 'pca_pins', 'pca_terminal',
+        'pca_cap', 'power_jack', 'power_switch', 'power_switch_rocker']
 
 STEPS = [
     # (stage, title, new items, fasteners, note, options)
@@ -62,13 +62,13 @@ STEPS = [
      'Press both nuts in first. Drill the plate from the template (docs/boards). The foot centres on the 8.5 mm pivot hole.',
      {'view': 'below', 'frame': ['tripod_foot']}),
     ('1  BASE', 'Electronics onto the plate', ELEC,
-     [F('wood', '3 x 20', 8, 'through spacers'), F('wood', '3 x 12', 4, 'jack + switch')],
-     'Build the bus board first (pages W2 to W4). Both boards sit on 7 mm spacers, front left: the template marks the spot. '
-     'USB socket toward the left edge. Jack and switch screw down beside them.',
-     {'view': 'top', 'before': ['overview', 'cut', 'bare', 'pins'], 'after': ['signal']}),
+     [F('wood', '3 x 20', 4, 'ESP32, spacers'), F('wood', '2.5 x 20', 4, 'servo board'), F('wood', '3 x 12', 4, 'jack + switch')],
+     'Both boards sit on 7 mm spacers, front left: the template marks the spot. Servo board pins toward the back, '
+     'ESP32 USB socket toward the left edge. Jack and switch screw down beside them.',
+     {'view': 'top', 'before': ['overview', 'board'], 'after': ['signal']}),
     ('1  BASE', 'Power in and first switch-on', [], [],
      'Follow page W6. Meter check before any servo goes on. Then flash the firmware and open the panel on your phone.',
-     {'view': 'top', 'frame': ['power_jack', 'bus_board'], 'mark': ['power_jack', 'power_switch', 'power_switch_rocker', 'bus_board'],
+     {'view': 'top', 'frame': ['power_jack', 'pca_board'], 'mark': ['power_jack', 'power_switch', 'power_switch_rocker', 'pca_board', 'pca_terminal'],
       'after': ['power', 'plug']}),
     ('1  BASE', 'Twist servo on the fixed plate', ['twist_servo_mount', 'servo_yaw'],
      [EARS, F('wood', '3.5 x 12', 4, 'mid-slot')],
@@ -483,14 +483,12 @@ WIRING_KIT = [  # (item, qty, what for)
     ('Inline blade fuse holder + 10 A fuse', '1', 'Cut into the brick lead, near the brick'),
     ('DC jack to screw terminal adapter, 5.5 x 2.1', '1', 'Female. The brick plugs into it'),
     ('Rocker switch, 10 A', '1', 'Servo power. On after the ESP32 boots'),
-    ('16 AWG silicone wire, red + black', '1 m', 'Jack to switch to the bus board'),
-    ('Stripboard, at least 80 x 38 mm (31 x 15 holes)', '1', 'The servo bus board. Cut a bigger one down'),
-    ('Male header strip, 40 pin', '1', 'Snapped into 13 pieces of 3'),
-    ('Spacers about 7 mm, for 3 mm screws', '8', 'Under both boards. Nylon, or 2 nuts each'),
-    ('Bare tinned copper wire', '30 cm', 'Soldered along the + and - tracks'),
-    ('1000 uF 16 V capacitor', '1', 'Across + and - on the bus board'),
+    ('16 AWG silicone wire, red + black', '1 m', 'Jack to switch to the servo board'),
+    ('PCA9685 16-channel servo board', '1', 'Every servo plugs into this. Comes with pins on, or loose to solder'),
+    ('Spacers about 7 mm', '8', 'Under both boards. Nylon, or 2 nuts each'),
+    ('1000 uF 16 V capacitor', '1', 'Only if the servo board has an empty spot for one'),
     ('ESP32 screw-terminal breakout (38 pin)', '1', 'Holds the ESP32, screws to the plate'),
-    ('22 AWG wire (you have it)', '2 m', 'Bus board signal rows to the GPIO terminals, and GND link'),
+    ('4 female-to-bare jumper wires, or 22 AWG', '4', 'Servo board to the ESP32: VCC, GND, SDA, SCL'),
     ('Servo extension lead, 50 cm', '10', 'Pull units 3, arms 6, head 1'),
     ('Servo extension lead, 100 cm', '3', 'Lean 2, head 1'),
     ('USB cable + phone charger', '1', 'Powers the ESP32'),
@@ -511,7 +509,7 @@ def page_wiring():
         d.text((230, y + 10), item, font=font(25), fill=INK)
         d.text((230, y + 45), why, font=font(20, False), fill=(90, 90, 90))
         y += 84
-    d.text((60, y + 20), 'Tools: soldering iron, craft knife, multimeter with a beep setting, small screwdriver.',
+    d.text((60, y + 20), 'Tools: multimeter, small screwdriver, soldering iron only if the servo board pins come loose.',
            font=font(23, False), fill=INK)
     return p
 
@@ -597,16 +595,16 @@ def main():
                                    '2. Take the rubber grommets off the servo ears.',
                                    '3. Pivot bolts are hinges: snug, then back off a quarter turn.']),
                  ('Servos', ['MG996R: body twist, head twist, nod, tilt, jaw, all six arm servos.',
-                             '25 kg: forward lean.  20 to 25 kg: side lean.']),
-                 ('Wiring', ['You wire as you build. Green boxes say which bus row and what lead.']),
+                             '35 kg: forward lean and side lean.']),
+                 ('Wiring', ['You wire as you build. After each servo step, a page shows which channel and what lead.']),
                  ('Colour code', ['Orange and blue pieces: printed.  Black: servos.  White: pipe.  Wood colour: plywood.',
                                   'New parts in colour, built parts grey.'])]),
              page_parts(), page_hardware(), page_wiring()]
     done = []
     total = len(STEPS)
     import manual_wiring as MW
-    extra = {'overview': lambda: MW.page_overview(sc), 'cut': MW.page_bus_cut, 'bare': MW.page_bus_bare,
-             'pins': MW.page_bus_pins, 'signal': MW.page_signal, 'power': MW.page_power, 'plug': MW.page_plug}
+    extra = {'overview': lambda: MW.page_overview(sc), 'board': MW.page_board, 'signal': MW.page_signal,
+             'power': MW.page_power, 'plug': MW.page_plug}
     for i, (stage, title, new, fast, note, opt) in enumerate(STEPS, 1):
         shown_old = [n for n in done]
         pages += [extra[k]() for k in opt.get('before', [])]

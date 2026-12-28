@@ -1,39 +1,47 @@
 # ESP32 controller
 
-Runs the servos straight from an ESP32 dev board, with no Raspberry Pi and no PCA9685. Written for the **ESP32-DevKitC-32 (ESP-WROOM-32, CH340C)**. It gives you the same web panel, limits, easing, saved poses, idle movement and head-turn mixing as the Pi version. It does not speak yet (see the end).
+Runs the servos through a **PCA9685 16-channel servo board** on I2C, from an ESP32 dev board. No Raspberry Pi. Written for the **ESP32-DevKitC-32 (ESP-WROOM-32, CH340C)**. It gives you the same web panel, limits, easing, saved poses, idle movement and head-turn mixing as the Pi version. It does not speak yet (see the end).
 
-Tested: the firmware passes `tests/test_esp32.py` under normal Python with a fake PWM, matches the Pi version's maths, and loads and runs in the MicroPython 1.22 interpreter. It has not been run on your board.
+Tested: the firmware passes `tests/test_esp32.py` under normal Python with a fake PCA9685 on a fake I2C bus, matches the Pi version's maths, and the driver runs in the MicroPython 1.22 interpreter (a 2100 µs pulse comes out as 430 counts at 50 Hz). It has not been run on your board.
+
+## ESP32 to servo board
+
+| Servo board pin | ESP32 |
+|---|---|
+| VCC | 3V3 |
+| GND | GND |
+| SDA | GPIO 21 |
+| SCL | GPIO 22 |
+
+The board's address is 0x40 (64 in `config.json`), the default with no address pads soldered.
 
 ## Which servo goes where
 
-Signal wire (orange or yellow) to the GPIO shown. Only the servos you have are wired. The other two joints have `pin: null` in `config.json`, so the panel hides them until you add a pin.
+Each servo plugs into a channel on the servo board: orange on PWM, red on V+, brown on GND. A joint with `ch: null` in `config.json` is hidden in the panel.
 
-| Joint | GPIO | Servo |
+| Joint | Channel | Servo |
 |---|---|---|
-| `yaw` body twist | 13 | MG996R |
-| `lean_pitch` lean forward/back | 14 | 25 kg servo |
-| `head_yaw` head twist | 16 | MG996R |
-| `head_roll` head tilt | 17 | MG996R |
-| `head_pitch` head nod | 18 | MG996R |
-| `jaw` | 19 | MG996R |
-| `pan_l` | 21 | MG996R |
-| `tilt_l` | 22 | MG996R |
-| `ext_l` left arm piston | 23 | MG996R |
-| `pan_r` | 25 | MG996R |
-| `tilt_r` | 26 | MG996R |
-| `lean_roll` side lean | 27 | not fitted |
-| `ext_r` right arm piston | 32 | not fitted |
-
-These pins avoid the ones that cause trouble on this board (6 to 11 are the flash, 12 can stop it booting, 0 and 2 and 15 are boot pins, 34 to 39 can't output).
+| `yaw` body twist | 0 | MG996R |
+| `lean_pitch` lean forward/back | 1 | 35 kg |
+| `lean_roll` side lean | 2 | 35 kg |
+| `head_yaw` head twist | 3 | MG996R |
+| `head_pitch` head nod | 4 | MG996R |
+| `head_roll` head tilt | 5 | MG996R |
+| `jaw` | 6 | MG996R |
+| `pan_l` | 8 | MG996R |
+| `tilt_l` | 9 | MG996R |
+| `ext_l` left arm piston | 10 | MG996R |
+| `pan_r` | 12 | MG996R |
+| `tilt_r` | 13 | MG996R |
+| `ext_r` right arm piston | 14 when fitted (`null` now) | not bought |
 
 ## Power
 
-- **Servos need their own supply**: 5 to 6 V, 5 A or more (an old PC power supply's 5 V rail works). The ESP32 cannot power them.
-- **Join the grounds.** Servo supply ground, ESP32 GND and every servo's brown wire go together.
-- Put a **1000 uF capacitor** across the servo supply near the servos.
+- **Servos need their own supply** into the servo board's blue screw terminal: 5 to 6 V, 10 A. The ESP32 cannot power them. See docs/WIRING.md for which supply.
+- The GND wire between the servo board and the ESP32 joins the grounds.
 - Power the ESP32 from its USB socket.
-- Power the servos **after** the ESP32 has started, or the pins can twitch them at boot. A switch on the servo supply does it.
-- The 25 kg servo wants 6 V or more for its full torque. At 5 V expect about 21 kg.
+- Power the servos **after** the ESP32 has started. A switch on the servo supply does it.
+- If the 35 kg servos are the 270 degree kind, set their `range_deg` to 270.
 
 ## Install
 
@@ -59,9 +67,9 @@ These pins avoid the ones that cause trouble on this board (6 to 11 are the flas
 3. Work through the calibration section as in Stage 11 of the build guide (docs/BUILD.md).
 4. Press **Save calibration**. That writes `config.json` on the board.
 
-## When you add the missing servos
+## When you add the right arm piston
 
-Wire the signal wire to GPIO 27 (side lean) or GPIO 32 (right arm piston), set that joint's `pin` in `config.json` to the number, and copy the file across again. Leave the 25 kg servo's `lean_pitch` limits at the safe ±22 degrees until you've tested.
+Plug it into channel 14, set `ext_r`'s `ch` in `config.json` to 14, and copy the file across again. Leave the lean limits at the safe ±22 degrees until you've tested.
 
 ## What it does not do yet
 

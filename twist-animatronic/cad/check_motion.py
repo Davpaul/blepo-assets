@@ -28,7 +28,7 @@ BASE = {'tripod_foot', 'servo_yaw', 'deck_fixed', 'lazy_susan', 'twist_servo_mou
 ARMS_FIXED = {p + s for s in ('_r', '_l') for p in ('post_foot', 'pipe_post', 'post_top', 'arm_base', 'servo_pan',
                'arm_bracket_L', 'servo_tilt', 'arm_tilt_yoke', 'arm_slide_stage', 'servo_ext', 'arm_rack_guide',
                'arm_pinion', 'arm_rack', 'arm_rod_cap', 'arm_rod')}
-BASE = BASE | ARMS_FIXED | {'esp32_board', 'esp32_terminals', 'esp32_devkit', 'esp32_module', 'bus_board', 'bus_headers', 'bus_pins', 'bus_cap', 'power_jack', 'power_switch', 'power_switch_rocker', 'knuckle_speaker', 'speaker_mount'}   # do not turn with the body
+BASE = BASE | ARMS_FIXED | {'esp32_board', 'esp32_terminals', 'esp32_devkit', 'esp32_module', 'pca_board', 'pca_headers', 'pca_pins', 'pca_terminal', 'pca_cap', 'power_jack', 'power_switch', 'power_switch_rocker', 'knuckle_speaker', 'speaker_mount'}   # do not turn with the body
 def arm(s, level):
     ext = {'arm_rack_' + s, 'arm_rod_cap_' + s, 'arm_rod_' + s}
     tilt = ext | {'arm_tilt_yoke_' + s, 'arm_slide_stage_' + s, 'servo_ext_' + s, 'arm_rack_guide_' + s, 'arm_pinion_' + s}
