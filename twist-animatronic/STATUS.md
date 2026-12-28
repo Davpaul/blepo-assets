@@ -2,7 +2,9 @@
 
 ## Ready to print
 
-Three plates in `print/strong/`: stronger lean parts (L3, L4 and one L2) and the counterweight. See the README there for settings and screws.
+Three plates in `print/strong/`: stronger lean parts (L2n, L3n, L4n), the counterweight (L9n cup, L10n lid) and a reprint of one A3 tilt yoke. See the README there for settings and screws.
+
+- One of the two printed A3 tilt yokes is weak and printed badly. It's reprinted solid on plate 2. Bin the bad one once the new one is off the bed.
 
 - The user has 2 x 35 kg servos for the two leans, so no side-lean lock is needed. The original printed lean parts are too weak for them.
 - The PVC pole is still under target if someone grabs it (1.7 against 2). A snug timber dowel inside should stiffen it.

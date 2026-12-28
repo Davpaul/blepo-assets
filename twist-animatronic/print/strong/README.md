@@ -1,18 +1,30 @@
-# Stronger lean parts and counterweight
+# Stronger lean parts, counterweight and A3 reprint
 
 Print these before fitting the 35 kg servos. They bolt in place of the originals. PETG, Artillery Sidewinder X1 on Klipper.
 
 | Plate | Parts | Time | Filament |
 |---|---|---|---|
-| `plate_1_lean_yokes` | L3 side-lean yoke, L4 forward-lean yoke | 11 h 12 min | 150 g |
-| `plate_2_lean_bracket_and_weight_lid` | L2 lean bracket, counterweight lid | 6 h 53 min | 74 g |
-| `plate_3_counterweight_cup` | Counterweight cup | 9 h 5 min | 119 g |
+| `plate_1_lean_yokes` | L3n side-lean yoke, L4n forward-lean yoke | 11 h 13 min | 150 g |
+| `plate_2_lean_bracket_lid_A3` | L2n lean bracket, L10n counterweight lid, A3 tilt yoke (reprint) | 9 h 52 min | 104 g |
+| `plate_3_counterweight_cup` | L9n counterweight cup | 9 h 3 min | 119 g |
+
+## Codes
+
+The new parts have their code cut in, with **n** for new, so you can tell them from the first prints.
+
+| Code | Part | Replaces |
+|---|---|---|
+| L2n | Lean bracket (on the pole cap) | The L2 on the pole cap. The two arm L2s stay |
+| L3n | Side-lean yoke | L3 |
+| L4n | Forward-lean yoke | L4 |
+| L9n | Counterweight cup (code on the outside wall) | New |
+| L10n | Counterweight lid | New |
+| A3 | Arm tilt yoke, a straight reprint | **One of the two A3s printed weak and rough.** Bin that one. Same shape, but printed solid this time (8 walls, 100% infill) |
 
 Unzip the G-code before printing.
 
 - **Keep the lean parts solid.** 8 walls, 100% infill, same way up as on the plate. At 60% infill the bracket drops below target.
 - Only the lean bracket needs replacing. The two L2 brackets in the arms can stay.
-- The parts have no codes on them. The new yokes have one thicker arm. Mark them with a pen.
 - Yoke horn screws become M3 x 12. Check they don't bottom out in the servo horn.
 - The four carriage bolts become M4 x 16.
 - Fit the counterweight's locking screw through the collar into the pipe, so it doesn't rely on the clamp alone.
