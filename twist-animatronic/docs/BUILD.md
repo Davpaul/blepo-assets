@@ -6,7 +6,7 @@ Allow a weekend once the parts are printed. The picture manual, [Twist_assembly_
 
 Three habits that save grief:
 
-- **Centre every servo before fitting its horn.** Wire the ESP32 first (stage 9), press **Home** on its panel and leave the servos powered while you fit horns. Each joint is then built in its middle position.
+- **Centre every servo before fitting its horn.** The electronics go on in stage 2, before any servo. Then each servo gets plugged in as you fit it, you press **Home** on the panel, and you fit its horn with the servo held at centre. Each joint is then built in its middle position.
 - **Take the rubber grommets off the servo ears.** The screws go straight through the ears into the printed cage for a rigid mount.
 - **Don't overtighten pivots.** The M5 pivot bolts are hinges. Snug, then back off a quarter turn. The nyloc nut keeps them there.
 
@@ -41,13 +41,26 @@ Two pieces of 12 mm plywood, both from one 400 x 700 mm sheet.
 
 The DXF files in the same folder are for a laser or CNC.
 
-## Stage 2: Base and body twist
+## Stage 2: Electronics and power
+
+You wire as you build. Get everything in the wiring kit list in [WIRING.md](WIRING.md#wiring-kit) first.
+
+1. **Build the servo bus board** (WIRING.md has a drawing): 13 rows of 3 header pins on stripboard. Each row is signal, +, -. Solder bare wire along the + and - tracks so they carry the current, and the 1000 µF capacitor across them.
+2. Push the ESP32 into its screw-terminal breakout. Run a 22 AWG wire from each row's signal track to its GPIO terminal (13, 14, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32), and one from the - track to a GND terminal. Label each row with its GPIO number.
+3. Screw both boards to the fixed plate, front left (the template shows the spot), with 3.5 x 12 screws.
+4. **Power in:** supply + to the fuse, then the switch, then the bus board +. Supply - straight to the bus board -. Use 16 AWG.
+5. Before plugging in any servo, switch on and check 5 to 6 V across + and - with a multimeter.
+6. Flash the firmware and copy the files on ([esp32/README.md](../esp32/README.md)). Power the ESP32 from USB. Open the panel with the servo switch off, then switch the servos on.
+
+From here on, **every servo goes the same way**: plug its lead (and any extension) into its row, servo power on, press **Home**, then fit the horn. Brown wire to -. Each stage below says which row and what lead.
+
+## Stage 3: Base and body twist
 
 ![base](img/base.png)
 
 1. Press the 1/4"-20 nut into the bottom of `tripod_foot` (B1) and an M8 nut into the pocket on top. Screw the foot under the fixed plate with four 3.5 x 16, centred on the pivot hole.
 2. Twist servo into `twist_servo_mount` (B2), shaft up, four self-tapping screws. Screw the mount to the plate, front right, with four 3.5 x 12 in the middle of the slots.
-3. Servo centred. Disc horn on, then `twist_pulley_servo` (B3, 40 teeth) on the horn with four M3 x 12.
+3. **Wire it:** body twist into row GPIO 13. Its own lead reaches. Press **Home**, then fit the disc horn and `twist_pulley_servo` (B3, 40 teeth) on the horn with four M3 x 12.
 4. Lazy susan on the plate, centred on the pivot hole, with 3.5 x 12 screws.
 5. `twist_pulley_turn` (B4, 72 teeth) on the beam over its pivot hole, four 3.5 x 12.
 6. Sit the beam on the lazy susan, pole end toward the back. Push the M8 x 100 down through a large washer, the pulley, the beam, the lazy susan and the plate, into the nut in the foot. Snug it, then check the beam still turns freely. Screw the bearing's top ring to the beam.
@@ -57,7 +70,7 @@ The DXF files in the same folder are for a laser or CNC.
 
 Twist range is ±48° at the body. The belt gives 1.8 servo degrees per body degree, which the firmware handles (`gear` 1.8).
 
-## Stage 3: Pole
+## Stage 4: Pole
 
 ![pole](img/pole.png)
 
@@ -73,23 +86,25 @@ Cut the 25 mm PVC electrical conduit with a hacksaw. Square the ends with a file
 2. Slide `pole_pull_mount` (L6) down the pole onto the foot. Two M5 x 25 pinch bolts. The jaw pad faces the back.
 3. `pole_cap` (L1) on top, flat face forward and level. One M5 x 25 pinch bolt.
 
-## Stage 4: Body lean
+## Stage 5: Body lean
 
 1. Screw a `bracket_L` (L2) to the pole cap with four 3.5 x 16. Fit the side-lean servo, shaft pointing forward.
+   **Wire it:** side lean into row GPIO 27, with a 100 cm extension. Run it down the pole, a loose loop at the pivot, then across the plate.
    **No side-lean servo yet?** Build the joint anyway and zip-tie the roll yoke to the cage so it can't swing. The firmware ignores a joint with no pin.
 2. Build the joint with a `roll_yoke` (L3) over it. Fit the 25 kg servo in the cage on top of the roll yoke for forward lean.
+   **Wire it:** forward lean into row GPIO 14, with a 100 cm extension, the same way down the pole. Leave a loose loop where the lean bends.
 3. Press four M4 nuts into the pockets under the top plate of the `pitch_yoke` (L4), then build that joint over the 25 kg servo.
 4. Bolt the `carriage` (L5) on top with four M4 x 12. The angled clamp points forward and up.
 
-## Stage 5: Entry pipe and counterweight
+## Stage 6: Entry pipe and counterweight
 
 1. Slide the entry pipe through the carriage. It rises 30° into the hole in Twist's back. Two M5 x 25 pinch bolts, finger tight for now.
 2. Put about 0.6 kg of steel on the back end: a bag of nuts or a stack of washers, taped or cable-tied. **The counterweight cup isn't drawn yet.**
 3. One knuckle (H1) on the front end, M5 x 25 pinch bolt. Bolt `neck_leg` (H2) to it with an M6 x 35, nut in the hex pocket on the outside of the leg.
 
-Balance it later, at stage 11, with the puppet on.
+Balance it later, at stage 12, with the puppet on.
 
-## Stage 6: Neck, head and jaw
+## Stage 7: Neck, head and jaw
 
 ![head](img/head.png)
 
@@ -97,7 +112,8 @@ The head carries one servo. A small two-way joint lets it nod and tilt, four lin
 
 1. Press two M4 nuts into the pockets under the tab of `neck_leg`. Sit `neck_fork` (H3) on the tab and fix it with two M4 x 16 from above.
 2. Drop `neck_cross` (H4) into the fork, low hole side to side. Push a 40 mm M3 pin through fork and cross, add a nyloc nut, snug it and back off a quarter turn. This is the nod pin.
-3. Head-twist servo into the cage of `head_frame2` (H6), pushed in from below with its shaft pointing down. Fit a disc horn (servo centred).
+3. Head-twist servo into the cage of `head_frame2` (H6), pushed in from below with its shaft pointing down.
+   **Wire it:** head twist into row GPIO 16. It's the longest run: a 100 cm and a 50 cm extension joined. Run it along the entry pipe with the sheaths, a loop at the neck and at the lean, down the pole. Press **Home**, then fit a disc horn.
 4. Bolt `neck_top` (H5) to that horn from underneath with four M3 x 6, posts pointing down.
 5. Lower `neck_top` over the cross so its tabs straddle it front and back. Push a 35 mm M3 pin through front to back. This is the tilt pin.
 6. Hold `jaw_lever` (H7) under the front of `head_frame2`, cheeks outside the hinge block, lever on the same side as the small sheath block. A 45 mm M3 pin through as the hinge, nyloc nut, leave it free.
@@ -107,13 +123,15 @@ The head should now flop freely in every direction and the jaw should swing. If 
 
 Size inside the puppet: 65 mm across at the neck joint, 41 mm across at the head (the paddles are 56), about 115 mm from the bottom of the fork to the top of the twist servo.
 
-## Stage 7: Pull units and lines
+## Stage 8: Pull units and lines
 
 ![pull unit](img/pull_unit.png)
 
 Do this once the ESP32 is wired, so you can centre the servos.
 
-**Pull units.** Screw the three `pull_unit` parts (L7) to the pads of the pole mount, sheath sockets pointing up, four 3.5 x 12 each. Nod on the left pad, tilt on the right, jaw at the back. Drop a servo in each. With the servos at centre, fit a horn and bolt a `drum` (L8) to it with four M3 x 12, the slot in the drum's rim pointing away from the sockets.
+**Pull units.** Screw the three `pull_unit` parts (L7) to the pads of the pole mount, sheath sockets pointing up, four 3.5 x 12 each. Nod on the left pad, tilt on the right, jaw at the back. Drop a servo in each.
+
+**Wire them:** nod into row GPIO 18, tilt into 17, jaw into 19, each with a 50 cm extension, down the pole and across the plate. Press **Home**, then fit a horn and bolt a `drum` (L8) to it with four M3 x 12, the slot in the drum's rim pointing away from the sockets.
 
 **Sheaths.** Cut five lengths of PTFE tube with a sharp blade, square ends. Run each from its pull-unit socket up the pole, past the lean stack, along the entry pipe to the neck:
 
@@ -137,7 +155,7 @@ With the head held level and the servo at centre, pull both lines of a pair snug
 
 **Jaw line.** Knot the line through the small hole in the tip of the jaw lever, run it back through the sheath block and sheath to the jaw unit, and clamp it on the drum with the mouth shut and the servo at centre. Loop a rubber band from the lever's larger hole forward to the peg on the side of `head_frame2`. The band opens the mouth, the line closes it.
 
-## Stage 8: Arm units (build two)
+## Stage 9: Arm units (build two)
 
 ![arm unit](img/arm_unit.png)
 
@@ -145,26 +163,24 @@ The arms stand on the fixed plate. They don't twist or lean with the body.
 
 1. Screw a `post_foot` to the plate at each arm position, four 3.5 x 16. Push in a 22 cm post and nip the pinch bolt.
 2. `post_top` (A1) on each post, M5 x 25 pinch bolt. Turn it so its toothed boss sits on the side the template shows.
-3. Pan servo into `servo_base` (A2). Horn on. Bolt the base to the post top with an M6 x 30 from underneath and an M6 nut.
-4. `bracket_L` onto that horn (M3 x 6 from inside), tilt servo into it.
+3. Pan servo into `servo_base` (A2). Bolt the base to the post top with an M6 x 30 from underneath and an M6 nut.
+   **Wire it**, then **Home**, then the horn. Right arm: pan 25, tilt 26, piston 32. Left arm: pan 21, tilt 22, piston 23. Each gets a 50 cm extension, run down its post and along the plate. Leave a loop at each joint the lead crosses.
+4. `bracket_L` onto that horn (M3 x 6 from inside), tilt servo into it. Wire it, **Home**, horn.
 5. `tilt_yoke` (A3, four M4 nuts in first) over the tilt servo.
 6. Bolt `slide_stage` (A4) on top with four M4 x 10. Two go in through the floor of the cage, two through the access holes in the shelf.
-7. Piston servo into the stage, shaft up. Horn on, then `pinion` (A7) on the horn with four M3 x 12.
+7. Piston servo into the stage, shaft up. Wire it, **Home**, then the horn and `pinion` (A7) with four M3 x 12.
 8. Slide two M4 nuts into the slots at the back of `rack_guide` (A5) and bolt it to the shelf from below with two M4 x 16.
 9. Slide the `rack` (A6) into the guide from the front, teeth meshing with the pinion at about the middle. Fit an M3 x 16 and nut through the hole in the tail as an end stop. A dab of silicone grease in the guide helps.
 10. Twist's arm rod lies in the V on the rack's front pad. `rod_cap` (A8) and two M3 x 16 clamp it. Rods from 2 to 8 mm fit.
 
 You have servos for one piston at the moment. Build the right arm's piston anyway: the joint stays where it is until you add a servo.
 
-## Stage 9: Speaker and electronics
+## Stage 10: Speaker and tidying the leads
 
 1. A knuckle on the left arm post at about 15 cm, M5 x 25 pinch bolt. `speaker_mount` (S1) on its teeth with an M6 x 30 and nut. Screw the speaker to the cradle through the diagonal slots.
-2. The ESP32 goes on the fixed plate, front left. The DevKitC has no mounting holes, so plug it into a screw-terminal breakout board and screw that down.
-3. Wire it per [WIRING.md](WIRING.md), then install the firmware per [esp32/README.md](../esp32/README.md).
+2. Tidy the leads: zip-tie them to the pipes every 10 cm, spiral wrap where they bunch up. Twist the body 48° each way and lean it by hand with the servos relaxed. No lead should go tight.
 
-Leave the servo leads a loose loop across the turntable so the body can turn 48° each way without tugging them.
-
-## Stage 10: Calibrate
+## Stage 11: Calibrate
 
 Open the ESP32's panel and expand **Calibration**.
 
@@ -177,7 +193,7 @@ Open the ESP32's panel and expand **Calibration**.
 
 The limits in `config.json` come from the collision sweep. Narrow them if the puppet's fabric binds earlier. Widen them only after checking by hand. The arms can still reach Twist's head when they swing inward, so try big arm moves slowly the first time.
 
-## Stage 11: Dress the puppet
+## Stage 12: Dress the puppet
 
 1. Feed the head in through the hole in Twist's back, paddles first, and up into the mouth: upper paddle above the top mouth plate where fingers go, lower paddle under the bottom plate where the thumb goes.
 2. Loop a velcro strap or elastic through the paddles' side slots and round each mouth plate.

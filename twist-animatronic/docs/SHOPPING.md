@@ -35,6 +35,8 @@ Make sure each MG996R listing says 180°. The 360° "continuous" version looks i
 
 ### Electronics
 
+This is the wiring kit from [WIRING.md](WIRING.md#wiring-kit), with rough prices.
+
 | Qty | Part | Notes | Rough £ |
 |---|---|---|---|
 | 1 | Servo power supply, 5 to 6 V, 10 A | Or an old PC power supply's 5 V rail. Tell me what your salvaged supply is first | 0 to 20 |
@@ -42,7 +44,11 @@ Make sure each MG996R listing says 180°. The 360° "continuous" version looks i
 | 1 | 1000 µF 16 V capacitor | Across the servo supply | 1 |
 | 1 | Switch for the servo supply, 10 A | Power the servos after the ESP32 boots | 2 to 4 |
 | 1 | Inline blade fuse holder and 10 A fuse | | 3 to 5 |
-| 1 | Servo extension leads, 300 to 500 mm, 10 pack | Head twist and arms | 5 to 8 |
+| 10 | Servo extension lead, 50 cm | "servo extension cable 50cm 10 pack". Pull units, arms, head | 5 to 8 |
+| 3 | Servo extension lead, 100 cm | "servo extension cable 100cm". Lean servos and head | 3 to 6 |
+| 1 | Stripboard about 100 x 50 mm, a 40-pin male header strip, bare tinned wire | The servo bus board (WIRING.md shows how) | 3 to 5 |
+| 1 | USB cable and phone charger | Powers the ESP32. You probably have one | 0 |
+| 1 | Zip ties and spiral wrap | Leads along the pipes | 3 |
 | 2 m | 16 AWG silicone wire, red and black | Servo power | 5 to 8 |
 | 1 | Speaker, 4 Ω, 3 to 5 W, 40 to 57 mm | Optional for now: the ESP32 doesn't speak yet | 4 |
 
@@ -72,10 +78,10 @@ None: everything is printed.
 |---|---|
 | Servos and horns | 25 to 35 |
 | Lines | 10 to 15 |
-| Electronics (scrap power supply) | 20 to 40 |
+| Electronics (scrap power supply) | 30 to 55 |
 | DIY shed | 20 to 30 |
 | Fasteners | 20 to 30 |
-| **Total** | **about 95 to 150** |
+| **Total** | **about 105 to 165** |
 
 All guesses. Tell me what the listings actually say and I'll tighten it up.
 

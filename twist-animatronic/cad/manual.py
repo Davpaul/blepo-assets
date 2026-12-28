@@ -34,15 +34,41 @@ F = lambda kind, size, qty, note='': (kind, size, qty, note)
 EARS = F('wood', 'ST4.2 x 16', 4, 'servo ears')
 PINCH = lambda n=1: [F('bolt', 'M5 x 25', n), F('nyloc', 'M5', n)]
 
+# Servo leads: (label, GPIO, extension to add to a 30 cm servo lead, where it runs).
+# Lengths come from the CAD route plus slack for the joints it crosses (see docs/WIRING.md).
+LEADS = {
+    'servo_yaw': ('body twist', 13, None, 'straight to the bus board along the plate'),
+    'servo_lean_roll': ('side lean', 27, '100 cm', 'down the pole, loop at the pivot, across the plate'),
+    'servo_lean_pitch': ('forward lean', 14, '100 cm', 'down the pole, loop at the pivot, across the plate'),
+    'servo_head_twist': ('head twist', 16, '100 + 50 cm', 'along the entry pipe with the sheaths, down the pole'),
+    'servo_nod': ('head nod', 18, '50 cm', 'down the pole, loop at the pivot, across the plate'),
+    'servo_tilt': ('head tilt', 17, '50 cm', 'down the pole, loop at the pivot, across the plate'),
+    'servo_jaw': ('jaw', 19, '50 cm', 'down the pole, loop at the pivot, across the plate'),
+    'servo_pan_r': ('right arm pan', 25, '50 cm', 'down the right post, across the plate'),
+    'servo_tilt_r': ('right arm tilt', 26, '50 cm', 'down the right post, across the plate'),
+    'servo_ext_r': ('right arm piston', 32, '50 cm', 'down the right post, across the plate'),
+    'servo_pan_l': ('left arm pan', 21, '50 cm', 'down the left post to the bus board'),
+    'servo_tilt_l': ('left arm tilt', 22, '50 cm', 'down the left post to the bus board'),
+    'servo_ext_l': ('left arm piston', 23, '50 cm', 'down the left post to the bus board'),
+}
+W = lambda *names: {'wire': list(names)}
+
 STEPS = [
     # (stage, title, new items, fasteners, note, options)
     ('1  BASE', 'Tripod foot under the fixed plate', ['tripod_foot', 'deck_fixed'],
      [F('nut', '1/4"-20', 1, 'from below'), F('nut', 'M8', 1, 'from above'), F('wood', '3.5 x 16', 4)],
      'Press both nuts in first. Drill the plate from the template (docs/boards). The foot centres on the 8.5 mm pivot hole.',
      {'view': 'below', 'frame': ['tripod_foot']}),
+    ('1  BASE', 'ESP32 and servo bus board', ['esp32_board'], [F('wood', '3.5 x 12', 4)],
+     'Front left of the plate. Build the bus board first (WIRING.md): 13 rows of 3 pins, the + and - tracks '
+     'beefed up with bare wire, a 1000 uF capacitor across them. ESP32 in its screw-terminal breakout beside it.', {}),
+    ('1  BASE', 'Power in and first switch-on', [], [],
+     'Supply to fuse to switch to the bus board + and -. Join bus - to an ESP32 GND. Flash the firmware '
+     '(esp32/README.md), open the panel. Servo switch on, press Home. Every servo you plug in from now on sits at centre.',
+     {'frame': ['esp32_board'], 'mark': ['esp32_board'], 'power': True}),
     ('1  BASE', 'Twist servo on the fixed plate', ['twist_servo_mount', 'servo_yaw'],
      [EARS, F('wood', '3.5 x 12', 4, 'mid-slot')],
-     'Shaft up, near the front right. Screws in the middle of the slots so it can slide to tension the belt.', {}),
+     'Shaft up, near the front right. Screws in the middle of the slots so it can slide to tension the belt.', W('servo_yaw')),
     ('1  BASE', 'Small pulley on the twist servo', ['twist_pulley_servo'], [F('bolt', 'M3 x 12', 4)],
      'Servo centred first. Disc horn on, then the 40-tooth pulley on the horn.', {}),
     ('1  BASE', 'Lazy susan', ['lazy_susan'], [F('wood', '3.5 x 12', 4)],
@@ -63,11 +89,11 @@ STEPS = [
     ('3  LEAN', 'Bracket and side-lean servo', ['lean_bracket_L', 'servo_lean_roll'],
      [F('wood', '3.5 x 16', 4), EARS, F('nyloc', 'M5', 1)],
      'Screw the bracket to the pole cap. M5 nyloc into the hex pocket inside the back of the cage first. '
-     'No servo yet? Fit it later and zip-tie the roll yoke still for now.', {}),
+     'No servo yet? Fit it later and zip-tie the roll yoke still for now.', W('servo_lean_roll')),
     ('3  LEAN', 'Roll yoke', ['lean_roll_yoke'],
      [F('bolt', 'M5 x 16', 1), F('nyloc', 'M5', 1), F('washer', 'M5', 3), F('bolt', 'M3 x 8', 4)],
      'Servo centred. One washer between yoke and cage, two under the bolt head.', {}),
-    ('3  LEAN', 'Forward-lean servo (25 kg)', ['servo_lean_pitch'], [EARS], 'Shaft toward the front.', {}),
+    ('3  LEAN', 'Forward-lean servo (25 kg)', ['servo_lean_pitch'], [EARS], 'Shaft toward the front.', W('servo_lean_pitch')),
     ('3  LEAN', 'Pitch yoke', ['lean_pitch_yoke'],
      [F('nut', 'M4', 4), F('bolt', 'M5 x 16', 1), F('nyloc', 'M5', 1), F('washer', 'M5', 3), F('bolt', 'M3 x 8', 4)],
      'Press four M4 nuts into the pockets under the top plate first.', {}),
@@ -83,7 +109,7 @@ STEPS = [
     ('5  HEAD', 'Neck cross', ['neck_cross'], [F('bolt', 'M3 x 40', 1), F('nyloc', 'M3', 1)],
      'This is the nod pin. Snug, then back off a quarter turn.', {}),
     ('5  HEAD', 'Head frame and head twist servo', ['head_frame2', 'servo_head_twist'], [EARS],
-     'Servo from below, shaft pointing down.', {}),
+     'Servo from below, shaft pointing down.', W('servo_head_twist')),
     ('5  HEAD', 'Neck top', ['neck_top'], [F('bolt', 'M3 x 6', 4), F('bolt', 'M3 x 35', 1), F('nyloc', 'M3', 1)],
      'Bolts onto the servo horn. M3 x 35 is the tilt pin.', {}),
     ('5  HEAD', 'Jaw and paddles', ['jaw_lever', 'paddle_upper', 'paddle_lower'],
@@ -94,7 +120,7 @@ STEPS = [
       'drum_nod', 'drum_tilt', 'drum_jaw'],
      [F('wood', '3.5 x 12', 12), F('wood', 'ST4.2 x 16', 12, 'servo ears'), F('bolt', 'M3 x 12', 12)],
      'Nod on the left, tilt on the right, jaw at the back. Sheath sockets point up. Servos at centre before the drums go on.',
-     {'view': 'back'}),
+     dict({'view': 'back'}, **W('servo_nod', 'servo_tilt', 'servo_jaw'))),
     ('6  LINES', 'Run the five lines', [], [F('bolt', 'M3 x 8', 3, 'line clamps'), F('washer', 'M3', 3)],
      'PTFE sheath from each pull-unit socket up the pole, along the entry pipe, to its socket at the neck. '
      'Nod: 2 lines, tilt: 2 lines, jaw: 1 line and a rubber band. Leave loose loops where the lean bends.',
@@ -103,12 +129,12 @@ STEPS = [
     ('7  ARMS', 'Right arm: post', ['post_foot_r', 'pipe_post_r', 'post_top_r'],
      [F('wood', '3.5 x 16', 4)] + PINCH(2), '23 cm of conduit. The post top\'s boss points to the side shown.', {}),
     ('7  ARMS', 'Right arm: base and pan servo', ['arm_base_r', 'servo_pan_r'],
-     [F('bolt', 'M6 x 30', 1), F('nut', 'M6', 1), EARS], 'The M6 goes in from under the post top.', {}),
+     [F('bolt', 'M6 x 30', 1), F('nut', 'M6', 1), EARS], 'The M6 goes in from under the post top.', W('servo_pan_r')),
     ('7  ARMS', 'Right arm: tilt servo', ['arm_bracket_L_r', 'servo_tilt_r'], [F('bolt', 'M3 x 6', 4), EARS],
-     'Bracket bolts to the pan servo horn.', {}),
+     'Bracket bolts to the pan servo horn.', W('servo_tilt_r')),
     ('7  ARMS', 'Right arm: tilt yoke', ['arm_tilt_yoke_r'],
      [F('nut', 'M4', 4), F('bolt', 'M5 x 16', 1), F('nyloc', 'M5', 1), F('washer', 'M5', 3), F('bolt', 'M3 x 8', 4)], '', {}),
-    ('7  ARMS', 'Right arm: piston stage and servo', ['arm_slide_stage_r', 'servo_ext_r'], [F('bolt', 'M4 x 10', 4), EARS], '', {}),
+    ('7  ARMS', 'Right arm: piston stage and servo', ['arm_slide_stage_r', 'servo_ext_r'], [F('bolt', 'M4 x 10', 4), EARS], '', W('servo_ext_r')),
     ('7  ARMS', 'Right arm: pinion', ['arm_pinion_r'], [F('bolt', 'M3 x 12', 4)], 'Servo at centre first.', {}),
     ('7  ARMS', 'Right arm: rack and guide', ['arm_rack_guide_r', 'arm_rack_r'],
      [F('nut', 'M4', 2), F('bolt', 'M4 x 16', 2), F('bolt', 'M3 x 16', 1), F('nut', 'M3', 1)],
@@ -120,12 +146,11 @@ STEPS = [
         'post_foot_l', 'pipe_post_l', 'post_top_l', 'arm_base_l', 'servo_pan_l', 'arm_bracket_L_l', 'servo_tilt_l',
         'arm_tilt_yoke_l', 'arm_slide_stage_l', 'servo_ext_l', 'arm_rack_guide_l', 'arm_pinion_l', 'arm_rack_l',
         'arm_rod_cap_l', 'arm_rod_l'], [], 'Repeat the eight right arm steps, mirrored.',
-     {'noexplode': True, 'frame': ['post_foot_l', 'arm_slide_stage_l', 'arm_rack_l'], 'repeat': 'right arm'}),
-    ('8  SPEAKER AND ESP32', 'Speaker on the left arm post', ['knuckle_speaker', 'speaker_mount'],
+     {'noexplode': True, 'frame': ['post_foot_l', 'arm_slide_stage_l', 'arm_rack_l'], 'repeat': 'right arm',
+      'wire': ['servo_pan_l', 'servo_tilt_l', 'servo_ext_l']}),
+    ('8  SPEAKER', 'Speaker on the left arm post', ['knuckle_speaker', 'speaker_mount'],
      PINCH(1) + [F('bolt', 'M6 x 30', 1), F('nut', 'M6', 1)],
      'Screw the speaker to the cradle through the diagonal slots.', {}),
-    ('8  SPEAKER AND ESP32', 'ESP32 on the fixed plate', ['esp32_board'], [F('wood', '3.5 x 12', 4)],
-     'On a screw-terminal breakout or a small board, screwed to the plate front left. Wire it with WIRING.md.', {}),
 ]
 
 
@@ -446,6 +471,42 @@ def page_hardware():
     return p
 
 
+WIRING_KIT = [  # (item, qty, what for)
+    ('Servo supply, 5 to 6 V, 10 A', '1', 'Or a PC power supply 5 V rail'),
+    ('Inline fuse holder + 10 A blade fuse', '1', 'In the + lead, by the supply'),
+    ('Switch, 10 A', '1', 'Servo power. On after the ESP32 boots'),
+    ('16 AWG silicone wire, red + black', '2 m', 'Supply to fuse, switch and bus board'),
+    ('Stripboard, about 100 x 50 mm', '1', 'The servo bus board'),
+    ('Male header strip, 40 pin', '1', '13 rows of 3 pins: signal, +, -'),
+    ('Bare tinned copper wire', '30 cm', 'Soldered along the + and - tracks'),
+    ('1000 uF 16 V capacitor', '1', 'Across + and - on the bus board'),
+    ('ESP32 screw-terminal breakout (38 pin)', '1', 'Holds the ESP32, screws to the plate'),
+    ('22 AWG wire (you have it)', '2 m', 'Bus board signal rows to the GPIO terminals, and GND link'),
+    ('Servo extension lead, 50 cm', '10', 'Pull units 3, arms 6, head 1'),
+    ('Servo extension lead, 100 cm', '3', 'Lean 2, head 1'),
+    ('USB cable + phone charger', '1', 'Powers the ESP32'),
+    ('Zip ties + spiral wrap', '1 pack', 'Every 10 cm along pipes'),
+]
+
+
+def page_wiring():
+    p = blank()
+    d = ImageDraw.Draw(p)
+    d.text((60, 60), 'Wiring kit', font=font(70), fill=INK)
+    d.text((60, 155), 'Get it all before step 2. Leads assume 30 cm servo leads: measure yours.',
+           font=font(24, False), fill=(90, 90, 90))
+    y = 230
+    for item, q, why in WIRING_KIT:
+        d.rounded_rectangle([55, y, PW - 55, y + 82], 10, outline=(38, 150, 64), width=2)
+        d.text((80, y + 14), q, font=font(30), fill=(38, 120, 54))
+        d.text((230, y + 12), item, font=font(27), fill=INK)
+        d.text((230, y + 48), why, font=font(21, False), fill=(90, 90, 90))
+        y += 94
+    d.text((60, y + 20), 'Bus board: each row is signal, +, - (orange, red, brown). One signal wire per row to its GPIO.',
+           font=font(23, False), fill=INK)
+    return p
+
+
 def page_step(sc, idx, total, stage, title, new, fast, note, opt, shown_old, all_old):
     p = blank()
     d = ImageDraw.Draw(p)
@@ -477,6 +538,33 @@ def page_step(sc, idx, total, stage, title, new, fast, note, opt, shown_old, all
             b = px(tuple(c0[k] + explode[k] * 0.12 for k in range(3)))
             arrow(d2, a, b)
     p.paste(im, (70, 440))
+    if opt.get('wire') or opt.get('power'):
+        wl = []
+        for n in opt.get('wire', []):
+            lab, pin, ext, route = LEADS[n]
+            wl.append('%s%s: plug into bus row GPIO %d.  Lead: %s.  Run it %s.'
+                      % (lab.capitalize(), ' (when you buy it)' if n in ('servo_lean_roll', 'servo_ext_r') else '', pin, 'its own 30 cm is enough' if not ext else '30 cm + ' + ext + ' extension', route))
+        if opt.get('wire'):
+            wl.append('Servo power on, press Home, then fit the horn. Zip-tie the lead every 10 cm, loose loops at joints.')
+        if opt.get('power'):
+            wl = ['Check with a multimeter before plugging any servo in: 5 to 6 V across + and - on the bus board.',
+                  'Servo switch OFF while the ESP32 starts, then ON. Grounds joined, or the servos jitter.']
+        fw = font(21, False)
+        lines = []
+        for t in wl:
+            words, line = t.split(' '), ''
+            for w in words:
+                if d.textlength(line + ' ' + w, font=fw) > 1040:
+                    lines.append(line); line = w
+                else:
+                    line = (line + ' ' + w).strip()
+            lines.append(line)
+        h = 52 + 29 * len(lines)
+        y0 = 1540 - h
+        d.rounded_rectangle([70, y0, 1170, 1538], 12, fill=(240, 250, 240), outline=(38, 150, 64), width=4)
+        d.text((92, y0 + 12), 'WIRE IT NOW' if opt.get('wire') else 'POWER CHECK', font=font(24), fill=(38, 120, 54))
+        for k, ln in enumerate(lines):
+            d.text((92, y0 + 46 + 29 * k), ln, font=fw, fill=INK)
     if opt.get('lines'):
         for k, (lab, col) in enumerate((('nod: 2 lines', (242, 90, 25)), ('tilt: 2 lines', (25, 140, 242)), ('jaw: 1 line + rubber band', (38, 178, 64)))):
             d.rounded_rectangle([70 + k * 330, 1500, 100 + k * 330, 1530], 6, fill=col)
@@ -519,18 +607,16 @@ def main():
              page_text('Before you start', [
                  ('Tools', ['2, 2.5, 3, 4 mm hex keys.  7, 8, 10, 13 mm spanners.  Drill with 2.5 and 8.5 mm bits.',
                             'Jigsaw for the beam.  Hacksaw for the conduit.  Soldering iron.  Multimeter.']),
-                 ('Boards', ['Two pieces of 12 mm plywood. Print the templates in docs/boards at 100 %, check the',
-                             '50 mm bar with a ruler, stick them on and drill through the crosses.']),
+                 ('Boards', ['12 mm ply. Print docs/boards at 100 %, check the 50 mm bar, drill through the crosses.']),
                  ('Three habits', ['1. Centre every servo before fitting its horn (press Home on the ESP32 panel).',
                                    '2. Take the rubber grommets off the servo ears.',
                                    '3. Pivot bolts are hinges: snug, then back off a quarter turn.']),
-                 ('Before printing everything', ['Print the small 40-tooth pulley, a bracket_L, a knuckle and a neck_fork',
-                                                 'first. Check them on your belt, servos, conduit and PTFE tube.']),
                  ('Servos', ['MG996R: body twist, head twist, nod, tilt, jaw, all six arm servos.',
                              '25 kg: forward lean.  20 to 25 kg: side lean.']),
+                 ('Wiring', ['You wire as you build. Green boxes say which bus row and what lead.']),
                  ('Colour code', ['Orange and blue pieces: printed.  Black: servos.  White: pipe.  Wood colour: plywood.',
-                                  'New parts are shown in colour. Everything already built is grey.'])]),
-             page_parts(), page_hardware()]
+                                  'New parts in colour, built parts grey.'])]),
+             page_parts(), page_hardware(), page_wiring()]
     done = []
     total = len(STEPS)
     for i, (stage, title, new, fast, note, opt) in enumerate(STEPS, 1):
@@ -544,8 +630,8 @@ def main():
     d.text((PW // 2, 130), 'Done', font=font(150), fill=INK, anchor='mm')
     im, _ = render_step(sc, sc.names, [], (0, 0, 0), ['tripod_foot', 'head_frame2', 'arm_rod_l', 'arm_rod_r', 'deck_fixed'], 'front', 1150)
     p.paste(im, (45, 230))
-    for k, t in enumerate(['Next: wiring, then the software, then calibrate.',
-                           'See WIRING.md and the Stage 9 and 10 sections of BUILD.md.',
+    for k, t in enumerate(['Next: calibrate each joint on the ESP32 panel.',
+                           'See the Calibrate stage of BUILD.md.',
                            'Fit it to the puppet last: paddles in the mouth, rods in the arm clamps.']):
         d.text((PW // 2, 1480 + k * 55), t, font=font(32, False), fill=INK, anchor='mm')
     pages.append(p)

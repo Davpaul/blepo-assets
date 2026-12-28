@@ -56,7 +56,7 @@ These pins avoid the ones that cause trouble on this board (6 to 11 are the flas
 
 1. Leave the servo supply **off**. Open the panel and check it loads.
 2. Turn the servo supply on. Press **Home**. Every servo goes to centre and stays there. Fit each horn now, at centre, as the build guide says.
-3. Work through the calibration section as in Stage 7 of the build guide.
+3. Work through the calibration section as in Stage 11 of the build guide (docs/BUILD.md).
 4. Press **Save calibration**. That writes `config.json` on the board.
 
 ## When you add the missing servos
