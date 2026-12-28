@@ -1,5 +1,16 @@
 # Small printed parts (OpenSCAD)
 
+> **OUT OF DATE (28 Dec 2026): do not print the full plate** (`stl/plate.stl` or `gcode/small_parts_plate_PETG_artillery_x1_klipper.gcode`).
+> It was made for an earlier version of the rig. For version 3:
+>
+> | Part | Still needed? |
+> |---|---|
+> | `washer_m5` | Yes, 12. Nylon ones do the same job |
+> | `sheath_clip` | Optional. The ones on the plate are for 26.7 mm pipe. Set `pipe_d = 25.0` for the 25 mm conduit |
+> | `knob_m6` | No |
+> | `standoff_m25` | Not used in the build guide |
+> | `gt2_pulley_20t` | No, stepper version only |
+
 These replace bought hardware. Source is `small_parts.scad`, with every dimension at the top.
 
 | Part | Qty on the plate | Replaces | Notes |

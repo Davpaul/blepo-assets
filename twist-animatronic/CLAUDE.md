@@ -1,5 +1,7 @@
 # Notes for working on the Twist animatronic
 
+**Read `STATUS.md` first for where things are.** `print/scad/` full plate is out of date: do not print it.
+
 Written from the user's earlier chats. Update it when something changes. Anything marked "unknown" has not been told to me.
 
 ## Printer and materials
