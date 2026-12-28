@@ -5,13 +5,23 @@ You wire as you build: the electronics go on the plate in stage 2 of [BUILD.md](
 The ESP32 drives every servo straight from its pins. There's no Raspberry Pi and no servo driver board.
 
 ```
- servo supply + ──fuse 10 A──switch──► bus board + track ──► red wire of every servo
- servo supply - ─────────────────────► bus board - track ──► brown wire of every servo
-                                             │                 1000 uF across + and -
-                                             └──22 AWG──► ESP32 GND
- bus board signal row (x13) ──22 AWG──► ESP32 GPIO (table below) ◄── orange wire of each servo
+ wall ── power brick 5-6 V 10 A ──fuse 10 A──► barrel plug ─► DC jack adapter + ──switch──► bus board + track
+                                                                          - ─────────────► bus board - track
+ bus board - track ──22 AWG──► ESP32 GND          1000 uF across + and -
+ bus board signal hole (x13) ──22 AWG──► ESP32 screw terminal with that GPIO number
  ESP32 USB ── phone charger
 ```
+
+The picture manual has this drawn out step by step: pages W1 to W7, and a "wire it" page after every servo step.
+
+## What power supply
+
+| Supply | Use it? |
+|---|---|
+| Sealed 5 V or 6 V, 10 A brick with a 5.5 x 2.1 mm barrel plug | **Yes.** This is the one to get |
+| Old PC power supply, 5 V rail (red and black wires) | Yes, if it says 15 A or more on 5 V. Needs a load on it to start on some |
+| Laptop or printer supply (19 V, 24 V and so on) | **No** for the servos: too many volts and too few amps |
+| Phone charger | Only for the ESP32's USB |
 
 ## Wiring kit
 
@@ -19,12 +29,14 @@ Get all of this before stage 2.
 
 | Qty | Item | What for |
 |---|---|---|
-| 1 | Servo supply, 5 to 6 V, 10 A (or a PC power supply's 5 V rail) | All the servos |
-| 1 | Inline blade fuse holder and 10 A fuse | In the + lead, by the supply |
-| 1 | Switch, 10 A | Servo power. On after the ESP32 boots |
-| 2 m | 16 AWG silicone wire, red and black | Supply to fuse, switch and bus board |
-| 1 | Stripboard, about 100 x 50 mm | The servo bus board |
-| 1 | 40-pin male header strip | 13 rows of 3 pins |
+| 1 | Power brick, 5 V or 6 V, 10 A, 5.5 x 2.1 mm barrel plug | All the servos |
+| 1 | Inline blade fuse holder and 10 A fuse | Cut into the brick's lead, near the brick |
+| 1 | DC jack to screw terminal adapter, 5.5 x 2.1, female | The brick plugs in here |
+| 1 | Rocker switch, 10 A | Servo power. On after the ESP32 boots |
+| 1 m | 16 AWG silicone wire, red and black | Jack to switch to the bus board |
+| 1 | Stripboard, at least 80 x 38 mm (31 x 15 holes) | The servo bus board |
+| 1 | 40-pin male header strip | Snapped into 13 pieces of 3 |
+| 8 | Spacers about 7 mm, for 3 mm screws (or 2 nuts each) | Under both boards |
 | 30 cm | Bare tinned copper wire | Beefs up the + and - tracks |
 | 1 | 1000 µF 16 V capacitor | Across + and - |
 | 1 | ESP32 38-pin screw-terminal breakout | Holds the ESP32 and screws to the plate |
@@ -36,22 +48,28 @@ Get all of this before stage 2.
 
 ## The servo bus board
 
-Lay the stripboard with the copper tracks running left to right. Solder header pins in 13 columns of 3, one pin on each of three tracks:
+Stripboard 31 holes long, 15 copper tracks. Each servo gets a column of 3 pins across three tracks: signal, + and -. Columns are 2 holes apart, so the plugs sit side by side.
 
 ```
- track A  S  S  S  S  S  S  S  S  S  S  S  S  S   signal: CUT the track between every pin
- track B  +  +  +  +  +  +  +  +  +  +  +  +  +   + : bare wire soldered along it, supply + in at one end
- track C  -  -  -  -  -  -  -  -  -  -  -  -  -   - : bare wire soldered along it, supply - in at one end
-         13 14 16 17 18 19 21 22 23 25 26 27 32   GPIO label for each column
+ seen from the component side, ESP32 beyond the top edge
+
+ hole:     0 1 2 3 4 5 6 7 8 ...                      ... 27 28 29 30
+ track 6   . . . S w | S w | S w |  ...  | S w . . .            signal: knife cut | after each wire hole
+ track 7   C . . + . . + . . + .  ...      + . . . . P         + : bare wire along it, + power in at P
+ track 8   . . C - . . - . . - .  ...      - . . . G N         - : bare wire along it, - power in at N, ground link at G
+           GPIO 13   14    16          ...         32
 ```
 
-1. Cut track A between every column with a drill bit or a track cutter, so each signal pin is on its own. Check with a multimeter that no two signal pins connect.
-2. Solder bare copper wire along tracks B and C. Each servo can draw over 1 A when it's working hard, and the thin track alone gets hot.
-3. Capacitor across B and C, stripe (minus) to C.
-4. One 22 AWG wire from each signal pin to its GPIO terminal on the ESP32 breakout. One from track C to a GND terminal.
-5. Write the GPIO number under each column.
+S = header pin, w = signal wire to the ESP32, C = capacitor legs (stripe leg on track 8), G = ground link wire.
 
-A servo plug goes on with **orange on S, red on +, brown on -**. Most plugs only fit one way round on a single row, but on this board they can go on backwards, so check the brown wire is on the - track.
+1. **Cut** the signal track (track 6) with a craft knife after each wire hole: 12 cuts. Score two lines 1 mm apart and prise the copper out. Beep-test that neighbouring signal holes are not joined.
+2. **Thicken** tracks 7 and 8 with bare tinned wire soldered along them every 3 holes. Eleven servos can pull 10 A.
+3. **Pins:** snap the header into 13 pieces of 3. One across tracks 6, 7 and 8 at holes 3, 5, 7 ... 27. Solder all 39 legs.
+4. **Capacitor:** + leg in track 7 at hole 0, stripe leg in track 8 at hole 2. The wrong way round it can pop.
+5. **Wires:** one 22 AWG wire in each w hole, one in G. Label each column with its GPIO number.
+6. **Power:** red 16 AWG twisted round the bare wire on track 7 at the right-hand end, black on track 8.
+
+A plug goes on with **orange on S, red on +, brown on -**. Brown faces away from the ESP32. The board doesn't stop you plugging one in backwards, so check.
 
 ## Which servo plugs in where
 

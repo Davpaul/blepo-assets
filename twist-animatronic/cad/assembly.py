@@ -235,9 +235,9 @@ def build(d=26.7, pose=None, extras=True, locs=None):
         add('servo_' + nm, sv, U, SERVO, 'turn')
         add('drum_' + nm, part('drum'), U * L(V(SX, 0, HORN_Z)), PRINT2, 'turn')
     if extras:
-        ex, ey = ESP_POS
-        esp = cq.Workplane().box(70, 55, 16, centered=(True, True, False)).translate((ex, ey, zdeck1 + 8)).val()
-        add('esp32_board', esp, L(), ELEC, 'base')
+        import electronics as EL
+        for nm, shp, col in EL.parts(zdeck1):
+            add(nm, shp, L(), col, 'base')
     # -------------------------------------------------------------- speaker (on the pole, does not lean)
     K9 = frame((-ARM_POST_X, ARM_POST_Y, SPEAKER_Z), (0, 0, -1), (0, 1, 0))   # faces forward, sticks out to the left
     add('knuckle_speaker', kn, K9, PRINT, 'base')

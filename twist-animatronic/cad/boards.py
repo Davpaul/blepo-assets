@@ -31,7 +31,7 @@ zturn1 = zturn0 + P.PLY
 # board -> list of (part name, z of the face it touches, +1 if the part is above that face, -1 below)
 BOARDS = {
     'fixed_plate': [('tripod_foot', zdeck0, -1), ('twist_servo_mount', zdeck1, 1), ('post_foot_r', zdeck1, 1),
-                    ('post_foot_l', zdeck1, 1), ('lazy_susan', zdeck1, 1), ('esp32_board', zdeck1 + 8, 1)],
+                    ('post_foot_l', zdeck1, 1), ('lazy_susan', zdeck1, 1), ('esp32_board', zdeck1, 1), ('bus_board', zdeck1, 1), ('power_jack', zdeck1, 1)],
     'turning_beam': [('twist_pulley_turn', zturn1, 1), ('post_foot_pole', zturn1, 1), ('lazy_susan', zturn0, -1),
                      ('pole_support', zturn0, -1)],
 }
@@ -40,7 +40,7 @@ NOTES = {
     'tripod_foot': 'B1 tripod_foot, UNDERSIDE: centre it on the pivot hole',
     'twist_servo_mount': 'B2 twist servo: screw mid-slot, slide out to tension the belt',
     'post_foot_r': 'B5 right arm post', 'post_foot_l': 'B5 left arm post', 'post_foot_pole': 'B5 pole',
-    'lazy_susan': 'lazy susan: drill its holes to suit yours', 'esp32_board': 'ESP32 (screws to suit)',
+    'lazy_susan': 'lazy susan: drill its holes to suit yours', 'esp32_board': 'ESP32 breakout: 4 standoffs', 'bus_board': 'servo bus board: 4 standoffs', 'power_jack': 'DC jack',
     'twist_pulley_turn': 'B4 big pulley', 'pole_support': 'your bearing under the pole end',
 }
 
@@ -97,7 +97,7 @@ def collect():
         parts = []
         for name, z, side in items:
             o, h = features(shapes[name], z, side)
-            if name in ('lazy_susan', 'esp32_board', 'pole_support'):
+            if name in ('lazy_susan', 'pole_support', 'power_jack'):
                 h = []                                     # not ours to drill: just the outline
             parts.append((name, o, merge_slots(h)))
         res[board] = (bo, bh, parts)

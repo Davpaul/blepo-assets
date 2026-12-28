@@ -22,7 +22,9 @@ If a kit's photo doesn't list the lengths in the table below, don't buy it. Chec
 | Tick | Fastener | Needed | Buy | Used for |
 |---|---|---|---|---|
 | [ ] | 4.2 x 16 self-tapping pan head | 52 | 60 | Servo ears: 13 servos x 4 |
-| [ ] | 3.5 x 12 wood screw | 32 | 38 | Twist servo mount, lazy susan, big pulley, bearing, pull units, ESP32 board |
+| [ ] | 3.5 x 12 wood screw | 28 | 33 | Twist servo mount, lazy susan, big pulley, bearing, pull units |
+| [ ] | 3 x 20 wood screw | 8 | 10 | ESP32 breakout and bus board, through 7 mm spacers |
+| [ ] | 3 x 12 wood screw | 4 | 5 | DC jack adapter and power switch |
 | [ ] | 3.5 x 16 wood screw | 20 | 24 | Tripod foot, three post feet, bracket on the pole cap |
 | [ ] | M3 x 6 socket cap | 12 | 15 | Arm brackets, neck top |
 | [ ] | M3 x 8 socket cap | 19 | 23 | Yokes, line clamps on the drums |
@@ -59,7 +61,7 @@ The M5 washers (12) can be printed (`washer_m5` in `print/scad/`), as can the sh
 | M5 x 25 pinch bolts | 14 | 12 |
 | M3 x 8 | 20 | 19: the yaw_hub screws are gone |
 | 3.5 x 20 wood screws | 4 | none |
-| 3.5 x 12 / 3.5 x 16 wood screws | 16 / 8 | 32 / 20 |
+| 3.5 x 12 / 3.5 x 16 wood screws | 16 / 8 | 28 / 20 |
 
 ## Notes
 

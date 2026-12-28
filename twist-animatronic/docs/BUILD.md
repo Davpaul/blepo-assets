@@ -45,12 +45,15 @@ The DXF files in the same folder are for a laser or CNC.
 
 You wire as you build. Get everything in the wiring kit list in [WIRING.md](WIRING.md#wiring-kit) first.
 
-1. **Build the servo bus board** (WIRING.md has a drawing): 13 rows of 3 header pins on stripboard. Each row is signal, +, -. Solder bare wire along the + and - tracks so they carry the current, and the 1000 µF capacitor across them.
-2. Push the ESP32 into its screw-terminal breakout. Run a 22 AWG wire from each row's signal track to its GPIO terminal (13, 14, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32), and one from the - track to a GND terminal. Label each row with its GPIO number.
-3. Screw both boards to the fixed plate, front left (the template shows the spot), with 3.5 x 12 screws.
-4. **Power in:** supply + to the fuse, then the switch, then the bus board +. Supply - straight to the bus board -. Use 16 AWG.
-5. Before plugging in any servo, switch on and check 5 to 6 V across + and - with a multimeter.
-6. Flash the firmware and copy the files on ([esp32/README.md](../esp32/README.md)). Power the ESP32 from USB. Open the panel with the servo switch off, then switch the servos on.
+The picture manual has this drawn out: pages W1 to W7.
+
+1. **Build the servo bus board** on the bench ([WIRING.md](WIRING.md#the-servo-bus-board), manual pages W2 to W4): cut the signal track 12 times, bare wire along + and -, 13 three-pin headers, the capacitor, 13 signal wires and a ground wire.
+2. Push the ESP32 into its screw-terminal breakout, USB socket toward the left edge of the plate.
+3. Screw both boards to the fixed plate, front left (the template shows the spot), on 7 mm spacers with 3 x 20 screws. DC jack and switch beside them with 3 x 12.
+4. Signal wires into the screw terminals with the matching GPIO numbers, ground wire into a GND (manual page W5).
+5. **Power in** (page W6): the fuse goes in the brick's lead near the brick. Jack + through the switch to the bus board +, jack - straight to the bus board -. Use 16 AWG.
+6. Before plugging in any servo, switch on and check 5 to 6 V across + and - with a multimeter.
+7. Flash the firmware and copy the files on ([esp32/README.md](../esp32/README.md)). Power the ESP32 from USB. Open the panel with the servo switch off, then switch the servos on.
 
 From here on, **every servo goes the same way**: plug its lead (and any extension) into its row, servo power on, press **Home**, then fit the horn. Brown wire to -. Each stage below says which row and what lead.
 

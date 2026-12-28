@@ -52,6 +52,8 @@ LEADS = {
     'servo_ext_l': ('left arm piston', 23, '50 cm', 'down the left post to the bus board'),
 }
 W = lambda *names: {'wire': list(names)}
+ELEC = ['esp32_board', 'esp32_terminals', 'esp32_devkit', 'esp32_module', 'bus_board', 'bus_headers', 'bus_pins', 'bus_cap',
+        'power_jack', 'power_switch', 'power_switch_rocker']
 
 STEPS = [
     # (stage, title, new items, fasteners, note, options)
@@ -59,13 +61,15 @@ STEPS = [
      [F('nut', '1/4"-20', 1, 'from below'), F('nut', 'M8', 1, 'from above'), F('wood', '3.5 x 16', 4)],
      'Press both nuts in first. Drill the plate from the template (docs/boards). The foot centres on the 8.5 mm pivot hole.',
      {'view': 'below', 'frame': ['tripod_foot']}),
-    ('1  BASE', 'ESP32 and servo bus board', ['esp32_board'], [F('wood', '3.5 x 12', 4)],
-     'Front left of the plate. Build the bus board first (WIRING.md): 13 rows of 3 pins, the + and - tracks '
-     'beefed up with bare wire, a 1000 uF capacitor across them. ESP32 in its screw-terminal breakout beside it.', {}),
+    ('1  BASE', 'Electronics onto the plate', ELEC,
+     [F('wood', '3 x 20', 8, 'through spacers'), F('wood', '3 x 12', 4, 'jack + switch')],
+     'Build the bus board first (pages W2 to W4). Both boards sit on 7 mm spacers, front left: the template marks the spot. '
+     'USB socket toward the left edge. Jack and switch screw down beside them.',
+     {'view': 'top', 'before': ['overview', 'cut', 'bare', 'pins'], 'after': ['signal']}),
     ('1  BASE', 'Power in and first switch-on', [], [],
-     'Supply to fuse to switch to the bus board + and -. Join bus - to an ESP32 GND. Flash the firmware '
-     '(esp32/README.md), open the panel. Servo switch on, press Home. Every servo you plug in from now on sits at centre.',
-     {'frame': ['esp32_board'], 'mark': ['esp32_board'], 'power': True}),
+     'Follow page W6. Meter check before any servo goes on. Then flash the firmware and open the panel on your phone.',
+     {'view': 'top', 'frame': ['power_jack', 'bus_board'], 'mark': ['power_jack', 'power_switch', 'power_switch_rocker', 'bus_board'],
+      'after': ['power', 'plug']}),
     ('1  BASE', 'Twist servo on the fixed plate', ['twist_servo_mount', 'servo_yaw'],
      [EARS, F('wood', '3.5 x 12', 4, 'mid-slot')],
      'Shaft up, near the front right. Screws in the middle of the slots so it can slide to tension the belt.', W('servo_yaw')),
@@ -281,7 +285,7 @@ def make_actor(pd, col, edges=True, opacity=1.0, pos=(0, 0, 0)):
     return out
 
 
-VIEWS = {'front': (1.0, 1.1, 0.62), 'back': (0.95, -1.1, 0.62), 'below': (1.0, 1.1, -0.55)}
+VIEWS = {'front': (1.0, 1.1, 0.62), 'back': (0.95, -1.1, 0.62), 'below': (1.0, 1.1, -0.55), 'top': (0.3, -0.7, 1.0), 'wire': (-0.45, -0.75, 0.95)}
 
 
 def render_step(sc, shown_old, new, explode_vec, frame, view, size=1100, mark=None, lines=False, tubes=()):
@@ -297,12 +301,14 @@ def render_step(sc, shown_old, new, explode_vec, frame, view, size=1100, mark=No
     for n in new:
         for a in make_actor(sc.pd[n], sc.col[n], edges=True, pos=explode_vec):
             ren.AddActor(a)
-    for pts, col in tubes:
+    for tb in tubes:
+        pts, col = tb[0], tb[1]
+        rad = tb[2] if len(tb) > 2 else 4.5
         vp = vtk.vtkPoints(); cells = vtk.vtkCellArray(); cells.InsertNextCell(len(pts))
         for i, q in enumerate(pts):
             vp.InsertNextPoint(*q); cells.InsertCellPoint(i)
         pl = vtk.vtkPolyData(); pl.SetPoints(vp); pl.SetLines(cells)
-        tf = vtk.vtkTubeFilter(); tf.SetInputData(pl); tf.SetRadius(4.5); tf.SetNumberOfSides(12); tf.Update()
+        tf = vtk.vtkTubeFilter(); tf.SetInputData(pl); tf.SetRadius(rad); tf.SetNumberOfSides(12); tf.Update()
         for a in make_actor(tf.GetOutput(), col, edges=False):
             ren.AddActor(a)
     lo, hi = [1e9] * 3, [-1e9] * 3
@@ -343,6 +349,7 @@ def render_step(sc, shown_old, new, explode_vec, frame, view, size=1100, mark=No
         co = vtk.vtkCoordinate()
         co.SetCoordinateSystemToWorld()
         co.SetValue(*p)
+        win.GetSize()                      # keeps the window alive so the renderer can still project
         x, y = co.GetComputedDisplayValue(ren)
         return x, size - y
     return im, px
@@ -472,12 +479,14 @@ def page_hardware():
 
 
 WIRING_KIT = [  # (item, qty, what for)
-    ('Servo supply, 5 to 6 V, 10 A', '1', 'Or a PC power supply 5 V rail'),
-    ('Inline fuse holder + 10 A blade fuse', '1', 'In the + lead, by the supply'),
-    ('Switch, 10 A', '1', 'Servo power. On after the ESP32 boots'),
-    ('16 AWG silicone wire, red + black', '2 m', 'Supply to fuse, switch and bus board'),
-    ('Stripboard, about 100 x 50 mm', '1', 'The servo bus board'),
-    ('Male header strip, 40 pin', '1', '13 rows of 3 pins: signal, +, -'),
+    ('Power brick, 5 V or 6 V, 10 A, 5.5 x 2.1 barrel plug', '1', 'Sealed, plugs into the wall. Not a printer or laptop supply'),
+    ('Inline blade fuse holder + 10 A fuse', '1', 'Cut into the brick lead, near the brick'),
+    ('DC jack to screw terminal adapter, 5.5 x 2.1', '1', 'Female. The brick plugs into it'),
+    ('Rocker switch, 10 A', '1', 'Servo power. On after the ESP32 boots'),
+    ('16 AWG silicone wire, red + black', '1 m', 'Jack to switch to the bus board'),
+    ('Stripboard, at least 80 x 38 mm (31 x 15 holes)', '1', 'The servo bus board. Cut a bigger one down'),
+    ('Male header strip, 40 pin', '1', 'Snapped into 13 pieces of 3'),
+    ('Spacers about 7 mm, for 3 mm screws', '8', 'Under both boards. Nylon, or 2 nuts each'),
     ('Bare tinned copper wire', '30 cm', 'Soldered along the + and - tracks'),
     ('1000 uF 16 V capacitor', '1', 'Across + and - on the bus board'),
     ('ESP32 screw-terminal breakout (38 pin)', '1', 'Holds the ESP32, screws to the plate'),
@@ -495,14 +504,14 @@ def page_wiring():
     d.text((60, 60), 'Wiring kit', font=font(70), fill=INK)
     d.text((60, 155), 'Get it all before step 2. Leads assume 30 cm servo leads: measure yours.',
            font=font(24, False), fill=(90, 90, 90))
-    y = 230
+    y = 215
     for item, q, why in WIRING_KIT:
-        d.rounded_rectangle([55, y, PW - 55, y + 82], 10, outline=(38, 150, 64), width=2)
-        d.text((80, y + 14), q, font=font(30), fill=(38, 120, 54))
-        d.text((230, y + 12), item, font=font(27), fill=INK)
-        d.text((230, y + 48), why, font=font(21, False), fill=(90, 90, 90))
-        y += 94
-    d.text((60, y + 20), 'Bus board: each row is signal, +, - (orange, red, brown). One signal wire per row to its GPIO.',
+        d.rounded_rectangle([55, y, PW - 55, y + 76], 10, outline=(38, 150, 64), width=2)
+        d.text((80, y + 12), q, font=font(28), fill=(38, 120, 54))
+        d.text((230, y + 10), item, font=font(25), fill=INK)
+        d.text((230, y + 45), why, font=font(20, False), fill=(90, 90, 90))
+        y += 84
+    d.text((60, y + 20), 'Tools: soldering iron, craft knife, multimeter with a beep setting, small screwdriver.',
            font=font(23, False), fill=INK)
     return p
 
@@ -538,33 +547,9 @@ def page_step(sc, idx, total, stage, title, new, fast, note, opt, shown_old, all
             b = px(tuple(c0[k] + explode[k] * 0.12 for k in range(3)))
             arrow(d2, a, b)
     p.paste(im, (70, 440))
-    if opt.get('wire') or opt.get('power'):
-        wl = []
-        for n in opt.get('wire', []):
-            lab, pin, ext, route = LEADS[n]
-            wl.append('%s%s: plug into bus row GPIO %d.  Lead: %s.  Run it %s.'
-                      % (lab.capitalize(), ' (when you buy it)' if n in ('servo_lean_roll', 'servo_ext_r') else '', pin, 'its own 30 cm is enough' if not ext else '30 cm + ' + ext + ' extension', route))
-        if opt.get('wire'):
-            wl.append('Servo power on, press Home, then fit the horn. Zip-tie the lead every 10 cm, loose loops at joints.')
-        if opt.get('power'):
-            wl = ['Check with a multimeter before plugging any servo in: 5 to 6 V across + and - on the bus board.',
-                  'Servo switch OFF while the ESP32 starts, then ON. Grounds joined, or the servos jitter.']
-        fw = font(21, False)
-        lines = []
-        for t in wl:
-            words, line = t.split(' '), ''
-            for w in words:
-                if d.textlength(line + ' ' + w, font=fw) > 1040:
-                    lines.append(line); line = w
-                else:
-                    line = (line + ' ' + w).strip()
-            lines.append(line)
-        h = 52 + 29 * len(lines)
-        y0 = 1540 - h
-        d.rounded_rectangle([70, y0, 1170, 1538], 12, fill=(240, 250, 240), outline=(38, 150, 64), width=4)
-        d.text((92, y0 + 12), 'WIRE IT NOW' if opt.get('wire') else 'POWER CHECK', font=font(24), fill=(38, 120, 54))
-        for k, ln in enumerate(lines):
-            d.text((92, y0 + 46 + 29 * k), ln, font=fw, fill=INK)
+    if opt.get('wire'):
+        d.rounded_rectangle([70, 1480, 1170, 1538], 12, fill=(240, 250, 240), outline=(38, 150, 64), width=4)
+        d.text((92, 1509), 'Don\'t fit the horn yet: wire it first, next page (%db).' % idx, font=font(25), fill=(38, 120, 54), anchor='lm')
     if opt.get('lines'):
         for k, (lab, col) in enumerate((('nod: 2 lines', (242, 90, 25)), ('tilt: 2 lines', (25, 140, 242)), ('jaw: 1 line + rubber band', (38, 178, 64)))):
             d.rounded_rectangle([70 + k * 330, 1500, 100 + k * 330, 1530], 6, fill=col)
@@ -619,10 +604,17 @@ def main():
              page_parts(), page_hardware(), page_wiring()]
     done = []
     total = len(STEPS)
+    import manual_wiring as MW
+    extra = {'overview': lambda: MW.page_overview(sc), 'cut': MW.page_bus_cut, 'bare': MW.page_bus_bare,
+             'pins': MW.page_bus_pins, 'signal': MW.page_signal, 'power': MW.page_power, 'plug': MW.page_plug}
     for i, (stage, title, new, fast, note, opt) in enumerate(STEPS, 1):
         shown_old = [n for n in done]
+        pages += [extra[k]() for k in opt.get('before', [])]
         pages.append(page_step(sc, i, total, stage, title, new, fast, note, opt, shown_old, done))
         done += new
+        pages += [extra[k]() for k in opt.get('after', [])]
+        if opt.get('wire'):
+            pages.append(MW.page_wire_it(sc, '%db' % i, opt['wire'], list(done)))
         print('step', i, title, flush=True)
     # final page
     p = blank()
