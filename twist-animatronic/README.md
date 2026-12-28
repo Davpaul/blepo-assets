@@ -33,7 +33,7 @@ An ESP32 drives the servos and serves a control panel over Wi-Fi. It doesn't do 
 
 1. [Shopping list](docs/SHOPPING.md): what you have and what's left to buy, in pounds.
 2. [Fasteners](docs/FASTENERS.md): the one list of screws, with search words.
-3. [Printing](docs/PRINTING.md): settings, parts and what to test first. Your plates are in `print/gcode/PLATES.md`.
+3. [Printing](docs/PRINTING.md): settings and parts. All printed as of 27 Dec.
 4. [Board templates](docs/boards/): print at 100% and drill through. DXFs for a laser or CNC.
 5. [Assembly](docs/BUILD.md): eleven stages. The picture manual, [Twist_assembly_manual.pdf](docs/Twist_assembly_manual.pdf), has the same 34 steps one per page, drawn from the CAD.
 6. [Wiring](docs/WIRING.md) and the [ESP32 firmware](esp32/README.md).

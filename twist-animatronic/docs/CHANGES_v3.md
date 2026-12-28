@@ -36,20 +36,14 @@ Every STL now has its code cut 0.6 mm into a face you can see: the top face wher
 
 The parts you printed before the codes were added don't have them. Mark those with a pen: H7 jaw_lever, L8 drums, H4 neck_cross, A8 rod_caps, H1 knuckles and H2 neck_leg. The small parts (washers, knobs, standoffs, sheath clips) are too small for a code.
 
-## Parts you've already printed
+## Print status
 
-From the printer chat's log, now in `print/printed.json`.
+Everything for version 3 is printed (the printer chat's log, 27 Dec), including the reprint of the three parts that failed when the reel jammed. `print/printed.json` lists it all.
 
-| Part | Printed | Still used? |
-|---|---|---|
-| jaw_lever | 1 | Yes, unchanged |
-| drum | 3 | Yes, unchanged |
-| neck_cross | 1 | Yes, unchanged |
-| rod_cap | 2 | Yes, unchanged |
-| neck_leg | 1 | Yes, unchanged |
-| servo_base | 2 | Yes, unchanged |
-| bracket_L | 2 | Yes, 1 more to print |
-| knuckle | 9 | 2 are needed (neck and speaker). 7 spare, about 315 g |
+| Spare | Qty |
+|---|---|
+| knuckle | 7, about 315 g |
+| tripod_base, yaw_hub, pipe_saddle | none printed |
 
 ## Parts that changed
 
@@ -65,7 +59,7 @@ From the printer chat's log, now in `print/printed.json`.
 | post_top | 2 | Caps each arm post with a toothed boss. The arm unit bolts on as it did on a knuckle. |
 | pole_cap | 1 | Top of the pole. The lean stack's bracket_L screws onto it. |
 | pole_pull_mount | 1 | Clamps on the pole and holds the three pull units upright. About 11.5 hours on its own. |
-| twist_servo_mount | 1 | Holds the twist servo on the fixed plate. Slotted holes so you can slide it to tension the belt. Plate widened 2 mm each side on 27 Dec so the slots don't break through the ends. |
+| twist_servo_mount | 1 | Holds the twist servo on the fixed plate. Slotted holes so you can slide it to tension the belt. |
 | twist_pulley_servo | 1 | 40-tooth GT2 pulley on the twist servo horn. |
 | twist_pulley_turn | 1 | 72-tooth GT2 pulley on the turning beam. Both belt ends clamp in its back slots. |
 | tripod_foot | 1 | Under the fixed plate. Holds the 1/4-20 tripod nut and the M8 pivot nut. |
@@ -81,7 +75,7 @@ Print the small pulley first and check it on your belt. The tooth shape matches 
 | pipe_saddle x2 | The boom and mast are gone. |
 | 8 of the 10 knuckles | The boom, mast and outrigger are gone. |
 
-## Unchanged and still to print
+## Unchanged parts
 
 bracket_L x3, roll_yoke, pitch_yoke, tilt_yoke x2, neck_fork, neck_top, head_frame2, paddle x2, pull_unit x3, servo_base x2, slide_stage x2, rack_guide x2, rack x2, pinion x2, speaker_mount.
 

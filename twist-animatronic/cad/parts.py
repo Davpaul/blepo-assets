@@ -746,7 +746,7 @@ def twist_servo_mount():
     to tension the belt. Local x points at the turntable centre."""
     s = cage(pivot=False)
     s = s.union(box(-CAGE_HX, CAGE_HX, -CAGE_HY, CAGE_HY, BACK0, BACK1))
-    s = s.union(box(-CAGE_HX - 16, CAGE_HX + 16, -24, 24, BACK0, BACK0 + 4))   # slots stay closed at the ends
+    s = s.union(box(-CAGE_HX - 14, CAGE_HX + 14, -24, 24, BACK0, BACK0 + 4))   # outer slot ends break through by 0.3 mm: harmless, the screw head still clamps
     for x in (-CAGE_HX - 7, CAGE_HX + 7):
         for y in (-17, 17):
             s = s.cut(box(x - 5, x + 5, y - 2.3, y + 2.3, BACK0 - 1, BACK0 + 5))

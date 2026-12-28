@@ -4,7 +4,7 @@
 
 Every STL in `print/stl/` is already the right way up. Drop it on the bed and slice. Each part has its code (B1, L6 and so on) cut into a face you can see.
 
-Your plates are in `print/gcode/PLATES.md`, sliced for the Sidewinder X1 under Klipper. They leave out the parts you've already printed (`print/printed.json`): 14 plates, about 134 hours and 1.4 kg of PETG.
+Everything for version 3 is printed (27 Dec). If a part breaks, reprint it from its STL, or slice a set with `python3 print/slice_all.py` after taking it out of `print/printed.json`.
 
 ## Settings
 
@@ -31,7 +31,7 @@ If something is off, change the numbers at the top of `cad/parts.py` (`SL`, `SW`
 | Code | Part | Qty | Size on bed (mm) | Supports | Notes |
 |---|---|---|---|---|---|
 | B1 | `tripod_foot` | 1 | 80 x 80 x 30 | no | Flange on the bed. 5 walls, 40% infill |
-| B2 | `twist_servo_mount` | 1 | 88 x 48 x 37 | no | Plate on the bed |
+| B2 | `twist_servo_mount` | 1 | 84 x 48 x 37 | no | Plate on the bed |
 | B3 | `twist_pulley_servo` | 1 | 31 x 31 x 10 | no | 40 teeth. 0.12 mm layers, 100% infill |
 | B4 | `twist_pulley_turn` | 1 | 72 x 72 x 45 | no | 72 teeth. Base disc on the bed. 0.12 mm layers |
 | B5 | `post_foot` | 3 | 64 x 65 x 40 | no | Pole and both arm posts |
@@ -64,20 +64,9 @@ If something is off, change the numbers at the top of `cad/parts.py` (`SL`, `SW`
 
 48 pieces, 49 with the accessory mount.
 
-## What you've printed already
+## What you've printed
 
-From the printer chat's log (`print/printed.json`):
-
-| Part | Printed | Needed | Spare |
-|---|---|---|---|
-| knuckle | 9 | 2 | 7 |
-| servo_base | 2 | 2 | 0 |
-| bracket_L | 2 | 3 | still need 1 |
-| drum | 3 | 3 | 0 |
-| jaw_lever, neck_cross, neck_leg | 1 each | 1 each | 0 |
-| rod_cap | 2 | 2 | 0 |
-
-They were printed before the codes were added, so mark them with a pen.
+All of it. You also have 7 spare knuckles from version 2. The parts printed before the codes were added (jaw_lever, drums, neck_cross, rod_caps, knuckles, neck_leg, servo_bases, 2 bracket_Ls) have no code, so mark them with a pen.
 
 ## Source and whole-rig model
 

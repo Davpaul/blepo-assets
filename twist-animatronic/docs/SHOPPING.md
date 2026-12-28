@@ -64,7 +64,7 @@ See [FASTENERS.md](FASTENERS.md): one list with search words and counts. About �
 
 ### Filament
 
-About 1.4 kg of PETG still to print, so two 1 kg spools if you're low. About £15 to £20 each.
+None: everything is printed.
 
 ## Rough total still to spend
 
@@ -75,8 +75,7 @@ About 1.4 kg of PETG still to print, so two 1 kg spools if you're low. About £1
 | Electronics (scrap power supply) | 20 to 40 |
 | DIY shed | 20 to 30 |
 | Fasteners | 20 to 30 |
-| Filament | 15 to 40 |
-| **Total** | **about 110 to 190** |
+| **Total** | **about 95 to 150** |
 
 All guesses. Tell me what the listings actually say and I'll tighten it up.
 
