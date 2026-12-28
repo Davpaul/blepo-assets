@@ -28,8 +28,8 @@ If a kit's photo doesn't list the lengths in the table below, don't buy it. Chec
 | [ ] | 3 x 12 wood screw | 4 | 5 | DC jack adapter and power switch |
 | [ ] | 3.5 x 16 wood screw | 20 | 24 | Tripod foot, three post feet, bracket on the pole cap |
 | [ ] | M3 x 6 socket cap | 12 | 15 | Arm brackets, neck top |
-| [ ] | M3 x 8 socket cap | 19 | 23 | Yokes, line clamps on the drums |
-| [ ] | M3 x 12 socket cap | 24 | 29 | Drums, pinions, small pulley |
+| [ ] | M3 x 8 socket cap | 11 | 13 | Arm tilt yokes, line clamps on the drums |
+| [ ] | M3 x 12 socket cap | 32 | 37 | Drums, pinions, small pulley, strong lean yoke horns (L3n, L4n) |
 | [ ] | M3 x 16 socket cap | 6 | 8 | Rod clamps, rack stops |
 | [ ] | M3 x 20 screw | 1 | 1 | Belt clamp in the big pulley |
 | [ ] | M3 threaded rod | 1 | 1 | Pins: 35 mm (tilt), 40 mm (nod), 45 mm (jaw) |
@@ -37,8 +37,7 @@ If a kit's photo doesn't list the lengths in the table below, don't buy it. Chec
 | [ ] | M3 nyloc nut | 3 | 4 | The three pins |
 | [ ] | M3 washer | 3 | 4 | Line clamps |
 | [ ] | M4 x 10 socket cap | 8 | 10 | Arm slide stages |
-| [ ] | M4 x 12 socket cap | 4 | 6 | Carriage |
-| [ ] | M4 x 16 socket cap | 10 | 12 | Paddles, rack guides, neck fork |
+| [ ] | M4 x 16 socket cap | 14 | 16 | Paddles, rack guides, neck fork, carriage |
 | [ ] | M4 hex nut | 22 | 26 | Pressed into pockets, paddles |
 | [ ] | M5 x 16 socket cap | 4 | 6 | Yoke pivots |
 | [ ] | M5 x 25 socket cap | 12 | 15 | Pinch bolts: 3 post feet, 2 post tops, pole mount 2, pole cap 1, carriage 2, 2 knuckles |

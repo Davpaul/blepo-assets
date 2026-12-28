@@ -52,6 +52,22 @@ LEADS = {
     'servo_ext_r': ('right arm piston', 14, '50 cm', 'down the right post, across the plate'),
 }
 W = lambda *names: {'wire': list(names)}
+
+# Printed part codes (cut into each part). The lean parts are the stronger n versions from print/strong.
+CODE_RULES = [('tripod_foot', 'B1'), ('twist_servo_mount', 'B2'), ('twist_pulley_servo', 'B3'), ('twist_pulley_turn', 'B4'),
+              ('post_foot', 'B5'), ('pole_cap', 'L1'), ('lean_bracket_L', 'L2n'), ('arm_bracket_L', 'L2'),
+              ('lean_roll_yoke', 'L3n'), ('lean_pitch_yoke', 'L4n'), ('carriage', 'L5'), ('pole_pull_mount', 'L6'),
+              ('pull_unit', 'L7'), ('drum', 'L8'), ('counterweight', 'L9n+L10n'), ('knuckle', 'H1'), ('neck_leg', 'H2'),
+              ('neck_fork', 'H3'), ('neck_cross', 'H4'), ('neck_top', 'H5'), ('head_frame2', 'H6'), ('jaw_lever', 'H7'),
+              ('paddle', 'H8'), ('post_top', 'A1'), ('arm_base', 'A2'), ('arm_tilt_yoke', 'A3'), ('arm_slide_stage', 'A4'),
+              ('arm_rack_guide', 'A5'), ('arm_rack', 'A6'), ('arm_pinion', 'A7'), ('arm_rod_cap', 'A8'), ('speaker_mount', 'S1')]
+
+
+def code_of(n):
+    for pre, c in CODE_RULES:
+        if n == pre or n.startswith(pre + '_'):
+            return c
+    return None
 ELEC = ['esp32_board', 'esp32_terminals', 'esp32_devkit', 'esp32_module', 'pca_board', 'pca_headers', 'pca_pins', 'pca_terminal',
         'pca_cap', 'power_jack', 'power_switch', 'power_switch_rocker']
 
@@ -93,18 +109,19 @@ STEPS = [
     ('3  LEAN', 'Bracket and side-lean servo', ['lean_bracket_L', 'servo_lean_roll'],
      [F('wood', '3.5 x 16', 4), EARS, F('nyloc', 'M5', 1)],
      'Screw the bracket to the pole cap. M5 nyloc into the hex pocket inside the back of the cage first. '
-     'No servo yet? Fit it later and zip-tie the roll yoke still for now.', W('servo_lean_roll')),
+     'Use L2n, the strong bracket from print/strong. The two plain L2s are for the arms.', W('servo_lean_roll')),
     ('3  LEAN', 'Roll yoke', ['lean_roll_yoke'],
-     [F('bolt', 'M5 x 16', 1), F('nyloc', 'M5', 1), F('washer', 'M5', 3), F('bolt', 'M3 x 8', 4)],
-     'Servo centred. One washer between yoke and cage, two under the bolt head.', {}),
-    ('3  LEAN', 'Forward-lean servo (25 kg)', ['servo_lean_pitch'], [EARS], 'Shaft toward the front.', W('servo_lean_pitch')),
+     [F('bolt', 'M5 x 16', 1), F('nyloc', 'M5', 1), F('washer', 'M5', 3), F('bolt', 'M3 x 12', 4, 'horn')],
+     'L3n, the strong one. Servo centred. One washer between yoke and cage, two under the bolt head. '
+     'Check the horn screws don\'t bottom out in the horn.', {}),
+    ('3  LEAN', 'Forward-lean servo (35 kg)', ['servo_lean_pitch'], [EARS], 'Shaft toward the front.', W('servo_lean_pitch')),
     ('3  LEAN', 'Pitch yoke', ['lean_pitch_yoke'],
-     [F('nut', 'M4', 4), F('bolt', 'M5 x 16', 1), F('nyloc', 'M5', 1), F('washer', 'M5', 3), F('bolt', 'M3 x 8', 4)],
-     'Press four M4 nuts into the pockets under the top plate first.', {}),
-    ('3  LEAN', 'Carriage', ['carriage'], [F('bolt', 'M4 x 12', 4)], 'The angled clamp points forward and up.', {}),
+     [F('nut', 'M4', 4), F('bolt', 'M5 x 16', 1), F('nyloc', 'M5', 1), F('washer', 'M5', 3), F('bolt', 'M3 x 12', 4, 'horn')],
+     'L4n, the strong one. Press four M4 nuts into the pockets under the top plate first.', {}),
+    ('3  LEAN', 'Carriage', ['carriage'], [F('bolt', 'M4 x 16', 4)], 'The angled clamp points forward and up.', {}),
     ('4  ENTRY PIPE', 'Entry pipe and counterweight', ['pipe_entry', 'counterweight'], PINCH(2),
-     '48 cm of conduit. It rises 30 degrees into the hole in his back. About 0.6 kg on the back end '
-     '(the cup is not drawn yet). Slide the pipe until the rig balances.', {}),
+     '48 cm of conduit. It rises 30 degrees into the hole in his back. Counterweight: cup L9n and lid L10n from print/strong, '
+     'filled with nuts or washers, locking screw through the collar into the pipe. Slide it until the rig balances.', {}),
     ('4  ENTRY PIPE', 'Knuckle and neck leg', ['knuckle_5', 'neck_leg'],
      PINCH(1) + [F('bolt', 'M6 x 35', 1), F('nut', 'M6', 1)],
      'Nut goes in the hex pocket on the outside of the leg.', {}),
@@ -544,6 +561,23 @@ def page_step(sc, idx, total, stage, title, new, fast, note, opt, shown_old, all
             a = px(tuple(c0[k] + explode[k] for k in range(3)))
             b = px(tuple(c0[k] + explode[k] * 0.12 for k in range(3)))
             arrow(d2, a, b)
+    # code badge on every new printed part
+    placed = []
+    for n in new:
+        c = code_of(n)
+        if not c or (sc.extent([n]) > 400 and n not in frame):
+            continue
+        c0 = sc.centre([n])
+        x, y = px(tuple(c0[k] + explode[k] for k in range(3)))
+        x, y = x + 40, y - 40
+        for qx, qy in placed:
+            if abs(qx - x) < 120 and abs(qy - y) < 56:
+                y = qy + 60
+        placed.append((x, y))
+        f = font(34)
+        w = d2.textlength(c, font=f)
+        d2.rounded_rectangle([x - w / 2 - 14, y - 26, x + w / 2 + 14, y + 26], 12, fill=ORANGE, outline=INK, width=3)
+        d2.text((x, y), c, font=f, fill=(255, 255, 255), anchor='mm')
     p.paste(im, (70, 440))
     if opt.get('wire'):
         d.rounded_rectangle([70, 1480, 1170, 1538], 12, fill=(240, 250, 240), outline=(38, 150, 64), width=4)
@@ -556,7 +590,8 @@ def page_step(sc, idx, total, stage, title, new, fast, note, opt, shown_old, all
     y = 1560
     names = []
     for n in new:
-        names.append(n.replace('_', ' ') + (' (%s)' % SERVO[n] if n in SERVO else ''))
+        c = code_of(n)
+        names.append(((c + ' ') if c else '') + n.replace('_', ' ') + (' (%s)' % SERVO[n] if n in SERVO else ''))
     if names:
         txt = 'New: ' + ', '.join(names)
         words, line, lines = txt.split(' '), '', []
