@@ -141,7 +141,7 @@
       "speed": 300,
       "invert": false,
       "gear": 1.0,
-      "ch": null
+      "ch": 14
     }
   },
   "poses": {

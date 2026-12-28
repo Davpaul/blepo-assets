@@ -22,8 +22,8 @@ Each servo plugs into a channel on the servo board: orange on PWM, red on V+, br
 | Joint | Channel | Servo |
 |---|---|---|
 | `yaw` body twist | 0 | MG996R |
-| `lean_pitch` lean forward/back | 1 | 35 kg |
-| `lean_roll` side lean | 2 | 35 kg |
+| `lean_pitch` lean forward/back | 1 | 30 kg |
+| `lean_roll` side lean | 2 | 25 kg |
 | `head_yaw` head twist | 3 | MG996R |
 | `head_pitch` head nod | 4 | MG996R |
 | `head_roll` head tilt | 5 | MG996R |
@@ -33,7 +33,7 @@ Each servo plugs into a channel on the servo board: orange on PWM, red on V+, br
 | `ext_l` left arm piston | 10 | MG996R |
 | `pan_r` | 12 | MG996R |
 | `tilt_r` | 13 | MG996R |
-| `ext_r` right arm piston | 14 when fitted (`null` now) | not bought |
+| `ext_r` right arm piston | 14 | MG996R |
 
 ## Power
 
@@ -41,7 +41,7 @@ Each servo plugs into a channel on the servo board: orange on PWM, red on V+, br
 - The GND wire between the servo board and the ESP32 joins the grounds.
 - Power the ESP32 from its USB socket.
 - Power the servos **after** the ESP32 has started. A switch on the servo supply does it.
-- If the 35 kg servos are the 270 degree kind, set their `range_deg` to 270.
+- If the 30 kg or 25 kg servo is the 270 degree kind, set their `range_deg` to 270.
 
 ## Install
 
@@ -67,9 +67,6 @@ Each servo plugs into a channel on the servo board: orange on PWM, red on V+, br
 3. Work through the calibration section as in Stage 11 of the build guide (docs/BUILD.md).
 4. Press **Save calibration**. That writes `config.json` on the board.
 
-## When you add the right arm piston
-
-Plug it into channel 14, set `ext_r`'s `ch` in `config.json` to 14, and copy the file across again. Leave the lean limits at the safe ±22 degrees until you've tested.
 
 ## What it does not do yet
 

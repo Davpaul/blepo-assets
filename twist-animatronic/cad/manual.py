@@ -28,7 +28,7 @@ def font(sz, bold=True):
 
 
 # ---------------------------------------------------------------- the step list
-SERVO = {'servo_yaw': 'MG996R', 'servo_lean_roll': '35 kg', 'servo_lean_pitch': '35 kg', 'servo_head_twist': 'MG996R',
+SERVO = {'servo_yaw': 'MG996R', 'servo_lean_roll': '25 kg', 'servo_lean_pitch': '30 kg', 'servo_head_twist': 'MG996R',
          'servo_nod': 'MG996R', 'servo_tilt': 'MG996R', 'servo_jaw': 'MG996R'}
 F = lambda kind, size, qty, note='': (kind, size, qty, note)
 EARS = F('wood', 'ST4.2 x 16', 4, 'servo ears')
@@ -114,7 +114,7 @@ STEPS = [
      [F('bolt', 'M5 x 16', 1), F('nyloc', 'M5', 1), F('washer', 'M5', 3), F('bolt', 'M3 x 12', 4, 'horn')],
      'L3n, the strong one. Servo centred. One washer between yoke and cage, two under the bolt head. '
      'Check the horn screws don\'t bottom out in the horn.', {}),
-    ('3  LEAN', 'Forward-lean servo (35 kg)', ['servo_lean_pitch'], [EARS], 'Shaft toward the front.', W('servo_lean_pitch')),
+    ('3  LEAN', 'Forward-lean servo (30 kg)', ['servo_lean_pitch'], [EARS], 'Shaft toward the front.', W('servo_lean_pitch')),
     ('3  LEAN', 'Pitch yoke', ['lean_pitch_yoke'],
      [F('nut', 'M4', 4), F('bolt', 'M5 x 16', 1), F('nyloc', 'M5', 1), F('washer', 'M5', 3), F('bolt', 'M3 x 12', 4, 'horn')],
      'L4n, the strong one. Press four M4 nuts into the pockets under the top plate first.', {}),
@@ -629,8 +629,8 @@ def main():
                  ('Three habits', ['1. Centre every servo before fitting its horn (press Home on the ESP32 panel).',
                                    '2. Take the rubber grommets off the servo ears.',
                                    '3. Pivot bolts are hinges: snug, then back off a quarter turn.']),
-                 ('Servos', ['MG996R: body twist, head twist, nod, tilt, jaw, all six arm servos.',
-                             '35 kg: forward lean and side lean.']),
+                 ('Servos', ['MG996R (11): body twist, head twist, nod, tilt, jaw, all six arm servos.',
+                             '30 kg: forward lean.  25 kg: side lean.']),
                  ('Wiring', ['You wire as you build. After each servo step, a page shows which channel and what lead.']),
                  ('Colour code', ['Orange and blue pieces: printed.  Black: servos.  White: pipe.  Wood colour: plywood.',
                                   'New parts in colour, built parts grey.'])]),

@@ -6,7 +6,7 @@ Three plates in `print/strong/`: stronger lean parts (L2n, L3n, L4n), the counte
 
 - One of the two printed A3 tilt yokes is weak and printed badly. It's reprinted solid on plate 2. Bin the bad one once the new one is off the bed.
 
-- The user has 2 x 35 kg servos for the two leans, so no side-lean lock is needed. The original printed lean parts are too weak for them.
+- Servos (28 Dec): 11 MG996R, a 30 kg (forward lean) and a 25 kg (side lean). A 35 kg is on order that isn't needed: the user may cancel it. The strong lean parts in print/strong were sized for 35 kg, so they have margin.
 - The PVC pole is still under target if someone grabs it (1.7 against 2). A snug timber dowel inside should stiffen it.
 - The small parts plate in `print/scad/` is out of date. Only 12 M5 washers are needed, printed or bought.
 
@@ -31,7 +31,7 @@ NEMA 17 steppers on TMC2208 or TMC2209 drivers for nod, tilt, mouth and body twi
 ## Still to do
 
 - **Firmware:** arm limits so hands and rods can't hit the head, arms swing out before a side lean, 18 degree lean limits for the test puppet, and playing the emotion files.
-- **Electronics:** now a PCA9685 servo board (28 Dec). Firmware, manual (pages W1 to W5) and WIRING.md updated. `lean_roll` is on channel 2. Set `range_deg` to 270 if the 35 kg servos are the 270 degree type.
+- **Electronics:** now a PCA9685 servo board (28 Dec). Firmware, manual (pages W1 to W5) and WIRING.md updated. `lean_roll` is on channel 2. Set `range_deg` to 270 if the lean servos are the 270 degree type.
 - **Hardware:** holder for the bearing under the pole end (bearing type unknown).
 - **Measure:** the real Twist (height, back hole height and width, inside of the head) before cutting pipe for him, and the eye screens once bought.
 

@@ -211,7 +211,7 @@ def page_board():
     for k, (c, j) in enumerate(rows):
         cx, cy = 90 + (k // 7) * 560, y + 55 + (k % 7) * 40
         d.text((cx, cy), '%2d' % c, font=font(26), fill=INK)
-        d.text((cx + 60, cy), JOINT_LABEL[j] + ('  (not bought yet)' if j == 'ext_r' else ''), font=font(26, False), fill=INK)
+        d.text((cx + 60, cy), JOINT_LABEL[j], font=font(26, False), fill=INK)
     d.text((90 + 560, y + 55 + 6 * 40), '7, 11, 15: spare', font=font(24, False), fill=GRAYTXT)
     numbered(d, 70, 1360, [
         'Pins loose in the bag? Solder the four blocks of servo pins and the blue screw terminal on first. It\'s the only soldering.',
@@ -385,7 +385,7 @@ def page_wire_it(sc, tag, names, shown):
     items = []
     for n in names:
         nm, gp, ext, route = LEADS[n]
-        later = ' (when you have it)' if n == 'servo_ext_r' else ''
+        later = '' if False else ''
         need = ('its own lead reaches' if not ext else 'join on a %s extension' % ext)
         items.append('%s%s: %s. Run it %s. Plug into channel %d, brown on GND.' % (nm.capitalize(), later, need, route, gp))
     items += ['Zip-tie the lead every 10 cm. Leave a loose loop at every joint it crosses, so it never pulls tight.',

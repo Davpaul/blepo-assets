@@ -18,14 +18,14 @@ The purple shape is a stand-in for the puppet.
 | Motion | Joint | Range | Driven by |
 |---|---|---|---|
 | Body twist | `yaw` | ±48° | MG996R, GT2 belt 40T:72T |
-| Body lean side to side | `lean_roll` | ±22° | 20 to 25 kg servo (not bought yet) |
-| Body lean forward / back | `lean_pitch` | ±22° | 25 kg servo |
+| Body lean side to side | `lean_roll` | ±22° | 25 kg servo |
+| Body lean forward / back | `lean_pitch` | ±22° | 30 kg servo |
 | Head twist | `head_yaw` | ±80° | MG996R in the head |
 | Head tilt | `head_roll` | ±25° | Two lines from an MG996R on the pole |
 | Head nod | `head_pitch` | ±28° | Two lines from an MG996R on the pole |
 | Mouth | `jaw` | 40° open | One line closes it, a rubber band opens it |
 | Each arm rod: aim | `pan`, `tilt` | ±80°, ±48° | 2 x MG996R |
-| Each arm rod: extend | `ext` | -40 to +90 mm | MG996R on a rack and pinion (right one not bought yet) |
+| Each arm rod: extend | `ext` | -40 to +90 mm | MG996R on a rack and pinion |
 
 An ESP32 drives the servos and serves a control panel over Wi-Fi. It doesn't do speech yet.
 

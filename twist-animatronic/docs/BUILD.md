@@ -93,10 +93,9 @@ Cut the 25 mm PVC electrical conduit with a hacksaw. Square the ends with a file
 
 1. Screw a `bracket_L` (L2) to the pole cap with four 3.5 x 16. Fit the side-lean servo, shaft pointing forward.
    **Wire it:** side lean into channel 2, with a 100 cm extension. Run it down the pole, a loose loop at the pivot, then across the plate.
-   **No side-lean servo yet?** Build the joint anyway and zip-tie the roll yoke to the cage so it can't swing. The firmware ignores a joint with no pin.
-2. Build the joint with a `roll_yoke` (L3) over it. Fit the 25 kg servo in the cage on top of the roll yoke for forward lean.
+2. Build the joint with a `roll_yoke` (L3) over it. Fit the 30 kg servo in the cage on top of the roll yoke for forward lean. The 25 kg is the side-lean one.
    **Wire it:** forward lean into channel 1, with a 100 cm extension, the same way down the pole. Leave a loose loop where the lean bends.
-3. Press four M4 nuts into the pockets under the top plate of the `pitch_yoke` (L4), then build that joint over the 25 kg servo.
+3. Press four M4 nuts into the pockets under the top plate of the `pitch_yoke` (L4), then build that joint over the 30 kg servo.
 4. Bolt the `carriage` (L5) on top with four M4 x 12. The angled clamp points forward and up.
 
 ## Stage 6: Entry pipe and counterweight

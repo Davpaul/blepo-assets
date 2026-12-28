@@ -59,8 +59,8 @@ Lead lengths come from the routes in the CAD model, plus slack for each joint th
 | Joint | Channel | Servo | Extension | Route |
 |---|---|---|---|---|
 | `yaw` body twist | 0 | MG996R | none | Along the plate |
-| `lean_pitch` forward lean | 1 | 35 kg | 100 cm | Down the pole, loop at the pivot, across the plate |
-| `lean_roll` side lean | 2 | 35 kg | 100 cm | Down the pole |
+| `lean_pitch` forward lean | 1 | 30 kg | 100 cm | Down the pole, loop at the pivot, across the plate |
+| `lean_roll` side lean | 2 | 25 kg | 100 cm | Down the pole |
 | `head_yaw` head twist | 3 | MG996R | 100 + 50 cm | Along the entry pipe with the sheaths, down the pole |
 | `head_pitch` head nod | 4 | MG996R | 50 cm | Down the pole from the pull unit |
 | `head_roll` head tilt | 5 | MG996R | 50 cm | Down the pole from the pull unit |
@@ -70,16 +70,16 @@ Lead lengths come from the routes in the CAD model, plus slack for each joint th
 | `ext_l` left arm piston | 10 | MG996R | 50 cm (30 cm is enough) | Down the left post |
 | `pan_r` | 12 | MG996R | 50 cm | Down the right post, across the plate |
 | `tilt_r` | 13 | MG996R | 50 cm | Down the right post, across the plate |
-| `ext_r` right arm piston | 14 | not bought yet | 50 cm | Down the right post |
+| `ext_r` right arm piston | 14 | MG996R | 50 cm | Down the right post |
 
-Channels 7, 11 and 15 are spare. When you fit the right arm piston, set its `ch` to 14 in `esp32/config.json` and copy the file back to the board.
+Channels 7, 11 and 15 are spare.
 
 ## Power notes
 
 - **Servos get their own supply.** Eleven servos can pull several amps at once. The ESP32 can't power them.
 - The ground is shared through the GND wire between the servo board and the ESP32. Without it nothing moves.
 - **Switch the servos on after the ESP32 has booted.**
-- The 35 kg lean servos give full torque at 6 V or more. At 5 V expect less, still about twice what the balanced rig needs (from the earlier sums, not tested).
+- The 30 kg and 25 kg lean servos give full torque at 6 V or more. At 5 V expect less (not tested).
 
 ## Routing
 

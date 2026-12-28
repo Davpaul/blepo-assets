@@ -6,8 +6,9 @@ Everything that doesn't come off the printer. Prices are rough guesses in pounds
 
 | Item | Used for |
 |---|---|
-| 10 x MG996R | Body twist, head twist, nod, tilt, jaw, left arm (3), right arm pan and tilt |
-| 25 kg servo | Forward lean |
+| 11 x MG996R | Body twist, head twist, nod, tilt, jaw, both arms (6) |
+| 30 kg servo | Forward lean |
+| 25 kg servo | Side lean |
 | ESP32-DevKitC-32 | Controller |
 | 6 mm GT2 belt, 10 m reel | Body twist. Uses about 40 cm |
 | A bearing | Under the pole end of the beam. The holder isn't drawn yet |
@@ -19,8 +20,6 @@ Everything that doesn't come off the printer. Prices are rough guesses in pounds
 
 | Qty | Part | Search words | Used for | Rough £ |
 |---|---|---|---|---|
-| 1 | 20 to 25 kg servo, 180°, standard size | "25kg digital servo 180 degree" | Side lean. Until then, zip-tie that joint still | 10 to 15 |
-| 1 | MG996R, 180° | "MG996R servo 180" | Right arm piston | 4 to 6 |
 | 13 | 25T aluminium disc horn, 4 x M3 tapped holes | "25T aluminium servo horn disc M3" | One per servo. Check if your servos came with metal ones first | 1 each |
 
 Make sure each MG996R listing says 180°. The 360° "continuous" version looks identical and won't work.

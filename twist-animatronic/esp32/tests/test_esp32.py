@@ -36,7 +36,7 @@ import main                                        # noqa: E402
 cfg = json.load(open('config.json'))
 # ---- channels are legal and distinct, I2C on the usual pins
 chs = [j['ch'] for j in cfg['joints'].values() if j['ch'] is not None]
-assert len(chs) == len(set(chs)) == 12 and all(0 <= c <= 15 for c in chs), chs
+assert len(chs) == len(set(chs)) == 13 and all(0 <= c <= 15 for c in chs), chs
 assert cfg['pca9685'] == {'sda': 21, 'scl': 22, 'address': 64}
 YAW, JAW = cfg['joints']['yaw']['ch'], cfg['joints']['jaw']['ch']
 # ---- same maths as the Pi version
@@ -75,7 +75,7 @@ async def web():
     call = lambda f, *a: loop.run_in_executor(None, f, *a)
     assert b'Twist' in await call(get, '/') and b'Voice' not in await call(get, '/')
     st = json.loads(await call(get, '/api/state'))
-    assert st['joints']['yaw']['present'] and st['joints']['lean_roll']['present'] and not st['joints']['ext_r']['present'] and len(st['joints']) == 13
+    assert st['joints']['yaw']['present'] and st['joints']['lean_roll']['present'] and st['joints']['ext_r']['present'] and len(st['joints']) == 13
     await call(post, '/api/set', {'tilt_l': 30, 'ext_l': 500}); assert rig.target['tilt_l'] == 30 and rig.target['ext_l'] == 90
     await call(post, '/api/pose', {'name': 'curious'}); assert rig.target['head_roll'] == 18
     await call(post, '/api/save_pose', {'name': 'mine'}); assert 'mine' in json.load(open('config.json'))['poses']
