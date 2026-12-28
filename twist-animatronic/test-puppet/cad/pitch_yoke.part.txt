@@ -1,0 +1,12 @@
+partdown 3
+part "Forward-lean yoke, strong" {
+  material "PETG"
+  color "#ff7f5c"
+  made by print(walls: 8, infill: 100)
+  // A drop-in swap for the printed L4: same mounting points, with a thicker arm and an arched rib under the top.
+  // Its horn screws are M3 x 12 in place of M3 x 8, and its carriage bolts M4 x 16 in place of M4 x 12.
+  body = import("pitch_yoke_strong.step")
+  frame lean = place(origin: [0, 155.25 mm, 349 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  // Printed on the outside of its thick arm, so the layers run along the arm. It needs supports from the bed.
+  frame print_bed = place(origin: [-40 mm, 155.25 mm, 360 mm], z: [-1, 0, 0], x: [0, 1, 0])
+}

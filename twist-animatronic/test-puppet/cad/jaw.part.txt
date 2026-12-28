@@ -1,0 +1,50 @@
+partdown 3
+part "Jaw" {
+  material "PETG"
+  color "#c9b8f2"
+  made by print(walls: 3, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+  param wall = 1.2 mm in 0.8..3 mm "Shell wall"
+  param rib_deep = 3.6 mm in 1.2..8 mm "Rib depth"
+  param rib_w = 1.2 mm in 0.8..3 mm "Rib width"
+  param gap = 0.3 mm in 0.1..0.8 mm "Gap round the mouth paddle"
+  // A scoop of a chin that carries on the line of the muzzle.
+  // why: shallow on purpose, so the open jaw clears the neck and chest at full nod
+  form = sculpt([
+    limb([[0, -46 mm, 637 mm], [0, -88 mm, 637 mm], [0, -132 mm, 637 mm]], d: [[100 mm, 50 mm, 22 mm], [118 mm, 80 mm, 31 mm], [136 mm, 122 mm, 33 mm]])
+  ], blend: 10 mm, detail: 1 mm)
+  // The heel is cut back, so the open jaw clears the neck.
+  sketch heel_plan on yz { heel = polygon([[-20 mm, 590 mm], [-20 mm, 631 mm], [-66 mm, 631 mm], [-81 mm, 616 mm], [-81 mm, 590 mm]]) }
+  heel = cut(heel_plan)
+  let net = formula(way, is: 26 mm * zigzag(12 * atan2(z - 640 mm, x) / 360 deg + way * y / 44 mm, 1) - rib_w / 2)
+  let ribs = formula(is: max(inside - rib_deep, min(net(1), net(-1)), min(y + 80 mm, 25 mm - abs(x)), z - 634 mm))
+  // Floor of the mouth. It slides over the printed paddle, with a notch for its hinge and screws.
+  let tray = formula(is: max(abs(z - 636 mm) - 0.9 mm, min(7.5 mm - abs(x), y + 97 mm), min(22.5 mm - abs(x), y + 88.5 mm - abs(x))))
+  // Side webs grip the paddle's edges, and strips below carry it.
+  let web = formula(is: max(abs(abs(x) - 28.8 mm - gap) - 0.8 mm, z - 636.5 mm, 629.8 mm - z - max(0 mm, -y - 135 mm)))
+  let under = formula(is: max(abs(z - 630.6 mm) - 0.8 mm, -181.6 mm - y, abs(x) - 29 mm, 22.8 mm - abs(x) - max(0 mm, -y - 100 mm)))
+  let stop_wall = formula(is: max(abs(y + 180.4 mm) - 1.4 mm, abs(x) - 29 mm, z - 636 mm, 630 mm - z))
+  let strut = formula(is: max(abs(x) - 0.8 mm, z - 630.6 mm, y + 140 mm + 630 mm - z))
+  let rim = formula(is: max(inside - 3 mm, -68.4 mm - y))
+  hollow = cut(where: [inside > wall, ribs() > 0 mm, tray() > 0 mm, web() > 0 mm, under() > 0 mm, stop_wall() > 0 mm, strut() > 0 mm, rim() > 0 mm], detail: 0.6 mm)
+  mouth = cut(above: xy(639.6 mm))
+  seam = cut(below: xz(66 mm))
+  // Room for the printed jaw lever.
+  sketch lever_plan on xy(633 mm) { lever = rect(45 mm, 40 mm, center: [0, -57 mm]) }
+  lever_room = cut(lever_plan, depth: 40 mm)
+  sketch heel_slot_plan on xz(72 mm) { slot_shape = rect(56.8 mm, 4 mm, center: [0, 633.2 mm]) + rect(45 mm, 12 mm, center: [0, 638 mm]) }
+  paddle_way = cut(heel_slot_plan, depth: 10 mm)
+  // Two springy tongues click into the paddle's side slots. Lift their tips to let go.
+  sketch tongue_plan on xy(638 mm) {
+    left_gap = rect(8.4 mm, 42 mm, center: [-19 mm, -145 mm]) - rect(6 mm, 42 mm, center: [-19 mm, -143.8 mm])
+    right_gap = rect(8.4 mm, 42 mm, center: [19 mm, -145 mm]) - rect(6 mm, 42 mm, center: [19 mm, -143.8 mm])
+  }
+  tongues = cut(tongue_plan, depth: 4 mm)
+  sketch left_click_plan on yz(-20.2 mm) { ramp = polygon([[-164.7 mm, 639 mm], [-161.9 mm, 639 mm], [-161.9 mm, 636.6 mm], [-155.5 mm, 635.4 mm], [-159.5 mm, 633.6 mm], [-162 mm, 633.6 mm], [-162 mm, 635.6 mm], [-164.7 mm, 635.6 mm]]) }
+  left_click_bump = extrude(left_click_plan, 2.4 mm)
+  sketch right_click_plan on yz(17.8 mm) { ramp = polygon([[-164.7 mm, 639 mm], [-161.9 mm, 639 mm], [-161.9 mm, 636.6 mm], [-155.5 mm, 635.4 mm], [-159.5 mm, 633.6 mm], [-162 mm, 633.6 mm], [-162 mm, 635.6 mm], [-164.7 mm, 635.6 mm]]) }
+  right_click_bump = extrude(right_click_plan, 2.4 mm)
+  frame hinge = place(origin: [0, -57.605 mm, 636.819 mm], z: [1, 0, 0], x: [0, 1, 0])
+  // Printed standing on its hinge end, chin up.
+  frame print_bed = place(origin: [0, -66 mm, 630 mm], z: [0, 1, 0], x: [1, 0, 0])
+}

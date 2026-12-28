@@ -1,0 +1,75 @@
+partdown 3
+part "Face" {
+  material "PETG"
+  color "#c9b8f2"
+  made by print(walls: 3, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+  param wall = 1.2 mm in 0.8..3 mm "Shell wall"
+  param rib_deep = 3.6 mm in 1.2..8 mm "Rib depth"
+  param rib_w = 1.2 mm in 0.8..3 mm "Rib width"
+  param gap = 0.3 mm in 0.1..0.8 mm "Gap round the mouth paddle"
+  // The front of the comet head.
+  form = import("head_form.part")
+  // Slim ribs in a diagonal net inside the skin. They run at 45 degrees, so they print without supports.
+  let net = formula(way, is: 31 mm * zigzag(12 * atan2(z - 712 mm, x) / 360 deg + way * y / 48 mm, 1) - rib_w / 2)
+  let ribs = formula(is: max(inside - rib_deep, min(net(1), net(-1)), -172 mm - y))
+  // Roof of the mouth. It slides under the printed paddle, with a notch for its hinge and screws.
+  let roof = formula(is: max(abs(z - 645 mm) - 0.9 mm, min(7.5 mm - abs(x), y + 97 mm), min(22.5 mm - abs(x), y + 84.5 mm - abs(x))))
+  // Side webs grip the paddle's edges, and hold up the front below the eyes.
+  let web = formula(is: max(abs(abs(x) - 28.8 mm - gap) - 0.8 mm, 644.5 mm - z, z - 673 mm, z - 651.6 mm - max(0 mm, -y - 135 mm)))
+  // The slot's ceiling starts as a chevron, so it bridges in short steps.
+  let ceiling = formula(is: max(abs(z - 650.7 mm) - 0.8 mm, -181.6 mm - y, abs(x) - 29 mm, 25 mm - abs(x) - max(0 mm, (-y - 109 mm) * 1.3)))
+  // The paddle's round tip stops here.
+  let stop_wall = formula(is: max(abs(y + 180.4 mm) - 1.4 mm, abs(x) - 29 mm, 645 mm - z, z - 651.5 mm))
+  // Struts hold up the bridge between the eyes, from below and from above.
+  let strut = formula(is: max(abs(x) - 0.8 mm, 650.5 mm - z, min(y + 140 mm + z - 651 mm, y + 870 mm - z)))
+  let rim = formula(is: max(inside - 4 mm, -62.4 mm - y))
+  // A firmer plate behind the eyes, for the eye holders to click on.
+  let eye_plate = formula(is: max(y + 178.4 mm, 660 mm - z))
+  // Four small ramps beside the eyes, where the eye holders click in. They grow out of the skin and the strut.
+  let catch = formula(is: max(abs(z - 713 mm) - 6.5 mm, y + 167.5 mm - max(abs(abs(x) - 31 mm) - 24.6 mm, 0 mm)))
+  // Three box sockets take the snap pegs that join face and back.
+  let peg_top = formula(is: max(abs(x) - 6.8 mm, 788 mm - z, abs(y + 60 mm) - 17 mm))
+  let peg_side = formula(is: max(abs(z - 712 mm) - 6.8 mm, 77.6 mm - abs(x), abs(y + 60 mm) - 17 mm))
+  // Everything else inside is hollow.
+  hollow = cut(where: [inside > wall, ribs() > 0 mm, roof() > 0 mm, web() > 0 mm, ceiling() > 0 mm, stop_wall() > 0 mm, strut() > 0 mm, rim() > 0 mm, eye_plate() > 0 mm, catch() > 0 mm, peg_top() > 0 mm, peg_side() > 0 mm], detail: 0.6 mm)
+  mouth = cut(below: xy(641 mm))
+  seam = cut(below: xz(60 mm))
+  // A flat seat, so the holders sit square.
+  sketch eye_seats_plan on xz(180.5 mm) { seats = repeat(rect(54.6 mm, 78.6 mm, corner: 19.3 mm), at: [[-31 mm, 713 mm], [31 mm, 713 mm]]) }
+  eye_seats = cut(eye_seats_plan, from: -30 mm, depth: 30 mm)
+  // Openings for the two eye holders.
+  sketch eyes_plan on xz(150 mm) { eyes = repeat(rect(48.5 mm, 72.5 mm, corner: 16.2 mm), at: [[-31 mm, 713 mm], [31 mm, 713 mm]]) }
+  eyes = cut(eyes_plan, from: -60 mm, depth: 60 mm)
+  // The pegs' slots, with a window on each side for the click.
+  sketch slots_plan on xz(74.8 mm) {
+    top_slot = rect(10.5 mm, 3.4 mm, center: [0, 791.4 mm])
+    left_slot = rect(3.4 mm, 10.5 mm, center: [-81 mm, 712 mm])
+    right_slot = rect(3.4 mm, 10.5 mm, center: [81 mm, 712 mm])
+  }
+  slots = cut(slots_plan, depth: 14.8 mm)
+  sketch clicks_plan on xz(72.4 mm) {
+    top_click = rect(11.9 mm, 3.4 mm, center: [0, 791.4 mm])
+    left_click = rect(3.4 mm, 11.9 mm, center: [-81 mm, 712 mm])
+    right_click = rect(3.4 mm, 11.9 mm, center: [81 mm, 712 mm])
+  }
+  clicks = cut(clicks_plan, depth: 3 mm)
+  // Two springy tongues in the mouth roof click into the paddle's side slots. Pull their tips down to let go.
+  sketch tongue_plan on xy(647 mm) {
+    left_gap = rect(8.4 mm, 42 mm, center: [-19 mm, -145 mm]) - rect(6 mm, 42 mm, center: [-19 mm, -143.8 mm])
+    right_gap = rect(8.4 mm, 42 mm, center: [19 mm, -145 mm]) - rect(6 mm, 42 mm, center: [19 mm, -143.8 mm])
+  }
+  tongues = cut(tongue_plan, depth: 4 mm)
+  sketch left_click_plan on yz(-20.2 mm) { ramp = polygon([[-164.7 mm, 642 mm], [-161.9 mm, 642 mm], [-161.9 mm, 644.4 mm], [-155.5 mm, 645.6 mm], [-159.5 mm, 647.4 mm], [-162 mm, 647.4 mm], [-162 mm, 645.4 mm], [-164.7 mm, 645.4 mm]]) }
+  left_click_bump = extrude(left_click_plan, 2.4 mm)
+  sketch right_click_plan on yz(17.8 mm) { ramp = polygon([[-164.7 mm, 642 mm], [-161.9 mm, 642 mm], [-161.9 mm, 644.4 mm], [-155.5 mm, 645.6 mm], [-159.5 mm, 647.4 mm], [-162 mm, 647.4 mm], [-162 mm, 645.4 mm], [-164.7 mm, 645.4 mm]]) }
+  right_click_bump = extrude(right_click_plan, 2.4 mm)
+  frame head_axis = place(origin: [0, -23.605 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame left_eye = place(origin: [-31 mm, -180.5 mm, 713 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame right_eye = place(origin: [31 mm, -180.5 mm, 713 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame peg_seats = place(origin: [0, -60 mm, 791.4 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame peg_left = place(origin: [-81 mm, -60 mm, 712 mm], z: [1, 0, 0], x: [0, 0, 1])
+  frame peg_right = place(origin: [81 mm, -60 mm, 712 mm], z: [-1, 0, 0], x: [0, 0, 1])
+  // Printed standing on the seam, eyes up.
+  frame print_bed = place(origin: [0, -60 mm, 712 mm], z: [0, 1, 0], x: [1, 0, 0])
+}

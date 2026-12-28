@@ -1,0 +1,15 @@
+partdown 3
+part "Stretch fabric neck" {
+  material "Fabric (density: 300 kg/m3)"
+  color "#1f1d29"
+  made by "sewing"
+  // rough: black stretch fabric over the neck joint, drawn stiff here. The real one stretches as the head moves.
+  sock = sculpt([
+    limb([[0, -12.5 mm, 540 mm], [0, -16 mm, 560 mm], [0, -17 mm, 579 mm], [0, -22.5 mm, 598 mm], [0, -23.6 mm, 614 mm], [0, -23.6 mm, 634 mm]], d: [[67 mm, 64 mm, 30 mm], [67 mm, 73 mm, 30 mm], [70 mm, 82 mm, 30 mm], [59 mm, 60 mm, 30 mm], [65 mm, 65 mm, 30 mm], [66 mm, 66 mm, 30 mm]]),
+    limb([[-27.5 mm, 9.5 mm, 572 mm], [-27.5 mm, 9.5 mm, 581 mm]], d: 14 mm, pair: true, blend: 12 mm)
+  ], detail: 0.7 mm)
+  bottom = cut(below: xy(552 mm))
+  ends = cut(above: xy(626 mm))
+  hollow = cut(where: [inside > 0.7 mm], detail: 0.35 mm)
+  frame lean = place(origin: [0, 155.25 mm, 349 mm], z: [-1, 0, 0], x: [0, 1, 0])
+}

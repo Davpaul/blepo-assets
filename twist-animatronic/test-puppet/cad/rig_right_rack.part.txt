@@ -1,0 +1,11 @@
+partdown 3
+part "Right arm rack and rod" {
+  material "PETG"
+  color "#d5d8de"
+  bought
+  designation "Already printed or bought"
+  // Slides up and down and carries the hand.
+  body = import("rig_right_rack.stl")
+  frame slide = place(origin: [-196.95 mm, -135.75 mm, 300.4 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame rod_tip = place(origin: [-149.4 mm, -143.95 mm, 562.5 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

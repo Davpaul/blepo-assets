@@ -1,0 +1,10 @@
+partdown 3
+part "Left arm reach servo" {
+  material "ABS"
+  color "#3a3d45"
+  bought
+  designation "Already printed or bought"
+  // Rides on the swing bracket.
+  body = import("rig_left_swing_servo.stl")
+  frame swing = place(origin: [107.05 mm, 0 mm, 300.4 mm], z: [0, 1, 0], x: [1, 0, 0])
+}

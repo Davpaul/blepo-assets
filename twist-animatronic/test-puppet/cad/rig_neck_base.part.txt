@@ -1,0 +1,11 @@
+partdown 3
+part "Neck clamp and fork" {
+  material "PETG"
+  color "#d5d8de"
+  bought
+  designation "Already printed or bought"
+  // The rig as it is in the project's own CAD.
+  body = import("rig_body.stl")
+  frame lean = place(origin: [0, 155.25 mm, 349 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame nod = place(origin: [0, -23.605 mm, 604.819 mm], z: [-1, 0, 0], x: [0, 1, 0])
+}

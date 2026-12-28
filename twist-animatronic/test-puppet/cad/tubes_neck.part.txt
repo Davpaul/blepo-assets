@@ -1,0 +1,28 @@
+partdown 3
+part "Mouth tube, neck loop" {
+  material "PTFE" (density: 1650 kg/m3)
+  color "#46b4dc"
+  bought
+  designation ""
+  // rough: one slice of the mouth tube's loop into the head. The slices share out the nod, tilt and turn.
+  param slice: count = 0 in 0..12 "Which slice"
+  let points = [
+    [[8.00 mm, 14.00 mm, 555.00 mm], [8.03 mm, 14.13 mm, 560.13 mm], [8.14 mm, 14.40 mm, 565.25 mm], [8.41 mm, 14.53 mm, 570.37 mm]],
+    [[8.41 mm, 14.53 mm, 570.37 mm], [8.93 mm, 14.15 mm, 575.46 mm], [9.91 mm, 13.11 mm, 580.38 mm], [11.54 mm, 11.71 mm, 585.03 mm]],
+    [[11.54 mm, 11.71 mm, 585.03 mm], [13.90 mm, 10.39 mm, 589.39 mm], [16.80 mm, 9.56 mm, 593.53 mm], [20.01 mm, 9.45 mm, 597.52 mm]],
+    [[20.01 mm, 9.45 mm, 597.52 mm], [22.43 mm, 9.83 mm, 600.48 mm], [24.74 mm, 10.60 mm, 603.47 mm], [26.82 mm, 11.75 mm, 606.49 mm]],
+    [[26.82 mm, 11.75 mm, 606.49 mm], [28.61 mm, 13.25 mm, 609.55 mm], [30.05 mm, 15.06 mm, 612.61 mm], [31.12 mm, 17.14 mm, 615.67 mm]],
+    [[31.12 mm, 17.14 mm, 615.67 mm], [31.80 mm, 19.52 mm, 618.79 mm], [32.01 mm, 22.08 mm, 621.83 mm], [31.75 mm, 24.76 mm, 624.77 mm]],
+    [[31.75 mm, 24.76 mm, 624.77 mm], [31.00 mm, 27.48 mm, 627.58 mm], [29.77 mm, 30.17 mm, 630.24 mm], [28.06 mm, 32.76 mm, 632.75 mm]],
+    [[28.06 mm, 32.76 mm, 632.75 mm], [25.92 mm, 35.13 mm, 635.12 mm], [23.39 mm, 37.19 mm, 637.40 mm], [20.51 mm, 38.84 mm, 639.61 mm]],
+    [[20.51 mm, 38.84 mm, 639.61 mm], [17.37 mm, 40.04 mm, 641.74 mm], [14.02 mm, 40.77 mm, 643.77 mm], [10.54 mm, 41.02 mm, 645.69 mm]],
+    [[10.54 mm, 41.02 mm, 645.69 mm], [6.98 mm, 40.75 mm, 647.46 mm], [3.42 mm, 39.95 mm, 649.05 mm], [-0.07 mm, 38.66 mm, 650.45 mm]],
+    [[-0.07 mm, 38.66 mm, 650.45 mm], [-3.43 mm, 36.90 mm, 651.66 mm], [-6.58 mm, 34.69 mm, 652.68 mm], [-9.46 mm, 32.05 mm, 653.47 mm]],
+    [[-9.46 mm, 32.05 mm, 653.47 mm], [-12.00 mm, 29.04 mm, 654.07 mm], [-14.16 mm, 25.72 mm, 654.48 mm], [-15.90 mm, 22.15 mm, 654.72 mm]],
+    [[-15.90 mm, 22.15 mm, 654.72 mm], [-17.17 mm, 18.37 mm, 654.82 mm], [-17.94 mm, 14.46 mm, 654.84 mm], [-18.20 mm, 10.49 mm, 654.82 mm]]
+  ]
+  mouth = tube(along: spline(points[slice]), d: 4 mm)
+  frame nod = place(origin: [0, -23.605 mm, 604.819 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame tilt = place(origin: [0, 0, 611.819 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame head_axis = place(origin: [0, -23.605 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

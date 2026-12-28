@@ -1,0 +1,19 @@
+partdown 3
+part "Snap peg" {
+  material "PETG"
+  color "#ff7f5c"
+  made by print(walls: 4, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+  // Printed flat, so the prongs bend along the layers.
+  param long = 28 mm in 20..40 mm "Length"
+  let e = long / 2
+  sketch plan on xy {
+    blade = rect(long, 10 mm)
+    slits = rect(12 mm, 4.6 mm, center: [e - 5 mm, 0]) + rect(12 mm, 4.6 mm, center: [5 mm - e, 0])
+    bump = polygon([[12.6 mm, 4.5 mm], [12.2 mm, 5.55 mm], [11 mm, 5.55 mm], [9.9 mm, 4.5 mm]])
+    outline = blade - slits + bump + mirror(bump, across: x) + mirror(bump, across: y) + mirror(mirror(bump, across: x), across: y)
+  }
+  peg = extrude(plan, 3 mm, both: true)
+  frame middle = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame print_bed = place(peg.start, at: [0, 0])
+}

@@ -1,0 +1,10 @@
+partdown 3
+part "Mouth line drum" {
+  material "PETG"
+  color "#d5d8de"
+  bought
+  designation "Already printed or bought"
+  // Winds the line that pulls the mouth.
+  body = import("rig_drum_mouth.stl")
+  frame axle = place(origin: [-10.25 mm, 240.7 mm, 148.25 mm], z: [0, 1, 0], x: [1, 0, 0])
+}

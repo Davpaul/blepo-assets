@@ -1,0 +1,16 @@
+partdown 3
+part "Steel nuts" {
+  bought
+  designation "Mixed steel nuts or washers"
+  color "#8f959e"
+  use cup = part("weight_cup.part")
+  param fill = 0.85 kg in 0.1..1 kg "Weight inside the cup"
+  mass fill
+  // rough: loose nuts pack to about 4.3 g per cubic centimetre
+  let r_in = cup.pipe_d / 2 + 3.4 mm
+  let r_out = cup.cup_d / 2 - 2.6 mm
+  let deep = min(fill / (4300 kg/m3) / (pi * (r_out * r_out - r_in * r_in)), cup.room - 4 mm)
+  sketch plan on xy { ring_area = circle(r: r_out) - circle(r: r_in) - spin(circle(d: 9.6 mm, center: [r_out - 2.9 mm, 0]) + rect(6 mm, 9.6 mm, center: [r_out - 0.5 mm, 0]), count: 3) }
+  nuts = extrude(plan, deep)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

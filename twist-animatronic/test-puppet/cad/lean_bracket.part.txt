@@ -1,0 +1,13 @@
+partdown 3
+part "Lean bracket, strong" {
+  material "PETG"
+  color "#ff7f5c"
+  made by print(walls: 8, infill: 100)
+  // A drop-in swap for the one printed L2 on the pole: same holes, with deeper corners. The two L2s in the arms stay as they are.
+  // It takes the same screws as before.
+  body = import("lean_bracket_strong.step")
+  frame yaw = place(origin: [0, 0, 60 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame roll = place(origin: [0, 160 mm, 308 mm], z: [0, -1, 0], x: [1, 0, 0])
+  // The side that goes on the bed.
+  frame print_bed = place(origin: [-10 mm, 164 mm, 292 mm], z: [0, 0, -1], x: [1, 0, 0])
+}

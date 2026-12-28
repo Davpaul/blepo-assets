@@ -1,0 +1,24 @@
+partdown 3
+part "Eye screen" {
+  bought
+  designation "1.8 inch ST7735 SPI screen, 128 x 160"
+  color "#2b6fb3"
+  mass 15 g
+  param round_screen: count = 0 in 0..1 "0 oblong, 1 round"
+  // rough: cheap modules differ by a few millimetres, so measure yours
+  sketch board_plan on xy(4.8 mm) { board = rect([35 mm, 38 mm][round_screen], [58 mm, 45 mm][round_screen], corner: 1 mm) }
+  board = extrude(board_plan, 1.6 mm)
+  sketch glass_plan on xy(2.1 mm) { glass = rect([34 mm, 36 mm][round_screen], [46 mm, 38 mm][round_screen], corner: [1 mm, 17.9 mm][round_screen]) }
+  glass = extrude(glass_plan, 2.8 mm)
+  sketch iris_plan on glass.start { iris = circle(d: 26 mm) }
+  iris = extrude(iris_plan, 0.4 mm)
+  sketch pupil_plan on iris.end { pupil = circle(d: 14 mm, center: [0, 0]) }
+  pupil = extrude(pupil_plan, 0.3 mm)
+  sketch glint_plan on pupil.end { glint = circle(d: 4.4 mm, center: [3.4 mm, -4 mm]) }
+  glint = extrude(glint_plan, 0.2 mm)
+  color glass "#10131f"
+  color iris "#5ff0dc"
+  color pupil "#0d1022"
+  color glint "#ffffff"
+  frame seat = place(origin: [0, 0, 2 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

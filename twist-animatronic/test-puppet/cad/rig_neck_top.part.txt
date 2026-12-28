@@ -1,0 +1,11 @@
+partdown 3
+part "Neck top" {
+  material "PETG"
+  color "#d5d8de"
+  bought
+  designation "Already printed or bought"
+  // The rig as it is in the project's own CAD.
+  body = import("rig_neck_top.stl")
+  frame tilt = place(origin: [0, -23.605 mm, 611.819 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame head_axis = place(origin: [0, -23.605 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

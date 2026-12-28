@@ -1,0 +1,19 @@
+partdown 3
+part "Geared motor" {
+  material "Geared motor (density: 3000 kg/m3)"
+  color "#b9bcc4"
+  bought
+  designation "N20 geared motor, 12 x 10 x 26 mm, 3 mm D shaft"
+  // rough: a guess at the common N20 size. Measure the real one.
+  param wide = 12 mm in 10..20 mm "Width"
+  param tall = 10 mm in 8..20 mm "Height"
+  param long = 26 mm in 20..45 mm "Length without shaft"
+  param shaft = 10 mm in 6..15 mm "Shaft length"
+  sketch box_plan on xy { b = rect(wide, tall) }
+  gearbox = extrude(box_plan, 9 mm, down: true)
+  sketch can_plan on xy { c = circle(d: wide) & rect(wide, tall) }
+  can = extrude(can_plan, long, down: true)
+  sketch shaft_plan on xy { s = circle(d: 3 mm) - rect(4 mm, 2 mm, center: [0, 2.05 mm]) }
+  axle_bar = extrude(shaft_plan, shaft)
+  frame axle = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

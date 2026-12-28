@@ -1,0 +1,17 @@
+partdown 3
+part "Upper band" {
+  material "PETG"
+  color "#ff7f5c"
+  made by print(walls: 3, infill: 30)
+  // It turns on a printed track, and has a crown of teeth inside. The origin is where the motor's shaft meets the middle.
+  param teeth: count = 54 in 40..80 "Teeth on the crown"
+  sketch side on xz { o = polygon([[67.6 mm, 15.2 mm], [66.3 mm, 11 mm], [63.4 mm, 5.6 mm], [59.8 mm, 0.5 mm], [57.4 mm, 0.9 mm], [60.8 mm, 6 mm], [63.8 mm, 11.4 mm], [65.2 mm, 15.2 mm]]) + polygon([[30.7 mm, 9.4 mm], [63 mm, 9.4 mm], [64 mm, 11.5 mm], [30.7 mm, 11.5 mm]]) }
+  ring = revolve(side, axis: y)
+  sketch tooth_plan on yz(38.2 mm) { t = polygon([[-0.384 mm, 6 mm], [0.384 mm, 6 mm], [1.62888 mm, 9.42 mm], [1.62888 mm, 9.7 mm], [-1.62888 mm, 9.7 mm], [-1.62888 mm, 9.42 mm]]) }
+  tooth = extrude(tooth_plan, 4.6 mm)
+  crown = spin(tooth, count: teeth, about: z)
+  // Slanted flutes on the outside, so the turning shows.
+  let sweep_line = formula(is: abs(zigzag(20 * atan2(y, x) / 360 deg + 1 * z / 26 mm, 1)))
+  flutes = cut(where: [sweep_line() < 0.2, inside < 1 mm, sqrt(x * x + y * y) > 56 mm, z > 2.2 mm, z < 13.6 mm], detail: 0.45 mm)
+  frame hub = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,10 @@
+partdown 3
+part "Twist servo pulley" {
+  material "PETG"
+  color "#d5d8de"
+  bought
+  designation "Already printed or bought"
+  // 40 teeth. The belt from it turns the 72 teeth on the turntable.
+  body = import("rig_twist_pulley.stl")
+  frame pulley_axis = place(origin: [-96.995 mm, -56 mm, 100.5 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

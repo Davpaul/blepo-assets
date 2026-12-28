@@ -1,0 +1,10 @@
+partdown 3
+part "Right arm pinion" {
+  material "PETG"
+  color "#d5d8de"
+  bought
+  designation "Already printed or bought"
+  // 44 teeth, module 1.5, driving the rack.
+  body = import("rig_right_pinion.stl")
+  frame gear = place(origin: [-196.95 mm, -135.75 mm, 300.4 mm], z: [0, -1, 0], x: [1, 0, 0])
+}

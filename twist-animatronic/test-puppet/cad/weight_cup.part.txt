@@ -1,0 +1,39 @@
+partdown 3
+part "Counterweight cup" {
+  material "PETG"
+  color "#ff7f5c"
+  made by print(walls: 4, infill: 30)
+  or made by print(process: "SLS"), material "PA12"
+  param pipe_d = 25 mm in 24..27 mm "Pipe outside diameter"
+  param cup_d = 84 mm in 60..90 mm "Cup diameter"
+  param room = 56 mm in 20..80 mm "Depth for weights"
+  let bore = pipe_d / 2 + 0.2 mm
+  let neck = bore + 6 mm
+  let big_r = cup_d / 2
+  let flare = big_r - neck
+  let top = 24 mm + flare + room
+  // A streamlined pod: collar, 45 degree flare, then a drum. Origin at the collar's end, on the pipe's axis.
+  sketch side_view on xz { body = polygon([[bore, 0], [neck, 0], [neck, 24 mm], [big_r, 24 mm + flare], [big_r, top], [big_r - 2.4 mm, top], [big_r - 2.4 mm, 25 mm + flare], [neck + 0.4 mm, 28.2 mm], [bore + 3 mm, 28.2 mm], [bore + 3 mm, top], [bore, top]]) }
+  pod = revolve(side_view, axis: y)
+  // Three posts take the lid's screws.
+  sketch post_plan on xy(24 mm + flare) { posts = spin(circle(d: 9 mm, center: [big_r - 5.5 mm, 0]) + rect(5 mm, 9 mm, center: [big_r - 3.4 mm, 0]), count: 3) }
+  posts = extrude(post_plan, room)
+  // The clamp: two lugs, a slit, and a slot above it that lets the collar close.
+  sketch lug_plan on xy { lug = rect(16 mm, 17 mm, center: [0, 0 - neck - 5.5 mm]) - circle(r: bore + 1 mm) }
+  lugs = extrude(lug_plan, 20 mm)
+  sketch slit_plan on xy { slit = rect(2 mm, 24 mm, center: [0, 0 - bore - 9 mm]) }
+  slit = cut(slit_plan, from: -20.8 mm, depth: 20.8 mm)
+  sketch relief_plan on xy(20 mm) { relief = rect(90 mm, 24.8 mm, center: [0, 0 - 16.4 mm]) - circle(r: bore - 1 mm) }
+  relief = cut(relief_plan, from: -1.2 mm, depth: 1.2 mm)
+  frame lug_side = place(origin: [0, 0 - neck - 7 mm, 10 mm], z: [1, 0, 0])
+  pinch_bolt = hole(lug_side, at: [0, 0], d: 5.4 mm)
+  // A 3.5 mm screw through here into the pipe is meant to stop the pod sliding off if the clamp works loose.
+  frame lock_side = place(origin: [0, 0, 10 mm], z: [0, 1, 0])
+  lock_screw = hole(lock_side, at: [0, 0], d: 3.8 mm)
+  sketch pilot_plan on posts.end { pilots = spin(circle(d: 2.8 mm, center: [big_r - 5.5 mm, 0]), count: 3) }
+  pilots = cut(pilot_plan, depth: 18 mm)
+  frame collar = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame floor_seat = place(origin: [0, 0, 25.4 mm + flare], z: [0, 0, 1], x: [1, 0, 0])
+  frame rim = place(origin: [0, 0, top], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

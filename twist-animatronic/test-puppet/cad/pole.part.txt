@@ -1,0 +1,14 @@
+partdown 3
+part "Upright pole" {
+  material "PVC conduit" (density: 1400 kg/m3, modulus: 2.7 GPa, yield: 45 MPa)
+  color "#f3f4f2"
+  made by saw
+  param d = 25 mm in 20..32 mm "Outside diameter"
+  // rough: heavy-gauge 25 mm conduit has a wall near 1.8 mm, so measure yours
+  param wall = 1.8 mm in 1..4 mm "Wall"
+  param long = 216 mm in 100..900 mm "Length"
+  frame foot = place(origin: [-10.25 mm, 164 mm, 68 mm], z: [0, 0, 1], x: [1, 0, 0])
+  sketch ring_plan on foot { ring_area = circle(d: d) - circle(d: d - 2 * wall) }
+  pipe = extrude(ring_plan, long)
+  frame yaw = place(origin: [0, 0, 60 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

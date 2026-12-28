@@ -1,0 +1,11 @@
+partdown 3
+part "Pole cap" {
+  material "PETG"
+  color "#d5d8de"
+  made by print(walls: 4, infill: 30)
+  // The rig as it is in the project's own CAD.
+  body = import("cap.step")
+  frame yaw = place(origin: [0, 0, 60 mm], z: [0, 0, 1], x: [1, 0, 0])
+  // The side that was on the bed when it was printed.
+  frame print_bed = place(origin: [-10 mm, 164 mm, 292 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

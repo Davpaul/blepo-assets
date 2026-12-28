@@ -1,0 +1,72 @@
+{
+ "title": "Forward yoke, strong",
+ "format": "5.160",
+ "target": 3,
+ "body": "pitch_yoke",
+ "inputs": [],
+ "partMaterial": "PETG",
+ "madeFor": {
+  "loads": "source=d17xm4bd1066172050;axis=z;parts=0d95s,1,0 1p6ft,1,0 23g11,1,0 2rdba,1,1 32dkz,1,0 475qs,5,0 4v8hu,1,1 50782,1,1 51gu5,1,0 5tv00,1,0 7k9w8,1,0 7omp1,1,0 7qiom,1,0 7tmys,1,0 7zqun,1,0 80hjw,1,0 8sxbz,1,0 9709u,1,0 9a26v,1,0 9ibr3,1,0 9qfda,1,0 blv5u,1,0 bo9jt,1,0 bqub4,2,0 d4yry,16,5 djocp,1,0 e76ax,1,0 emweg,1,0 fjveq,1,0 fsb7a,1,0 fxlr1,1,0 g9bm0,1,0 gzruf,1,0 hdd4v,1,0 hdsyn,1,0 i6izb,1,0 i9bs3,1,0 iu5je,1,0 jipy9,1,0 kwz8c,1,0 l0u2r,1,0 l8as8,1,0 lcj1a,1,0 ls5fr,1,0 mhr5p,1,0 ol2wa,1,0 ovegl,13,0 ozaq5,3,0 pbhv2,1,0 pykhh,1,0 qchl7,2,0 qiud9,1,0 rqc8o,1,0 rrfzg,1,0 sg6q7,1,0 syq3g,2,0 vasn2,1,0 vjl66,1,0 wddjv,1,0 xkjmi,1,0 ynxsz,1,1 z4rq9,1,0 zo39n,1,0 zyk3t,1,0;2rdba:contact=-40,33,-17,27 139.3,171.3,139.3,171.3 333,382,333,364;4v8hu:contact=-40,33,-33,33 139.3,171.3,139.3,171.3 333,382,382,382;50782:contact=-40,33,-28,18 139.3,171.3,139.3,171.3 333,382,338.6,359.4;d4yry:contact=-40,33,-40,-40,-40,-40,-40,33,33,33,33,33 139.3,171.3,139.3,139.4,143.8,145.2,150.4,171.3,171.3,171.3,171.3,171.3 333,382,333,333,337.5,356.3,375.7,335.6,355.8,375.5,382,382;ynxsz:contact=-40,33,-12.5,12.5 139.3,171.3,139.3,171.3 333,382,333,382;4v8hu:material=PETG;ynxsz:material=PVC conduit;d4yry:material=PTFE;d4yry:layout=178000,74.9,-3.5,171.5,340,73,32,49;#=1tighj4",
+  "touches": "0=1;0:d4yry=1;1=1;1:4v8hu=1;1:ynxsz=0.42;1:d4yry=0.91;2=1;2:d4yry=1;3=1;3:d4yry=1;4=1;4:d4yry=1",
+  "strength": "formed=",
+  "answer": "source=d1ipg2cj8943703;axis=z;solid=3087952334;strength=4195984369;up=[0,0,1];asked=3541280080;seconds=34",
+  "edges": "13uqcfx=x -33~33 -40~33 middle min0:21.8 max1:-21.8|body hole [0,0,-1] from [21.8,160.05,375.4] to [26.2,164.45,382] 0t7z-seke-314-qn6l-e6nq|body hole [0,0,-1] from [-26.2,160.05,375.4] to [-21.8,164.45,382] 0t7z-bkrc-314-l0rg-kxvj"
+ },
+ "partBox": [
+  [-40,139.25,333],
+  [33,171.25,382]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,0,-1],
+ "loadDuration": "600 s",
+ "clamps": [
+  {
+   "name": "Carriage bolts",
+   "faces": [
+    "body hole [0,0,-1] from [-26.2,146.05,375.4] to [-21.8,150.45,382] 0t7z-lbb2-314-e6nq-qn6l",
+    "body hole [0,0,-1] from [-26.2,160.05,375.4] to [-21.8,164.45,382] 0t7z-bkrc-314-l0rg-kxvj",
+    "body hole [0,0,-1] from [21.8,146.05,375.4] to [26.2,150.45,382] 0t7z-em1k-314-kxvj-l0rg",
+    "body hole [0,0,-1] from [21.8,160.05,375.4] to [26.2,164.45,382] 0t7z-seke-314-qn6l-e6nq"
+   ]
+  },
+  {
+   "name": "Carriage",
+   "faces": [
+    "body flat [0,0,1] from [-40,139.25,382] to [33,171.25,382] 0t7z-9ugg-92-biry-liv8"
+   ],
+   "rests": true,
+   "between": {
+    "x": ["-33 mm","33 mm"]
+   }
+  }
+ ],
+ "forces": [
+  {
+   "name": "Servo stall",
+   "faces": [
+    "body concave [1,0,0] from [-36,144.05,347.3] to [-28,145.75,350.7] 0t7z-niuz-157-4ro2-rc0d",
+    "body concave [1,0,0] from [-36,164.75,347.3] to [-28,166.45,350.7] 0t7z-g5l0-157-ku8o-ac0f",
+    "body concave [1,0,0] from [-36,153.55,337.8] to [-28,156.95,339.5] 0t7z-chfl-157-prb4-htev",
+    "body concave [1,0,0] from [-36,153.55,358.5] to [-28,156.95,360.2] 0t7z-2izu-157-83zu-ydsh"
+   ],
+   "torque": ["3432.3275 N·mm",0,0]
+  },
+  {
+   "name": "Horn holding up",
+   "faces": [
+    "body concave [1,0,0] from [-36,144.05,347.3] to [-28,145.75,350.7] 0t7z-niuz-157-4ro2-rc0d",
+    "body concave [1,0,0] from [-36,164.75,347.3] to [-28,166.45,350.7] 0t7z-g5l0-157-ku8o-ac0f",
+    "body concave [1,0,0] from [-36,153.55,337.8] to [-28,156.95,339.5] 0t7z-chfl-157-prb4-htev",
+    "body concave [1,0,0] from [-36,153.55,358.5] to [-28,156.95,360.2] 0t7z-2izu-157-83zu-ydsh"
+   ],
+   "force": [0,0,"11.5 N"]
+  },
+  {
+   "name": "Pivot holding up",
+   "faces": [
+    "body hole [1,0,0] from [28,152.6,346.35] to [33,157.9,351.65] 0t7z-lpm3-296"
+   ],
+   "force": [0,0,"11.5 N"]
+  }
+ ]
+}

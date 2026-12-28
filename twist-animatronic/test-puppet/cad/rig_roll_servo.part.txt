@@ -1,0 +1,10 @@
+partdown 3
+part "Lean servo" {
+  material "ABS"
+  color "#3a3d45"
+  bought
+  designation "Already printed or bought"
+  // The rig as it is in the project's own CAD.
+  body = import("rig_lean_roll_servos.stl")
+  frame roll = place(origin: [0, 160 mm, 308 mm], z: [0, -1, 0], x: [1, 0, 0])
+}

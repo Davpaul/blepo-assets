@@ -1,0 +1,36 @@
+partdown 3
+part "Hover body" {
+  material "PETG"
+  color "#c9b8f2"
+  made by print(walls: 3, infill: 15)
+  // rough: outside form only, to choose the look. Clips, ribs and splits for printing come next.
+  param wall = 1.8 mm in 1..3 mm "Shell wall"
+  // A drop, wide at the shoulders, that runs on down through the two turning bands to the ball.
+  // why: the front falls back under the lowest swing of the chin
+  sketch s0 on xy(457.8 mm) { o = circle(d: 135.6 mm, center: [0, -20 mm]) }
+  sketch s1 on xy(467 mm) { o = circle(d: 140 mm, center: [0, -18.5 mm]) }
+  sketch s2 on xy(477 mm) { o = circle(d: 136 mm, center: [0, -15 mm]) }
+  sketch s3 on xy(488 mm) { o = circle(d: 124 mm, center: [0, -11.5 mm]) }
+  sketch s4 on xy(499 mm) { o = circle(d: 107 mm, center: [0, -10 mm]) }
+  sketch s5 on xy(508 mm) { o = circle(d: 88 mm, center: [0, -10 mm]) }
+  drop = loft([s0, s1, s2, s3, s4, s5])
+  hollow = cut(where: [inside > wall], detail: 0.7 mm)
+  sketch neck_plan on xy(600 mm) { o = circle(d: 82 mm, center: [0, -10 mm]) }
+  neck_way = cut(neck_plan, depth: 112 mm)
+  // The floor that the turning bands hang from.
+  sketch floor_plan on xy(454 mm) { f = circle(d: 116 mm, center: [0, -20 mm]) }
+  floor = extrude(floor_plan, 5 mm)
+  // Holds the motor down in its pocket.
+  sketch hold_plan on xy(447.3 mm) { h = rect(11.6 mm, 21 mm, center: [0, -39 mm]) }
+  hold = extrude(hold_plan, 7 mm)
+  // Way in at the back for the slanted pipe, five 4 mm tubes beside it, and the electrical leads on top of it.
+  frame pipe_in = place(origin: [0, 124 mm, 432.5 mm], z: [0, 0.8660254, -0.5], x: [1, 0, 0])
+  sketch way_plan on pipe_in { way = circle(d: 25.6 mm) + rect(43 mm, 20 mm, center: [0, -2 mm], corner: 6 mm) + rect(22 mm, 24 mm, center: [0, -11 mm], corner: 6 mm) }
+  pipe_way = cut(way_plan, depth: 164 mm)
+  sketch cable_plan on xy(470 mm) { c = circle(d: 10 mm, center: [0, -12 mm]) }
+  cable_way = cut(cable_plan, depth: 20 mm)
+  sketch pilots_plan on xy(470 mm) { p = circle(d: 2.6 mm, center: [0, 5 mm]) + circle(d: 2.6 mm, center: [21.65 mm, -32.5 mm]) + circle(d: 2.6 mm, center: [-21.65 mm, -32.5 mm]) }
+  pilots = cut(pilots_plan, depth: 20 mm)
+  frame lean = place(origin: [0, 155.25 mm, 349 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame hub = place(origin: [0, -20 mm, 442 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

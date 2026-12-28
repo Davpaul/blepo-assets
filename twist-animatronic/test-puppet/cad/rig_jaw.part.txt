@@ -1,0 +1,10 @@
+partdown 3
+part "Jaw lever and paddle" {
+  material "PETG"
+  color "#d5d8de"
+  bought
+  designation "Already printed or bought"
+  // The rig as it is in the project's own CAD.
+  body = import("rig_jaw.stl")
+  frame hinge = place(origin: [0, -57.605 mm, 636.819 mm], z: [1, 0, 0], x: [0, 1, 0])
+}

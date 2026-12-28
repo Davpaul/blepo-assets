@@ -1,0 +1,13 @@
+partdown 3
+part "Side-lean yoke, strong" {
+  material "PETG"
+  color "#ff7f5c"
+  made by print(walls: 8, infill: 100)
+  // A drop-in swap for the printed L3: same mounting points, with a far thicker arm in one piece with the servo box.
+  // Its horn screws are M3 x 12 in place of M3 x 8.
+  body = import("roll_yoke_strong.step")
+  frame roll = place(origin: [0, 160 mm, 308 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame lean = place(origin: [0, 155.25 mm, 349 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  // Printed on the outside of its thick arm, so the layers run along the arm. It needs supports from the bed.
+  frame print_bed = place(origin: [0, 114.25 mm, 330 mm], z: [0, -1, 0], x: [1, 0, 0])
+}

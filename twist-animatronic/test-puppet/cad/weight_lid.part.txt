@@ -1,0 +1,18 @@
+partdown 3
+part "Counterweight lid" {
+  material "PETG"
+  color "#c9b8f2"
+  made by print(walls: 3, infill: 30)
+  or made by print(process: "SLS"), material "PA12"
+  use cup = part("weight_cup.part")
+  let big_r = cup.cup_d / 2
+  sketch disc_plan on xy { disc = circle(r: big_r) - circle(r: cup.pipe_d / 2 + 0.5 mm) }
+  disc = extrude(disc_plan, 3 mm)
+  soft_rim = chamfer(edges(disc.end, disc.side(disc.rim)), 1.5 mm)
+  // A step that drops inside the cup and keeps small nuts in.
+  sketch step_plan on disc.start { step = circle(r: big_r - 2.8 mm) - circle(r: cup.pipe_d / 2 + 3.6 mm) - spin(circle(d: 9.8 mm, center: [big_r - 5.5 mm, 0]) + rect(8 mm, 9.8 mm, center: [big_r - 1.6 mm, 0]), count: 3) }
+  step = extrude(step_plan, 2 mm)
+  screws = hole(disc.end, at: ring(center: [0, 0], d: 2 * big_r - 11 mm, count: 3), d: 3.8 mm, countersink_d: 7 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(disc.end, at: [0, 0])
+}

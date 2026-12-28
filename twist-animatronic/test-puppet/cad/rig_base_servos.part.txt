@@ -1,0 +1,10 @@
+partdown 3
+part "Base servo" {
+  material "ABS"
+  color "#3a3d45"
+  bought
+  designation "Already printed or bought"
+  // The rig as it is in the project's own CAD.
+  body = import("rig_base_servos.stl")
+  frame yaw = place(origin: [0, 0, 60 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

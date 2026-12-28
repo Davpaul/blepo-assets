@@ -1,0 +1,48 @@
+partdown 3
+part "Eye holder" {
+  material "PETG"
+  color "#1d2140"
+  made by print(walls: 3, infill: 30)
+  or made by print(process: "SLS"), material "PA12"
+  param round_screen: count = 0 in 0..1 "0 for a 1.8 inch oblong screen, 1 for a 1.28 inch round one"
+  param oblong_w = 35 mm in 25..43 mm "Oblong board, width"
+  param oblong_h = 58 mm in 40..66 mm "Oblong board, height"
+  param oblong_eye = 27.5 mm in 15..34 mm "Oblong screen, eye window"
+  param round_w = 38 mm in 30..43 mm "Round board, width"
+  param round_h = 45 mm in 30..66 mm "Round board, height"
+  param round_eye = 32.6 mm in 15..38 mm "Round screen, eye window"
+  param screen_shift = 0 mm in -12..12 mm "Move the window up the board"
+  let board_w = [oblong_w, round_w][round_screen]
+  let board_h = [oblong_h, round_h][round_screen]
+  let window = [oblong_eye, round_eye][round_screen]
+  // The glossy front prints face down on the bed.
+  sketch lens_plan on xy { lens = rect(54 mm, 78 mm, corner: 19 mm) - circle(d: window, center: [0, screen_shift]) }
+  lens = extrude(lens_plan, 2 mm)
+  sketch bevel_plan on xz { bevel = polygon([[window / 2 - 1 mm, -0.5 mm], [window / 2 + 1.5 mm, -0.5 mm], [window / 2, 1 mm], [window / 2 - 1 mm, 1 mm]]) }
+  bevel_in = cut(bevel_plan, axis: y)
+  // A skirt that slides into the face.
+  sketch skirt_plan on lens.end {
+    outer = rect(48 mm, 72 mm, corner: 16 mm)
+    inner = rect(45.2 mm, 69.2 mm, corner: 14.6 mm)
+    skirt = outer - inner
+  }
+  skirt = extrude(skirt_plan, 16.5 mm)
+  // Ribs keep the board central.
+  sketch rib_plan on lens.end {
+    all = rect(46 mm, 70 mm, corner: 15 mm) - rect(board_w + 0.6 mm, board_h + 0.6 mm)
+    lines = repeat(rect(1.2 mm, 90 mm), at: [[-12 mm, 0], [12 mm, 0]]) + repeat(rect(60 mm, 1.2 mm), at: [[0, -16 mm], [0, 16 mm]])
+    ribs = all & lines
+  }
+  board_ribs = extrude(rib_plan, 5 mm)
+  // Two leaves flex and click behind the face.
+  sketch slit_plan on yz { slits = rect(1 mm, 18 mm, center: [-5.5 mm, 12 mm]) + rect(1 mm, 18 mm, center: [5.5 mm, 12 mm]) }
+  slits = cut(slit_plan)
+  sketch click_side on xz(-4 mm) { r = polygon([[23.5 mm, 14.9 mm], [25 mm, 16.4 mm], [25 mm, 17 mm], [23.5 mm, 18.5 mm]]) }
+  right_click = extrude(click_side, 8 mm)
+  left_click = mirror(right_click, across: yz)
+  // A nick at the bottom, for a fingernail.
+  sketch nick_plan on xz(30 mm) { nick = rect(12 mm, 1.2 mm, center: [0, 1.6 mm]) }
+  nick = cut(nick_plan, from: -12 mm, depth: 4 mm)
+  frame seat = place(origin: [0, 0, 2 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 25 mm, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

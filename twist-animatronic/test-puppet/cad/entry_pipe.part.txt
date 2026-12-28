@@ -1,0 +1,17 @@
+partdown 3
+part "Slanted pipe" {
+  material "PVC conduit" (density: 1400 kg/m3, modulus: 2.7 GPa, yield: 45 MPa)
+  color "#f3f4f2"
+  made by saw
+  param d = 25 mm in 20..32 mm "Outside diameter"
+  // rough: heavy-gauge 25 mm conduit has a wall near 1.8 mm, so measure yours
+  param wall = 1.8 mm in 1..4 mm "Wall"
+  param long = 480 mm in 100..900 mm "Length"
+  frame foot = place(origin: [0, 380.42 mm, 284.5 mm], z: [0, -0.8660254, 0.5], x: [1, 0, 0])
+  sketch ring_plan on foot { ring_area = circle(d: d) - circle(d: d - 2 * wall) }
+  pipe = extrude(ring_plan, long)
+  frame lean = place(origin: [0, 155.25 mm, 349 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  // Slide the counterweight along until the lean balances.
+  param weight_from_end = 106 mm in 90..160 mm "Counterweight, distance from the pipe's end"
+  frame weight_place = place(origin: [0, 380.42 mm - 0.8660254 * weight_from_end, 284.5 mm + 0.5 * weight_from_end], z: [0, 0.8660254, -0.5], x: [1, 0, 0])
+}

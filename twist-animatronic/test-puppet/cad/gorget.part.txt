@@ -1,0 +1,32 @@
+partdown 3
+part "Neck guard" {
+  material "PETG"
+  color "#43357a"
+  made by print(walls: 3, infill: 15)
+  // rough: outside form only, to choose the look. Clips, ribs and splits for printing come next.
+  // The lower armour plate. It stands on the body, low at the throat and high at the back.
+  sketch a0 on xy(503 mm) { o = polygon([[-50.6 mm, 40.6 mm], [-50.6 mm, -60.6 mm], [50.6 mm, -60.6 mm], [50.6 mm, 40.6 mm]], corner: [50 mm, 50 mm, 50 mm, 50 mm]) }
+  sketch a1 on xy(512 mm) { o = polygon([[-43.6 mm, 32 mm], [-43.6 mm, -54.4 mm], [43.6 mm, -54.4 mm], [43.6 mm, 32 mm]], corner: [38 mm, 41 mm, 41 mm, 38 mm]) }
+  sketch a2 on xy(524 mm) { o = polygon([[-38.8 mm, 25.8 mm], [-38.8 mm, -50.8 mm], [38.8 mm, -50.8 mm], [38.8 mm, 25.8 mm]], corner: [20 mm, 33 mm, 33 mm, 20 mm]) }
+  sketch a3 on xy(540 mm) { o = polygon([[-36.6 mm, 22.6 mm], [-36.6 mm, -46 mm], [36.6 mm, -46 mm], [36.6 mm, 22.6 mm]], corner: [9.5 mm, 28.5 mm, 28.5 mm, 9.5 mm]) }
+  sketch a4 on xy(566 mm) { o = polygon([[-36 mm, 22 mm], [-36 mm, -42 mm], [36 mm, -42 mm], [36 mm, 22 mm]], corner: [9 mm, 28 mm, 28 mm, 9 mm]) }
+  sketch a5 on xy(592 mm) { o = polygon([[-37 mm, 26 mm], [-37 mm, -42 mm], [37 mm, -42 mm], [37 mm, 26 mm]], corner: [14 mm, 28 mm, 28 mm, 14 mm]) }
+  form = loft([a0, a1, a2, a3, a4, a5])
+  sketch b0 on xy(502 mm) { o = polygon([[-49 mm, 39 mm], [-49 mm, -59 mm], [49 mm, -59 mm], [49 mm, 39 mm]], corner: [48.4 mm, 48.4 mm, 48.4 mm, 48.4 mm]) }
+  sketch b1 on xy(512 mm) { o = polygon([[-42 mm, 30.4 mm], [-42 mm, -52.8 mm], [42 mm, -52.8 mm], [42 mm, 30.4 mm]], corner: [36.4 mm, 39.4 mm, 39.4 mm, 36.4 mm]) }
+  sketch b2 on xy(524 mm) { o = polygon([[-37.2 mm, 24.2 mm], [-37.2 mm, -49.2 mm], [37.2 mm, -49.2 mm], [37.2 mm, 24.2 mm]], corner: [18.4 mm, 31.4 mm, 31.4 mm, 18.4 mm]) }
+  sketch b3 on xy(540 mm) { o = polygon([[-35 mm, 21 mm], [-35 mm, -44.4 mm], [35 mm, -44.4 mm], [35 mm, 21 mm]], corner: [7.9 mm, 26.9 mm, 26.9 mm, 7.9 mm]) }
+  sketch b4 on xy(566 mm) { o = polygon([[-34.4 mm, 20.4 mm], [-34.4 mm, -40.4 mm], [34.4 mm, -40.4 mm], [34.4 mm, 20.4 mm]], corner: [7.4 mm, 26.4 mm, 26.4 mm, 7.4 mm]) }
+  sketch b5 on xy(593 mm) { o = polygon([[-35.4 mm, 24.4 mm], [-35.4 mm, -40.4 mm], [35.4 mm, -40.4 mm], [35.4 mm, 24.4 mm]], corner: [12.4 mm, 26.4 mm, 26.4 mm, 12.4 mm]) }
+  hollow = cut(loft: [b0, b1, b2, b3, b4, b5])
+  // The rim sweeps up from the throat to the nape.
+  sketch rim_side on yz { air = path([-70 mm, 620 mm], line([-70 mm, 556 mm]), line([-50 mm, 558 mm]), spline([[-30 mm, 564 mm], [-8 mm, 568 mm], [10 mm, 576 mm], [30 mm, 591 mm]]), line([30 mm, 620 mm]), line([-70 mm, 620 mm])) }
+  rim_sweep = cut(rim_side, both: true)
+  // Way in at the back for the slanted pipe, five 4 mm tubes beside it, and the electrical leads on top of it.
+  frame pipe_in = place(origin: [0, 60 mm, 469.45 mm], z: [0, 0.8660254, -0.5], x: [1, 0, 0])
+  sketch way_plan on pipe_in { way = circle(d: 25.6 mm) + rect(43 mm, 20 mm, center: [0, -2 mm], corner: 6 mm) + rect(22 mm, 24 mm, center: [0, -11 mm], corner: 6 mm) }
+  pipe_way = cut(way_plan, depth: 116 mm)
+  // Behind the throat plate, a groove for the front nod tube.
+  tube_groove = cut(along: spline([[23.70 mm, -23.32 mm, 526.32 mm], [20.81 mm, -27.09 mm, 530.10 mm], [17.28 mm, -30.43 mm, 533.71 mm], [12.41 mm, -35.05 mm, 538.69 mm], [7.09 mm, -40.95 mm, 545.31 mm], [2.33 mm, -46.69 mm, 555.07 mm], [0.00 mm, -49.61 mm, 570.82 mm]]), d: 5.2 mm)
+  frame lean = place(origin: [0, 155.25 mm, 349 mm], z: [-1, 0, 0], x: [0, 1, 0])
+}

@@ -1,0 +1,11 @@
+partdown 3
+part "Pipe carriage" {
+  material "PETG"
+  color "#d5d8de"
+  made by print(walls: 5, infill: 40)
+  // The rig as it is in the project's own CAD.
+  body = import("carriage.step")
+  frame lean = place(origin: [0, 155.25 mm, 349 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  // The side that was on the bed when it was printed.
+  frame print_bed = place(origin: [0, 155 mm, 382 mm], z: [0, 0, -1], x: [1, 0, 0])
+}

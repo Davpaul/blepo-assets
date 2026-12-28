@@ -1,0 +1,19 @@
+partdown 3
+part "Pull lines" {
+  material "Braided line" (density: 950 kg/m3)
+  color "#ff7f5c"
+  bought
+  designation "Braided fishing line, 0.5 mm, 50 lb, about 5 m"
+  // Drawn thicker than they are. Each comes off its drum and up into its tube.
+  nod_front = tube(along: [[71.45 mm, 151.3 mm, 148.25 mm], [71.45 mm, 151.3 mm, 186 mm]], d: 1.2 mm)
+  nod_back = tube(along: [[71.45 mm, 176.7 mm, 148.25 mm], [71.45 mm, 176.7 mm, 186 mm]], d: 1.2 mm)
+  tilt_right = tube(along: [[-91.95 mm, 151.3 mm, 148.25 mm], [-91.95 mm, 151.3 mm, 186 mm]], d: 1.2 mm)
+  tilt_left = tube(along: [[-91.95 mm, 176.7 mm, 148.25 mm], [-91.95 mm, 176.7 mm, 186 mm]], d: 1.2 mm)
+  mouth = tube(along: [[2.45 mm, 245.7 mm, 148.25 mm], [2.45 mm, 245.7 mm, 186 mm]], d: 1.2 mm)
+  frame yaw = place(origin: [0, 0, 60 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame nod_front_mark = place(origin: [71.45 mm, 151.3 mm, 171.5 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame nod_back_mark = place(origin: [71.45 mm, 176.7 mm, 171.5 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame tilt_right_mark = place(origin: [-91.95 mm, 151.3 mm, 171.5 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame tilt_left_mark = place(origin: [-91.95 mm, 176.7 mm, 171.5 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame mouth_mark = place(origin: [2.45 mm, 245.7 mm, 165 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

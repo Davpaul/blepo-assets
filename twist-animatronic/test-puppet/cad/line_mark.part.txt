@@ -1,0 +1,11 @@
+partdown 3
+part "Line marker" {
+  material "Braided line" (density: 950 kg/m3)
+  color "#ff3d2e"
+  bought
+  designation ""
+  // rough: not a real part. A dab of colour on the line, to show it running in and out.
+  sketch half on xz { h = path([0, -2.2 mm], arc([0, 2.2 mm], through: [2.2 mm, 0])) }
+  bead = revolve(half, axis: y)
+  frame middle = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

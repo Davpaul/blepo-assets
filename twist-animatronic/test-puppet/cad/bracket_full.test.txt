@@ -1,0 +1,55 @@
+{
+ "title": "Lean bracket, strong",
+ "format": "5.160",
+ "target": 3,
+ "body": "lean_bracket",
+ "inputs": [],
+ "partMaterial": "PETG",
+ "madeFor": {
+  "loads": "source=d17xm4bd1066172050;axis=z;parts=0d95s,1,0 1p6ft,1,0 23g11,1,0 2rdba,1,1 32dkz,1,0 475qs,5,0 4v8hu,1,0 50782,1,0 51gu5,1,0 5tv00,1,0 7k9w8,1,0 7omp1,1,0 7qiom,1,0 7tmys,1,0 7zqun,1,0 80hjw,1,0 8sxbz,1,0 9709u,1,0 9a26v,1,0 9ibr3,1,0 9qfda,1,0 blv5u,1,0 bo9jt,1,0 bqub4,2,0 d4yry,16,4 djocp,1,0 e76ax,1,0 emweg,1,0 fjveq,1,0 fsb7a,1,0 fxlr1,1,0 g9bm0,1,0 gzruf,1,0 hdd4v,1,0 hdsyn,1,0 i6izb,1,1 i9bs3,1,0 iu5je,1,0 jipy9,1,0 kwz8c,1,0 l0u2r,1,0 l8as8,1,0 lcj1a,1,0 ls5fr,1,1 mragp,1,0 ol2wa,1,0 ovegl,13,0 ozaq5,3,0 pbhv2,1,0 pykhh,1,0 qchl7,2,0 qiud9,1,0 rqc8o,1,0 rrfzg,1,0 sg6q7,1,0 syq3g,2,0 vasn2,1,0 vjl66,1,0 wddjv,1,0 xkjmi,1,0 ynxsz,1,1 z4rq9,1,0 zo39n,1,0 zyk3t,1,0;2rdba:contact=-50.3,29.8,-17,27 145.8,182.3,145.8,182.3 292,326.5,292,326.5;d4yry:contact=-50.3,29.8,-50.3,-50.3,-50.3,-50.3,29.8,29.8,29.8,29.8 145.8,182.3,145.8,145.8,145.8,146,182.3,182.3,182.3,182.3 292,326.5,292,292,300.3,319.4,295.3,315.4,326.5,326.5;i6izb:contact=-50.3,29.8,-50.3,29.8 145.8,182.3,145.8,182.3 292,326.5,292,318.4;ls5fr:contact=-50.3,29.8,-50.3,29.8 145.8,182.3,145.8,182.3 292,326.5,292,292;ynxsz:contact=-50.3,29.8,-12.5,12.5 145.8,182.3,145.8,182.3 292,326.5,292,326.5;i6izb:material=ABS;2rdba:material=PETG;ls5fr:material=PETG;ynxsz:material=PVC conduit;d4yry:material=PTFE;2rdba:layout=5780,0,5,153.9,327.5,80,36.5,34.5;ynxsz:layout=112000,0,0,172.6,404.5,80,36.5,34.5;d4yry:layout=178000,74.9,-3.5,171.5,340,80,36.5,34.5;#=1374s8t",
+  "touches": "0=1;0:i6izb=1;0:2rdba=0.5;0:d4yry=1;1=1;1:i6izb=1;1:ls5fr=1;1:2rdba=0.56;1:ynxsz=0.29;1:d4yry=1;2=1;2:2rdba=1;2:ynxsz=0.94;2:d4yry=1;3=1;3:2rdba=1;3:ynxsz=0.94;3:d4yry=1",
+  "strength": "formed=",
+  "answer": "source=d1ipg2cj8943703;axis=z;solid=2876954229;strength=429045425;up=[0,0,1];asked=2834480552;seconds=20"
+ },
+ "partBox": [
+  [-50.25,145.75,292],
+  [29.75,182.25,326.5]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,0,-1],
+ "loadDuration": "600 s",
+ "clamps": [
+  {
+   "name": "Four screws",
+   "faces": [
+    "body hole [0,0,-1] from [-46.55,150.45,292] to [-41.95,155.05,297.6] 0t7z-k4dz-314-6j8g-5an9",
+    "body hole [0,0,-1] from [-46.55,172.95,292] to [-41.95,177.55,297.6] 0t7z-s1d6-314-48xi-5an9",
+    "body hole [0,0,-1] from [21.45,150.45,292] to [26.05,155.05,297.6] 0t7z-vq3e-314-5an9-wvrw",
+    "body hole [0,0,-1] from [21.45,172.95,292] to [26.05,177.55,297.6] 0t7z-s8tj-314-1zz6-5an9"
+   ]
+  },
+  {
+   "name": "Pole cap",
+   "faces": [
+    "body flat [0,0,-1] from [-50.25,145.75,292] to [29.75,182.25,292] 0t7z-cj1u-93-qvad-lo2q"
+   ],
+   "rests": true
+  }
+ ],
+ "forces": [
+  {
+   "name": "Side servo stall",
+   "faces": [
+    "body flat [0,0,1] from [-14,145.75,326.5] to [15,182.25,326.5] 0t7z-5ulf-100-l3v9-wmo8"
+   ],
+   "torque": [0,"3432.3275 N·mm",0]
+  },
+  {
+   "name": "Puppet weight",
+   "faces": [
+    "body flat [0,0,1] from [-14,145.75,326.5] to [15,182.25,326.5] 0t7z-5ulf-100-l3v9-wmo8"
+   ],
+   "force": [0,0,"-26 N"]
+  }
+ ]
+}

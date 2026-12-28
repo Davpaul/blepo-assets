@@ -1,0 +1,11 @@
+partdown 3
+part "Neck cross" {
+  material "PETG"
+  color "#d5d8de"
+  bought
+  designation "Already printed or bought"
+  // The rig as it is in the project's own CAD.
+  body = import("rig_nod.stl")
+  frame nod = place(origin: [0, -23.605 mm, 604.819 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame tilt = place(origin: [0, -23.605 mm, 611.819 mm], z: [0, -1, 0], x: [1, 0, 0])
+}

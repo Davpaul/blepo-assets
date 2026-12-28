@@ -1,0 +1,20 @@
+partdown 3
+part "Track and motor mount" {
+  material "PETG"
+  color "#f2f0ea"
+  made by print(walls: 4, infill: 40)
+  // The fixed core that both bands run on. Three M3 screws from below hold it, the ball and the bands to the body.
+  sketch side on xz { o = polygon([[0 mm, 12 mm], [30.2 mm, 12 mm], [30.2 mm, 9.3 mm], [34 mm, 9.3 mm], [34 mm, -9.2 mm], [30.2 mm, -9.2 mm], [30.2 mm, -11.6 mm], [0 mm, -11.6 mm]]) }
+  core = revolve(side, axis: y)
+  // The motor drops in from above, shaft to the front.
+  sketch pocket_plan on xy(12 mm) { p = rect(12.4 mm, 26.6 mm, center: [0, -20 mm]) + rect(7 mm, 12 mm, center: [0, -32 mm]) + rect(6 mm, 12 mm, center: [0, -2 mm]) }
+  pocket = cut(pocket_plan, depth: 17.2 mm)
+  // Cables for the ball run down here.
+  sketch cable_plan on xy(12 mm) { c = circle(d: 10 mm, center: [0, 8 mm]) }
+  cable_way = cut(cable_plan)
+  sketch screws_plan on xy(12 mm) { s = circle(d: 3.4 mm, center: [0, 25 mm]) + circle(d: 3.4 mm, center: [21.65 mm, -12.5 mm]) + circle(d: 3.4 mm, center: [-21.65 mm, -12.5 mm]) }
+  screw_ways = cut(screws_plan)
+  frame hub = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame motor_seat = place(origin: [0, -33.2 mm, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame pinion_seat = place(origin: [0, -37.5 mm, 0], z: [0, -1, 0], x: [1, 0, 0])
+}

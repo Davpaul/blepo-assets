@@ -1,0 +1,11 @@
+partdown 3
+part "Right arm swing bracket" {
+  material "PETG"
+  color "#d5d8de"
+  bought
+  designation "Already printed or bought"
+  // Turns on the swing servo at the top of the post.
+  body = import("rig_right_swing.stl")
+  frame swing = place(origin: [-192.95 mm, 0 mm, 300.4 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame reach = place(origin: [-210.95 mm, -32.75 mm, 300.4 mm], z: [1, 0, 0], x: [0, 1, 0])
+}

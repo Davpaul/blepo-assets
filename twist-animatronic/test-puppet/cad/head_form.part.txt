@@ -1,0 +1,11 @@
+partdown 3
+part "Head form" {
+  material "PETG"
+  color "#c9b8f2"
+  // The whole outside of the head: a comet shape that sweeps back and up, with goggles and a muzzle melted in.
+  form = sculpt([
+    limb([[0, -96 mm, 714 mm], [0, -60 mm, 717 mm], [0, 8 mm, 719 mm], [0, 70 mm, 748 mm], [0, 126 mm, 787 mm]], d: [[158 mm, 150 mm, 146 mm], [174 mm, 160 mm, 160 mm], [152 mm, 130 mm, 156 mm], [88 mm, 78 mm, 86 mm], [16 mm, 16 mm, 16 mm]]),
+    ball([0, -124 mm, 654 mm], d: [142 mm, 144 mm, 80 mm], blend: 30 mm),
+    slab(rect(62 mm, 86 mm, corner: 24 mm), 70 mm, on: xz, round: 12 mm, at: [31 mm, -146 mm, 713 mm], pair: true, blend: 16 mm)
+  ], blend: 24 mm, detail: 1 mm)
+}

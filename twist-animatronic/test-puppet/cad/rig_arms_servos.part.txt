@@ -1,0 +1,10 @@
+partdown 3
+part "Arm swing servos" {
+  material "ABS"
+  color "#3a3d45"
+  bought
+  designation "Already printed or bought"
+  // Fixed in the servo bases.
+  body = import("rig_arms_servos.stl")
+  frame yaw = place(origin: [0 mm, 0 mm, 60 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

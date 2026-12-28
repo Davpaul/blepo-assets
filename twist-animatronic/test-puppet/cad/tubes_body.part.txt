@@ -1,0 +1,14 @@
+partdown 3
+part "Pull tubes, 4 mm PTFE" {
+  material "PTFE" (density: 1650 kg/m3)
+  color "#46b4dc"
+  bought
+  designation "PTFE tube, 2 mm inside, 4 mm outside, about 3 m"
+  // Five tubes run beside the slanted pipe, through the back of the body, to the sockets under the neck joint.
+  nod_front = tube(along: spline([[13.90 mm, 89.70 mm, 447.03 mm], [16.06 mm, 74.05 mm, 455.93 mm], [17.63 mm, 58.81 mm, 465.59 mm], [17.45 mm, 43.89 mm, 475.93 mm], [20.37 mm, 28.72 mm, 485.43 mm], [23.61 mm, 13.87 mm, 495.35 mm], [27.02 mm, -0.33 mm, 506.13 mm], [27.32 mm, -14.09 mm, 517.81 mm], [21.35 mm, -26.49 mm, 529.48 mm], [10.93 mm, -36.62 mm, 540.35 mm], [2.88 mm, -46.01 mm, 553.49 mm], [0.00 mm, -49.61 mm, 570.82 mm]]), d: 4 mm)
+  nod_back = tube(along: spline([[14.60 mm, 92.00 mm, 451.01 mm], [15.04 mm, 79.98 mm, 459.68 mm], [15.94 mm, 69.06 mm, 469.68 mm], [16.14 mm, 57.27 mm, 478.63 mm], [16.25 mm, 45.42 mm, 487.53 mm], [15.42 mm, 32.94 mm, 495.47 mm], [15.41 mm, 20.96 mm, 504.10 mm], [17.08 mm, 12.87 mm, 516.31 mm], [16.10 mm, 9.56 mm, 530.64 mm], [9.99 mm, 7.14 mm, 543.87 mm], [2.91 mm, 3.82 mm, 556.46 mm], [0.00 mm, 2.39 mm, 570.82 mm]]), d: 4 mm)
+  tilt_right = tube(along: spline([[-14.40 mm, 90.80 mm, 448.94 mm], [-15.94 mm, 76.43 mm, 456.58 mm], [-18.24 mm, 62.28 mm, 464.48 mm], [-18.83 mm, 48.93 mm, 473.92 mm], [-20.44 mm, 35.21 mm, 482.68 mm], [-22.95 mm, 21.22 mm, 490.80 mm], [-24.71 mm, 7.99 mm, 500.25 mm], [-25.96 mm, -3.93 mm, 511.39 mm], [-26.66 mm, -14.49 mm, 523.88 mm], [-26.81 mm, -22.15 mm, 538.23 mm], [-26.34 mm, -23.86 mm, 554.45 mm], [-26.00 mm, -23.61 mm, 570.82 mm]]), d: 4 mm)
+  tilt_left = tube(along: spline([[-14.40 mm, 93.20 mm, 453.09 mm], [-14.53 mm, 81.11 mm, 463.69 mm], [-14.18 mm, 70.86 mm, 476.15 mm], [-11.25 mm, 58.78 mm, 486.31 mm], [-8.75 mm, 46.23 mm, 496.13 mm], [-6.20 mm, 33.58 mm, 505.80 mm], [-0.93 mm, 21.64 mm, 515.24 mm], [7.36 mm, 11.45 mm, 524.59 mm], [16.27 mm, 1.06 mm, 533.06 mm], [21.14 mm, -11.03 mm, 542.50 mm], [24.57 mm, -20.17 mm, 555.26 mm], [26.00 mm, -23.61 mm, 570.82 mm]]), d: 4 mm)
+  jaw = tube(along: spline([[13.90 mm, 94.30 mm, 455.00 mm], [15.97 mm, 83.41 mm, 462.23 mm], [19.57 mm, 72.89 mm, 469.46 mm], [20.37 mm, 60.90 mm, 474.95 mm], [18.84 mm, 48.79 mm, 480.14 mm], [19.62 mm, 37.41 mm, 486.84 mm], [21.83 mm, 26.92 mm, 494.62 mm], [22.34 mm, 19.03 mm, 505.19 mm], [20.83 mm, 15.12 mm, 517.71 mm], [16.40 mm, 14.36 mm, 530.16 mm], [10.51 mm, 14.10 mm, 542.04 mm], [8.00 mm, 14.00 mm, 555.00 mm]]), d: 4 mm)
+  frame lean = place(origin: [0, 155.25 mm, 349 mm], z: [-1, 0, 0], x: [0, 1, 0])
+}

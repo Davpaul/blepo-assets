@@ -1,0 +1,32 @@
+partdown 3
+part "Head guard" {
+  material "PETG"
+  color "#5a4694"
+  made by print(walls: 3, infill: 15)
+  // rough: outside form only, to choose the look. Clips, ribs and splits for printing come next.
+  param wall = 1.6 mm in 1..3 mm "Shell wall"
+  // The upper armour plate. It hangs from the head and slides over the neck guard as the head moves, with a keel at the throat.
+  sketch block_plan on xy(566 mm) { block = rect(230 mm, 230 mm, center: [0, 0]) }
+  block = extrude(block_plan, 100 mm)
+  // why: these slopes follow the space that the neck sweeps as the head nods, tilts and turns
+  let side_r = formula(is: max(50 mm, 75.5 mm + 0.8 * max(604 mm - z, 0 mm) - 0.6 * max(z - 604 mm, 0 mm)))
+  let rear_r = formula(is: side_r() + 2 mm)
+  let keel = formula(is: max(1 - abs(x) / 42 mm, 0) * min(max((592 mm - z) / 22 mm, 0), 1) * 6 mm)
+  let front_r = formula(is: 53 mm + 0.82 * max(593 mm - z, 0 mm) + keel())
+  // Squarer at the front corners than an ellipse, since the neck's rear corner swings there.
+  let front_part = formula(is: max(0 - y - 23.6 mm, 0 mm) / front_r())
+  let rear_part = formula(is: max(y + 23.6 mm, 0 mm) / rear_r())
+  let across = formula(is: x / side_r())
+  let size = formula(is: max(sqrt(sqrt(across() * across() * across() * across() + front_part() * front_part() * front_part() * front_part())), sqrt(across() * across() + rear_part() * rear_part())))
+  // About the distance outside the outline at each height.
+  let out = formula(is: (1 - 1 / max(size(), 0.05)) * sqrt(x * x + (y + 23.6 mm) * (y + 23.6 mm)) * 0.8)
+  // The hem is a chevron: low at the throat, rising along the cheeks to the nape.
+  let hem = formula(is: min(594 mm, 568 mm + max(0.24 * abs(x), 0.3 * (y + 82 mm))))
+  hollow = cut(where: [max(abs(out() + wall / 2) - wall / 2, hem() - z) > 0 mm], detail: 0.6 mm)
+  sketch chin_side on yz { chin = path([-46 mm, 670 mm], line([-46 mm, 612 mm]), spline([[-49 mm, 601 mm], [-58 mm, 594 mm]]), line([-120 mm, 594 mm]), line([-120 mm, 670 mm]), line([-46 mm, 670 mm])) }
+  chin_room = cut(chin_side, both: true)
+  // Inside the head the guard is lower at the back, where the jaw tube loops over it.
+  sketch loop_plan on xy(670 mm) { loop_room = rect(76 mm, 70 mm, center: [0, 27 mm]) }
+  loop_gap = cut(loop_plan, depth: 44 mm)
+  frame head_axis = place(origin: [0, -23.605 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

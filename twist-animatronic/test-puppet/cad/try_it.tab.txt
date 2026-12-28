@@ -1,0 +1,1541 @@
+{
+ "title": "Try it",
+ "show": "world",
+ "format": "4.160",
+ "physics": 8,
+ "result": "simulated",
+ "place": "workbench",
+ "design": {
+  "fixed": true,
+  "flexible": [
+   "rig_base",
+   "base_servo",
+   "plate",
+   "arms",
+   "arm_servos",
+   "right_swing",
+   "right_swing_servo",
+   "right_reach",
+   "right_reach_servo",
+   "right_pinion",
+   "right_rack",
+   "left_swing",
+   "left_swing_servo",
+   "left_reach",
+   "left_reach_servo",
+   "left_pinion",
+   "left_rack",
+   "twist_pulley",
+   "nod_drum",
+   "tilt_drum",
+   "mouth_drum",
+   "beam",
+   "turning",
+   "pull_servos",
+   "pole",
+   "pole_cap",
+   "lean_bracket",
+   "roll_yoke",
+   "lean_servo",
+   "pitch_yoke",
+   "carriage",
+   "entry_pipe",
+   "neck_base",
+   "neck_cross",
+   "neck_top",
+   "head_frame",
+   "head_servo",
+   "jaw_frame",
+   "face",
+   "back",
+   "jaw",
+   "hover_body",
+   "gorget",
+   "throat_plate",
+   "head_guard",
+   "spindle",
+   "motor",
+   "pinion",
+   "band_upper",
+   "band_lower",
+   "ball_cap",
+   "glow_ball",
+   "neck_sock",
+   "eyes",
+   "screens",
+   "head_pegs",
+   "hand_right",
+   "hand_left",
+   "cup",
+   "lid",
+   "nuts",
+   "pull_lines",
+   "tubes_body",
+   "loop_0",
+   "loop_1",
+   "loop_2",
+   "loop_3",
+   "loop_4",
+   "loop_5",
+   "loop_6",
+   "loop_7",
+   "loop_8",
+   "loop_9",
+   "loop_10",
+   "loop_11",
+   "loop_12",
+   "loop_13",
+   "loop_14",
+   "loop_15",
+   "neck_loop_0",
+   "neck_loop_1",
+   "neck_loop_2",
+   "neck_loop_3",
+   "neck_loop_4",
+   "neck_loop_5",
+   "neck_loop_6",
+   "neck_loop_7",
+   "neck_loop_8",
+   "neck_loop_9",
+   "neck_loop_10",
+   "neck_loop_11",
+   "neck_loop_12",
+   "nod_front_mark",
+   "nod_back_mark",
+   "tilt_right_mark",
+   "tilt_left_mark",
+   "mouth_mark"
+  ]
+ },
+ "joints": {
+  "twist": {
+   "sound": "motor"
+  },
+  "side_lean": {
+   "sound": "motor"
+  },
+  "lean": {
+   "sound": "motor"
+  },
+  "head_turn": {
+   "sound": "motor"
+  },
+  "tilt": {
+   "sound": "motor"
+  },
+  "nod": {
+   "sound": "motor"
+  },
+  "mouth": {
+   "sound": "motor"
+  },
+  "right_arm_swing": {
+   "sound": "motor"
+  },
+  "right_arm_reach": {
+   "sound": "motor"
+  },
+  "right_arm_extend": {
+   "sound": "motor"
+  },
+  "left_arm_swing": {
+   "sound": "motor"
+  },
+  "left_arm_reach": {
+   "sound": "motor"
+  },
+  "left_arm_extend": {
+   "sound": "motor"
+  },
+  "bands": {
+   "sound": "plain"
+  }
+ },
+ "camera": {
+  "from": [
+   "-28 deg",
+   "8 deg"
+  ],
+  "at": [
+   0,
+   0,
+   "440 mm"
+  ],
+  "span": "1420 mm"
+ },
+ "scenes": [
+  {
+   "title": "Everything moves",
+   "duration": "27 s",
+   "expect": [
+    "joint of twist under 3 deg",
+    "joint of lean under 3 deg",
+    "joint of nod under 3 deg",
+    "joint of right_arm_swing under 3 deg",
+    "joint of left_arm_extend under 3 mm"
+   ],
+   "inputs": [],
+   "steps": [
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "drive": "twist",
+     "to": 0,
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "drive": "side_lean",
+     "to": 0,
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "drive": "lean",
+     "to": 0,
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "drive": "head_turn",
+     "to": 0,
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "drive": "tilt",
+     "to": 0,
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "drive": "nod",
+     "to": 0,
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "drive": "mouth",
+     "to": 0,
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "drive": "right_arm_swing",
+     "to": 0,
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "drive": "right_arm_reach",
+     "to": 0,
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "drive": "right_arm_extend",
+     "to": 0,
+     "most": "80 N",
+     "hold": "999 s"
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "drive": "left_arm_swing",
+     "to": 0,
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "drive": "left_arm_reach",
+     "to": 0,
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "drive": "left_arm_extend",
+     "to": 0,
+     "most": "80 N",
+     "hold": "999 s"
+    },
+    {
+     "t": "0.4 s",
+     "for": "0.7 s",
+     "drive": "twist",
+     "to": "30 deg",
+     "most": "6 N·m",
+     "hold": "999 s",
+     "button": "Run every movement"
+    },
+    {
+     "t": "1.2 s",
+     "for": "1.1 s",
+     "drive": "twist",
+     "to": "-30 deg",
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "2.4 s",
+     "for": "0.6 s",
+     "drive": "right_arm_swing",
+     "to": "25 deg",
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "2.4 s",
+     "for": "0.6 s",
+     "drive": "left_arm_swing",
+     "to": "25 deg",
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "2.4 s",
+     "for": "0.7 s",
+     "drive": "twist",
+     "to": 0,
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "3.0 s",
+     "for": "0.6 s",
+     "drive": "side_lean",
+     "to": "14 deg",
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "3.8 s",
+     "for": "1 s",
+     "drive": "side_lean",
+     "to": "-14 deg",
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "4.9 s",
+     "for": "0.6 s",
+     "drive": "side_lean",
+     "to": 0,
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "5.4 s",
+     "for": "0.6 s",
+     "drive": "right_arm_swing",
+     "to": 0,
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "5.4 s",
+     "for": "0.6 s",
+     "drive": "left_arm_swing",
+     "to": 0,
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "5.4 s",
+     "for": "0.6 s",
+     "drive": "lean",
+     "to": "14 deg",
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "6.2 s",
+     "for": "1 s",
+     "drive": "lean",
+     "to": "-14 deg",
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "7.3 s",
+     "for": "0.6 s",
+     "drive": "lean",
+     "to": 0,
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "7.9 s",
+     "for": "0.6 s",
+     "drive": "head_turn",
+     "to": "60 deg",
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "8.7 s",
+     "for": "0.9 s",
+     "drive": "head_turn",
+     "to": "-60 deg",
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "9.7 s",
+     "for": "0.6 s",
+     "drive": "head_turn",
+     "to": 0,
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "10.2 s",
+     "for": "0.4 s",
+     "drive": "tilt",
+     "to": "22 deg",
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "10.8 s",
+     "for": "0.7 s",
+     "drive": "tilt",
+     "to": "-22 deg",
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "11.6 s",
+     "for": "0.4 s",
+     "drive": "tilt",
+     "to": 0,
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "12.0 s",
+     "for": "0.5 s",
+     "drive": "nod",
+     "to": "-26 deg",
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "12.7 s",
+     "for": "0.7 s",
+     "drive": "nod",
+     "to": "20 deg",
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "13.5 s",
+     "for": "0.4 s",
+     "drive": "nod",
+     "to": 0,
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "13.9 s",
+     "for": "0.25 s",
+     "drive": "mouth",
+     "to": "38 deg",
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "14.25 s",
+     "for": "0.25 s",
+     "drive": "mouth",
+     "to": 0,
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "14.6 s",
+     "for": "0.25 s",
+     "drive": "mouth",
+     "to": "38 deg",
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "14.95 s",
+     "for": "0.25 s",
+     "drive": "mouth",
+     "to": 0,
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "15.4 s",
+     "for": "0.7 s",
+     "drive": "right_arm_swing",
+     "to": "45 deg",
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "15.4 s",
+     "for": "0.7 s",
+     "drive": "left_arm_swing",
+     "to": "45 deg",
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "16.3 s",
+     "for": "0.7 s",
+     "drive": "right_arm_swing",
+     "to": 0,
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "16.3 s",
+     "for": "0.7 s",
+     "drive": "left_arm_swing",
+     "to": 0,
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "17.1 s",
+     "for": "0.6 s",
+     "drive": "right_arm_reach",
+     "to": "35 deg",
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "17.1 s",
+     "for": "0.6 s",
+     "drive": "left_arm_reach",
+     "to": "-35 deg",
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "17.9 s",
+     "for": "0.9 s",
+     "drive": "right_arm_reach",
+     "to": "-35 deg",
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "17.9 s",
+     "for": "0.9 s",
+     "drive": "left_arm_reach",
+     "to": "35 deg",
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "19 s",
+     "for": "0.6 s",
+     "drive": "right_arm_reach",
+     "to": 0,
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "19 s",
+     "for": "0.6 s",
+     "drive": "left_arm_reach",
+     "to": 0,
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "19.7 s",
+     "for": "0.7 s",
+     "drive": "right_arm_extend",
+     "to": "80 mm",
+     "most": "80 N",
+     "hold": "999 s"
+    },
+    {
+     "t": "19.7 s",
+     "for": "0.7 s",
+     "drive": "left_arm_extend",
+     "to": "-38 mm",
+     "most": "80 N",
+     "hold": "999 s"
+    },
+    {
+     "t": "20.6 s",
+     "for": "1 s",
+     "drive": "right_arm_extend",
+     "to": "-38 mm",
+     "most": "80 N",
+     "hold": "999 s"
+    },
+    {
+     "t": "20.6 s",
+     "for": "1 s",
+     "drive": "left_arm_extend",
+     "to": "80 mm",
+     "most": "80 N",
+     "hold": "999 s"
+    },
+    {
+     "t": "21.8 s",
+     "for": "0.6 s",
+     "drive": "right_arm_extend",
+     "to": 0,
+     "most": "80 N",
+     "hold": "999 s"
+    },
+    {
+     "t": "21.8 s",
+     "for": "0.6 s",
+     "drive": "left_arm_extend",
+     "to": 0,
+     "most": "80 N",
+     "hold": "999 s"
+    },
+    {
+     "t": "23 s",
+     "for": "0.7 s",
+     "drive": "right_arm_swing",
+     "to": "30 deg",
+     "most": "6 N·m",
+     "hold": "999 s",
+     "button": "Wave hello"
+    },
+    {
+     "t": "23 s",
+     "for": "0.7 s",
+     "drive": "right_arm_extend",
+     "to": "60 mm",
+     "most": "80 N",
+     "hold": "999 s"
+    },
+    {
+     "t": "23 s",
+     "for": "0.5 s",
+     "drive": "head_turn",
+     "to": "-15 deg",
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "23 s",
+     "for": "0.5 s",
+     "drive": "tilt",
+     "to": "10 deg",
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "23.8 s",
+     "for": "0.3 s",
+     "drive": "right_arm_swing",
+     "to": "50 deg",
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "24.15 s",
+     "for": "0.3 s",
+     "drive": "right_arm_swing",
+     "to": "22 deg",
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "24.5 s",
+     "for": "0.3 s",
+     "drive": "right_arm_swing",
+     "to": "50 deg",
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "24.85 s",
+     "for": "0.3 s",
+     "drive": "right_arm_swing",
+     "to": "22 deg",
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "25.2 s",
+     "for": "0.3 s",
+     "drive": "right_arm_swing",
+     "to": "50 deg",
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "23.8 s",
+     "for": "0.2 s",
+     "drive": "mouth",
+     "to": "30 deg",
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "24.05 s",
+     "for": "0.2 s",
+     "drive": "mouth",
+     "to": "5 deg",
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "24.3 s",
+     "for": "0.2 s",
+     "drive": "mouth",
+     "to": "34 deg",
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "24.6 s",
+     "for": "0.2 s",
+     "drive": "mouth",
+     "to": 0,
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "24 s",
+     "for": "0.6 s",
+     "drive": "nod",
+     "to": "-10 deg",
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "24.8 s",
+     "for": "0.5 s",
+     "drive": "nod",
+     "to": 0,
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "26 s",
+     "for": "0.7 s",
+     "drive": "right_arm_swing",
+     "to": 0,
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "26 s",
+     "for": "0.7 s",
+     "drive": "right_arm_extend",
+     "to": 0,
+     "most": "80 N",
+     "hold": "999 s"
+    },
+    {
+     "t": "26 s",
+     "for": "0.5 s",
+     "drive": "head_turn",
+     "to": 0,
+     "most": "6 N·m",
+     "hold": "999 s"
+    },
+    {
+     "t": "26 s",
+     "for": "0.5 s",
+     "drive": "tilt",
+     "to": 0,
+     "most": "6 N·m",
+     "hold": "999 s"
+    }
+   ],
+   "electronics": {
+    "outputs": [
+     {
+      "motor": "bands",
+      "speed": "8 rpm",
+      "most": "1 N·m"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Work his head",
+   "duration": "4 s",
+   "expect": [
+    "design stays upright"
+   ],
+   "inputs": [],
+   "camera": {
+    "from": [
+     "-28 deg",
+     "6 deg"
+    ],
+    "at": [
+     0,
+     0,
+     "610 mm"
+    ],
+    "span": "800 mm"
+   },
+   "sliders": [
+    {
+     "name": "Turn head",
+     "id": "set_head_turn",
+     "range": [
+      "-80 deg",
+      "80 deg"
+     ],
+     "value": 0,
+     "step": "1 deg",
+     "shownAs": "angle (deg)"
+    },
+    {
+     "name": "Tilt head",
+     "id": "set_tilt",
+     "range": [
+      "-25 deg",
+      "25 deg"
+     ],
+     "value": 0,
+     "step": "1 deg",
+     "shownAs": "angle (deg)"
+    },
+    {
+     "name": "Nod",
+     "id": "set_nod",
+     "range": [
+      "-28 deg",
+      "28 deg"
+     ],
+     "value": 0,
+     "step": "1 deg",
+     "shownAs": "angle (deg)"
+    },
+    {
+     "name": "Mouth",
+     "id": "set_mouth",
+     "range": [
+      0,
+      "40 deg"
+     ],
+     "value": 0,
+     "step": "1 deg",
+     "shownAs": "angle (deg)"
+    }
+   ],
+   "electronics": {
+    "outputs": [
+     {
+      "motor": "twist",
+      "to": 0,
+      "speed": "60 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "side_lean",
+      "to": 0,
+      "speed": "60 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "lean",
+      "to": 0,
+      "speed": "60 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "head_turn",
+      "to": "set_head_turn",
+      "speed": "240 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "tilt",
+      "to": "set_tilt",
+      "speed": "180 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "nod",
+      "to": "set_nod",
+      "speed": "180 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "mouth",
+      "to": "set_mouth",
+      "speed": "600 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "right_arm_swing",
+      "to": 0,
+      "speed": "60 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "right_arm_reach",
+      "to": 0,
+      "speed": "60 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "right_arm_extend",
+      "to": 0,
+      "speed": "60 mm/s",
+      "most": "80 N"
+     },
+     {
+      "motor": "left_arm_swing",
+      "to": 0,
+      "speed": "60 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "left_arm_reach",
+      "to": 0,
+      "speed": "60 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "left_arm_extend",
+      "to": 0,
+      "speed": "60 mm/s",
+      "most": "80 N"
+     },
+     {
+      "motor": "bands",
+      "speed": 0,
+      "most": "1 N·m"
+     }
+    ]
+   },
+   "steps": []
+  },
+  {
+   "title": "Work his body",
+   "duration": "4 s",
+   "expect": [
+    "design stays upright"
+   ],
+   "inputs": [],
+   "camera": {
+    "from": [
+     "-28 deg",
+     "8 deg"
+    ],
+    "at": [
+     0,
+     0,
+     "440 mm"
+    ],
+    "span": "1420 mm"
+   },
+   "sliders": [
+    {
+     "name": "Twist body",
+     "id": "set_twist",
+     "range": [
+      "-48 deg",
+      "48 deg"
+     ],
+     "value": 0,
+     "step": "1 deg",
+     "shownAs": "angle (deg)"
+    },
+    {
+     "name": "Lean sideways",
+     "id": "set_side_lean",
+     "range": [
+      "-18 deg",
+      "18 deg"
+     ],
+     "value": 0,
+     "step": "1 deg",
+     "shownAs": "angle (deg)"
+    },
+    {
+     "name": "Lean back",
+     "id": "set_lean",
+     "range": [
+      "-18 deg",
+      "18 deg"
+     ],
+     "value": 0,
+     "step": "1 deg",
+     "shownAs": "angle (deg)"
+    },
+    {
+     "name": "Spin bands",
+     "id": "band_speed",
+     "range": [
+      "-20 rpm",
+      "20 rpm"
+     ],
+     "value": "8 rpm",
+     "step": "1 rpm",
+     "shownAs": "spin (rpm)"
+    }
+   ],
+   "electronics": {
+    "outputs": [
+     {
+      "motor": "twist",
+      "to": "set_twist",
+      "speed": "120 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "side_lean",
+      "to": "set_side_lean",
+      "speed": "60 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "lean",
+      "to": "set_lean",
+      "speed": "60 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "head_turn",
+      "to": 0,
+      "speed": "60 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "tilt",
+      "to": 0,
+      "speed": "60 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "nod",
+      "to": 0,
+      "speed": "60 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "mouth",
+      "to": 0,
+      "speed": "60 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "right_arm_swing",
+      "to": 0,
+      "speed": "60 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "right_arm_reach",
+      "to": 0,
+      "speed": "60 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "right_arm_extend",
+      "to": 0,
+      "speed": "60 mm/s",
+      "most": "80 N"
+     },
+     {
+      "motor": "left_arm_swing",
+      "to": 0,
+      "speed": "60 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "left_arm_reach",
+      "to": 0,
+      "speed": "60 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "left_arm_extend",
+      "to": 0,
+      "speed": "60 mm/s",
+      "most": "80 N"
+     },
+     {
+      "motor": "bands",
+      "speed": "band_speed",
+      "most": "1 N·m"
+     }
+    ]
+   },
+   "steps": []
+  },
+  {
+   "title": "See the lines",
+   "duration": "4 s",
+   "expect": [
+    "design stays upright"
+   ],
+   "inputs": [],
+   "camera": {
+    "from": [
+     "118 deg",
+     "9 deg"
+    ],
+    "at": [
+     0,
+     "60 mm",
+     "450 mm"
+    ],
+    "span": "1330 mm"
+   },
+   "sliders": [
+    {
+     "name": "Lean sideways",
+     "id": "set_side_lean",
+     "range": [
+      "-18 deg",
+      "18 deg"
+     ],
+     "value": 0,
+     "step": "1 deg",
+     "shownAs": "angle (deg)"
+    },
+    {
+     "name": "Tilt head",
+     "id": "set_tilt",
+     "range": [
+      "-25 deg",
+      "25 deg"
+     ],
+     "value": 0,
+     "step": "1 deg",
+     "shownAs": "angle (deg)"
+    },
+    {
+     "name": "Nod",
+     "id": "set_nod",
+     "range": [
+      "-28 deg",
+      "28 deg"
+     ],
+     "value": 0,
+     "step": "1 deg",
+     "shownAs": "angle (deg)"
+    },
+    {
+     "name": "Mouth",
+     "id": "set_mouth",
+     "range": [
+      0,
+      "40 deg"
+     ],
+     "value": 0,
+     "step": "1 deg",
+     "shownAs": "angle (deg)"
+    }
+   ],
+   "electronics": {
+    "outputs": [
+     {
+      "motor": "twist",
+      "to": 0,
+      "speed": "60 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "side_lean",
+      "to": "set_side_lean",
+      "speed": "60 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "lean",
+      "to": 0,
+      "speed": "60 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "head_turn",
+      "to": 0,
+      "speed": "60 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "tilt",
+      "to": "set_tilt",
+      "speed": "180 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "nod",
+      "to": "set_nod",
+      "speed": "180 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "mouth",
+      "to": "set_mouth",
+      "speed": "600 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "right_arm_swing",
+      "to": 0,
+      "speed": "60 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "right_arm_reach",
+      "to": 0,
+      "speed": "60 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "right_arm_extend",
+      "to": 0,
+      "speed": "60 mm/s",
+      "most": "80 N"
+     },
+     {
+      "motor": "left_arm_swing",
+      "to": 0,
+      "speed": "60 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "left_arm_reach",
+      "to": 0,
+      "speed": "60 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "left_arm_extend",
+      "to": 0,
+      "speed": "60 mm/s",
+      "most": "80 N"
+     },
+     {
+      "motor": "bands",
+      "speed": 0,
+      "most": "1 N·m"
+     }
+    ]
+   },
+   "steps": [
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "neck_sock",
+     "opacity": 0.12
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "gorget",
+     "opacity": 0.2
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "throat_plate",
+     "opacity": 0.2
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "head_guard",
+     "opacity": 0.2
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "hover_body",
+     "opacity": 0.2
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "back",
+     "opacity": 0.2
+    },
+    {
+     "t": 0,
+     "for": "0.1 s",
+     "change": "face",
+     "opacity": 0.35
+    }
+   ],
+   "ropes": [
+    {
+     "path": [
+      [
+       "neck_base",
+       "0 mm",
+       "-49.6 mm",
+       "580.8 mm"
+      ],
+      [
+       "neck_top",
+       "0 mm",
+       "-49.6 mm",
+       "608 mm"
+      ]
+     ],
+     "color": "#ff7f5c",
+     "d": "1.2 mm",
+     "stiffness": "0.0005 N/mm"
+    },
+    {
+     "path": [
+      [
+       "neck_base",
+       "0 mm",
+       "2.4 mm",
+       "580.8 mm"
+      ],
+      [
+       "neck_top",
+       "0 mm",
+       "2.4 mm",
+       "608 mm"
+      ]
+     ],
+     "color": "#ff7f5c",
+     "d": "1.2 mm",
+     "stiffness": "0.0005 N/mm"
+    },
+    {
+     "path": [
+      [
+       "neck_base",
+       "-26 mm",
+       "-23.6 mm",
+       "580.8 mm"
+      ],
+      [
+       "neck_top",
+       "-26 mm",
+       "-23.6 mm",
+       "608 mm"
+      ]
+     ],
+     "color": "#ff7f5c",
+     "d": "1.2 mm",
+     "stiffness": "0.0005 N/mm"
+    },
+    {
+     "path": [
+      [
+       "neck_base",
+       "26 mm",
+       "-23.6 mm",
+       "580.8 mm"
+      ],
+      [
+       "neck_top",
+       "26 mm",
+       "-23.6 mm",
+       "608 mm"
+      ]
+     ],
+     "color": "#ff7f5c",
+     "d": "1.2 mm",
+     "stiffness": "0.0005 N/mm"
+    },
+    {
+     "path": [
+      [
+       "head_frame",
+       "-18.2 mm",
+       "0.4 mm",
+       "654.8 mm"
+      ],
+      [
+       "jaw_frame",
+       "-18 mm",
+       "-45.6 mm",
+       "652.8 mm"
+      ]
+     ],
+     "color": "#ff7f5c",
+     "d": "1.2 mm",
+     "stiffness": "0.0005 N/mm"
+    }
+   ]
+  },
+  {
+   "title": "Work his arms",
+   "duration": "4 s",
+   "expect": [
+    "design stays upright"
+   ],
+   "inputs": [],
+   "camera": {
+    "from": [
+     "-28 deg",
+     "8 deg"
+    ],
+    "at": [
+     0,
+     0,
+     "440 mm"
+    ],
+    "span": "1420 mm"
+   },
+   "sliders": [
+    {
+     "name": "Arm out",
+     "id": "arm_out",
+     "range": [
+      "-80 deg",
+      "80 deg"
+     ],
+     "value": 0,
+     "step": "1 deg",
+     "shownAs": "angle (deg)"
+    },
+    {
+     "name": "Arm forward",
+     "id": "arm_fwd",
+     "range": [
+      "-48 deg",
+      "48 deg"
+     ],
+     "value": 0,
+     "step": "1 deg",
+     "shownAs": "angle (deg)"
+    },
+    {
+     "name": "Hand up",
+     "id": "arm_up",
+     "range": [
+      "-40 mm",
+      "90 mm"
+     ],
+     "value": 0,
+     "step": "1 mm",
+     "shownAs": "length (mm)"
+    },
+    {
+     "name": "1 right, 2 both, 3 left",
+     "id": "which",
+     "range": [
+      1,
+      3
+     ],
+     "value": 2,
+     "step": 1,
+     "unit": ""
+    }
+   ],
+   "electronics": {
+    "outputs": [
+     {
+      "motor": "twist",
+      "to": 0,
+      "speed": "60 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "side_lean",
+      "to": 0,
+      "speed": "60 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "lean",
+      "to": 0,
+      "speed": "60 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "head_turn",
+      "to": 0,
+      "speed": "60 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "tilt",
+      "to": 0,
+      "speed": "60 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "nod",
+      "to": 0,
+      "speed": "60 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "mouth",
+      "to": 0,
+      "speed": "60 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "right_arm_swing",
+      "to": "arm_out * (which < 2.5)",
+      "speed": "150 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "right_arm_reach",
+      "to": "arm_fwd * (which < 2.5)",
+      "speed": "150 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "right_arm_extend",
+      "to": "arm_up * (which < 2.5)",
+      "speed": "120 mm/s",
+      "most": "80 N"
+     },
+     {
+      "motor": "left_arm_swing",
+      "to": "arm_out * (which > 1.5)",
+      "speed": "150 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "left_arm_reach",
+      "to": "arm_fwd * (which > 1.5)",
+      "speed": "150 deg/s",
+      "most": "6 N·m"
+     },
+     {
+      "motor": "left_arm_extend",
+      "to": "arm_up * (which > 1.5)",
+      "speed": "120 mm/s",
+      "most": "80 N"
+     },
+     {
+      "motor": "bands",
+      "speed": 0,
+      "most": "1 N·m"
+     }
+    ]
+   },
+   "steps": []
+  }
+ ]
+}

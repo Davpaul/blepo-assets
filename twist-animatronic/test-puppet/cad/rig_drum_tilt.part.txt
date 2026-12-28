@@ -1,0 +1,10 @@
+partdown 3
+part "Tilt line drum" {
+  material "PETG"
+  color "#d5d8de"
+  bought
+  designation "Already printed or bought"
+  // Winds the line that pulls the tilt.
+  body = import("rig_drum_tilt.stl")
+  frame axle = place(origin: [-86.95 mm, 164 mm, 148.25 mm], z: [-1, 0, 0], x: [0, 1, 0])
+}

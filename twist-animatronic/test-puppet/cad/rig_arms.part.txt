@@ -1,0 +1,12 @@
+partdown 3
+part "Arm posts" {
+  material "PETG"
+  color "#d5d8de"
+  bought
+  designation "Already printed or bought"
+  // The fixed posts and servo bases of both arms.
+  body = import("rig_arms.stl")
+  frame yaw = place(origin: [0 mm, 0 mm, 60 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame right_swing = place(origin: [-192.95 mm, 0 mm, 300.4 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame left_swing = place(origin: [107.05 mm, 0 mm, 300.4 mm], z: [0, 1, 0], x: [1, 0, 0])
+}

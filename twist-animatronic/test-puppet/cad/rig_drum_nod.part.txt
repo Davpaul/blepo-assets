@@ -1,0 +1,10 @@
+partdown 3
+part "Nod line drum" {
+  material "PETG"
+  color "#d5d8de"
+  bought
+  designation "Already printed or bought"
+  // Winds the line that pulls the nod.
+  body = import("rig_drum_nod.stl")
+  frame axle = place(origin: [66.45 mm, 164 mm, 148.25 mm], z: [1, 0, 0], x: [0, 1, 0])
+}

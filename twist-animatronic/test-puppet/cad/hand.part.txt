@@ -1,0 +1,23 @@
+partdown 3
+part "Hand" {
+  material "PETG"
+  color "#ff7f5c"
+  made by print(walls: 2, infill: 10)
+  or made by print(process: "SLS"), material "PA12"
+  param rod_d = 3 mm in 2..5 mm "Arm rod"
+  // A soft three-fingered mitt. The origin is the tip of the arm rod.
+  mitt = sculpt([
+    ball([0, 0, 4 mm], d: [40 mm, 25 mm, 44 mm]),
+    limb([[0, 0, -28 mm], [0, 0, -8 mm]], d: [20 mm, 26 mm]),
+    limb([[-9 mm, 0, 18 mm], [-12 mm, -2 mm, 32 mm], [-12 mm, -6 mm, 43 mm]], d: [17 mm, 15.5 mm, 13 mm], blend: 4 mm),
+    limb([[9 mm, 0, 18 mm], [12 mm, -2 mm, 32 mm], [12 mm, -6 mm, 43 mm]], d: [17 mm, 15.5 mm, 13 mm], blend: 4 mm),
+    limb([[14 mm, -2 mm, -2 mm], [26 mm, -5 mm, 6 mm], [31 mm, -8 mm, 16 mm]], d: [16 mm, 14 mm, 12 mm], blend: 5 mm)
+  ], blend: 9 mm, detail: 0.7 mm)
+  cuff = cut(below: xy(-32 mm))
+  rod_hole = hole(cuff, at: [0, 0], d: rod_d + 0.3 mm, depth: 32 mm)
+  // An arm cord ties through here.
+  frame cord_side = place(origin: [0, 0, -24 mm], z: [1, 0, 0])
+  cord_hole = hole(cord_side, at: [0, 7 mm], d: 3 mm)
+  frame rod_tip = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, -32 mm], z: [0, 0, -1], x: [1, 0, 0])
+}

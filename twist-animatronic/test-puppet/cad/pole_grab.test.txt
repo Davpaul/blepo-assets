@@ -1,0 +1,43 @@
+{
+ "title": "PVC pole grabbed",
+ "format": "5.160",
+ "target": 2,
+ "body": "pole",
+ "inputs": [],
+ "partMaterial": "PVC conduit",
+ "madeFor": {
+  "loads": "source=d17xm4bd1066172050;axis=z;parts=0d95s,1,0 1p6ft,1,0 23g11,1,1 2rdba,1,0 32dkz,1,0 475qs,5,0 4v8hu,1,0 50782,1,0 51gu5,1,0 5tv00,1,0 7k9w8,1,0 7omp1,1,0 7qiom,1,0 7tmys,1,0 7zqun,1,0 80hjw,1,0 8sxbz,1,0 9709u,1,0 9a26v,1,0 9ibr3,1,0 9qfda,1,0 blv5u,1,0 bo9jt,1,0 bqub4,2,0 d4yry,16,6 djocp,1,0 e76ax,1,0 emweg,1,0 fjveq,1,0 fsb7a,1,0 fxlr1,1,0 g9bm0,1,0 gzruf,1,0 hdd4v,1,0 hdsyn,1,0 i6izb,1,1 i9bs3,1,0 iu5je,1,0 jipy9,1,0 kwz8c,1,1 l0u2r,1,0 l8as8,1,0 lcj1a,1,0 ls5fr,1,1 mhr5p,1,0 mragp,1,0 ol2wa,1,0 ovegl,13,0 ozaq5,3,0 pbhv2,1,0 pykhh,1,0 qchl7,2,0 qiud9,1,0 rqc8o,1,0 rrfzg,1,0 sg6q7,1,0 syq3g,2,0 vasn2,1,0 vjl66,1,0 wddjv,1,0 ynxsz,1,1 z4rq9,1,0 zo39n,1,0 zyk3t,1,0;23g11:contact=-22.8,2.3,-22.8,2.3 151.6,176.4,151.6,176.4 68,284,148.3,186;d4yry:contact=-22.8,2.3,-22.8,-22.8,-22.8,-22.8,-22.8,-22.8,2.3,2.3,2.3,2.3,2.3,2.3 151.6,176.4,151.6,151.6,151.6,151.6,151.6,151.6,176.4,176.4,176.4,176.4,176.4,176.4 68,284,191.9,210.2,228.8,247.9,264.9,281.5,214.1,235.1,255.4,275.3,284,284;i6izb:contact=-22.8,2.3,-22.8,2.3 151.6,176.4,151.6,176.4 68,284,110.8,284;kwz8c:contact=-22.8,2.3,-22.8,2.3 151.6,176.4,151.6,176.4 68,284,68,196;ls5fr:contact=-22.8,2.3,-22.8,2.3 151.6,176.4,151.6,176.4 68,284,244,284;ynxsz:contact=-22.8,2.3,-12.5,2.3 151.6,176.4,151.6,176.4 68,284,273.7,284;kwz8c:material=PETG;i6izb:layout=31800,0,-10.3,184,214.6,25,24.9,216;ls5fr:layout=4700,0,-10.3,159.3,268,25,24.9,216;ynxsz:layout=112000,0,0,172.6,404.5,25,24.9,216;d4yry:layout=178000,74.9,-3.5,171.5,340,25,24.9,216;#=o8v2dp",
+  "touches": "0=1;0:kwz8c=1;1=1;1:i6izb=1;1:ls5fr=1;1:ynxsz=0.6;1:d4yry=1",
+  "strength": "formed=;settings=1o5yncp;layers=;figures=23320985;yield=45",
+  "answer": "source=d1ipg2cj8943703;axis=z;solid=691664020;strength=449175330;up=[0,0,1];asked=1076131129;seconds=8",
+  "edges": "13jlzal=z 68~106 68~284 near min:68 max:284"
+ },
+ "partBox": [
+  [-22.75,151.5,68],
+  [2.25,176.5,284]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,0,-1],
+ "clamps": [
+  {
+   "name": "Pole foot",
+   "faces": [
+    "pipe convex [0,0,1] from [-22.75,151.5,68] to [2.25,176.5,284] 0t7z-lpm3-314-@ou7p"
+   ],
+   "between": {
+    "z": ["68 mm","106 mm"]
+   }
+  }
+ ],
+ "forces": [
+  {
+   "name": "Hand on the head",
+   "faces": [
+    "pipe flat [0,0,1] from [-22.75,151.5,284] to [2.25,176.5,284] 0t7z-lpm3-21-@186y"
+   ],
+   "force": ["50 N",0,"-26 N"],
+   "torque": [0,"3432.3275 N·mm",0],
+   "supports": false
+  }
+ ]
+}

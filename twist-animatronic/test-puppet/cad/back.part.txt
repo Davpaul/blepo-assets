@@ -1,0 +1,45 @@
+partdown 3
+part "Back of head" {
+  material "PETG"
+  color "#c9b8f2"
+  made by print(walls: 3, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+  param wall = 1.2 mm in 0.8..3 mm "Shell wall"
+  param rib_deep = 3.6 mm in 1.2..8 mm "Rib depth"
+  param rib_w = 1.2 mm in 0.8..3 mm "Rib width"
+  // The swept tail of the comet head.
+  form = import("head_form.part")
+  // Slim ribs in a diagonal net inside the skin. They run at 45 degrees, so they print without supports.
+  let net = formula(way, is: 31 mm * zigzag(12 * atan2(z - 712 mm, x) / 360 deg + way * y / 48 mm, 1) - rib_w / 2)
+  let ribs = formula(is: max(inside - rib_deep, min(net(1), net(-1)), 648 mm - z))
+  let rim = formula(is: max(inside - 4 mm, y + 57.6 mm))
+  // Three box sockets take the snap pegs that join face and back.
+  let peg_top = formula(is: max(abs(x) - 6.8 mm, 788 mm - z, abs(y + 60 mm) - 17 mm))
+  let peg_side = formula(is: max(abs(z - 712 mm) - 6.8 mm, 77.6 mm - abs(x), abs(y + 60 mm) - 17 mm))
+  // Everything else inside is hollow.
+  hollow = cut(where: [inside > wall, ribs() > 0 mm, rim() > 0 mm, peg_top() > 0 mm, peg_side() > 0 mm], detail: 0.6 mm)
+  neck_opening = cut(below: xy(641 mm))
+  seam = cut(above: xz(60 mm))
+  // Room for the back of the head servo's frame.
+  sketch servo_room_plan on xy(648 mm) { room = rect(52 mm, 50 mm, center: [0, -5 mm], corner: 6 mm) }
+  servo_room = cut(servo_room_plan, depth: 20 mm)
+  // A window under the back of the head, hidden by the head guard. The jaw tube loops up through it.
+  sketch loop_plan on xy(663 mm) { loop_room = rect(76 mm, 58 mm, center: [0, 27 mm], corner: 10 mm) }
+  loop_window = cut(loop_plan, depth: 40 mm)
+  // The pegs' slots, with a window on each side for the click.
+  sketch slots_plan on xz(60 mm) {
+    top_slot = rect(10.5 mm, 3.4 mm, center: [0, 791.4 mm])
+    left_slot = rect(3.4 mm, 10.5 mm, center: [-81 mm, 712 mm])
+    right_slot = rect(3.4 mm, 10.5 mm, center: [81 mm, 712 mm])
+  }
+  slots = cut(slots_plan, depth: 14.8 mm)
+  sketch clicks_plan on xz(50.6 mm) {
+    top_click = rect(11.9 mm, 3.4 mm, center: [0, 791.4 mm])
+    left_click = rect(3.4 mm, 11.9 mm, center: [-81 mm, 712 mm])
+    right_click = rect(3.4 mm, 11.9 mm, center: [81 mm, 712 mm])
+  }
+  clicks = cut(clicks_plan, depth: 3 mm)
+  frame head_axis = place(origin: [0, -23.605 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // Printed standing on the seam, tail up.
+  frame print_bed = place(origin: [0, -60 mm, 712 mm], z: [0, -1, 0], x: [1, 0, 0])
+}

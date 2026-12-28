@@ -1,0 +1,11 @@
+partdown 3
+part "Head frame and paddle" {
+  material "PETG"
+  color "#d5d8de"
+  bought
+  designation "Already printed or bought"
+  // The rig as it is in the project's own CAD.
+  body = import("rig_head.stl")
+  frame head_axis = place(origin: [0, -23.605 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame hinge = place(origin: [0, -57.605 mm, 636.819 mm], z: [1, 0, 0], x: [0, 1, 0])
+}

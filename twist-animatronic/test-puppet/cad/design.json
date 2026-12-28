@@ -1,0 +1,25 @@
+{
+ "v": 1,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-28T13:20:00Z"
+ },
+ "title": "Twist test puppet and counterweight",
+ "units": "metric",
+ "couldInjure": true,
+ "risks": [],
+ "suggest": [
+  {
+   "title": "Build it",
+   "about": "Print order, then snap him together"
+  },
+  {
+   "title": "Simulate wobble",
+   "about": "How far he sways after a quick lean"
+  },
+  {
+   "title": "Find balance",
+   "about": "How much weight goes in the cup"
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+partdown 3
+part "Left arm extend servo" {
+  material "ABS"
+  color "#3a3d45"
+  bought
+  designation "Already printed or bought"
+  // Turns the pinion.
+  body = import("rig_left_reach_servo.stl")
+  frame reach = place(origin: [89.05 mm, -32.75 mm, 300.4 mm], z: [1, 0, 0], x: [0, 1, 0])
+}

@@ -1,0 +1,13 @@
+partdown 3
+part "Glow ball" {
+  material "PETG"
+  color "#7fe9ff"
+  made by print(walls: 3, infill: 15)
+  // rough: outside form only, to choose the look. Clips, ribs and splits for printing come next.
+  // Clear or white, with the light inside.
+  sketch side on xz { o = path([0, -52 mm], arc([25.5 mm, -26.5 mm], center: [0, -26.5 mm], way: ccw), arc([24.52 mm, -19.5 mm], through: [25.255 mm, -22.97 mm]), line([0, -19.5 mm]), line([0, -52 mm])) }
+  ball_form = revolve(side, axis: y)
+  sketch in_side on xz { o = path([0, -50.4 mm], arc([23.9 mm, -26.5 mm], center: [0, -26.5 mm], way: ccw), line([23.2 mm, -18 mm]), line([0, -18 mm]), line([0, -50.4 mm])) }
+  room = cut(in_side, axis: y)
+  frame hub = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

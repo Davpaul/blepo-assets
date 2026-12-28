@@ -1,0 +1,10 @@
+partdown 3
+part "Fixed plywood plate" {
+  material "Plywood" (density: 600 kg/m3)
+  color "#d2ab72"
+  bought
+  designation "Already printed or bought"
+  // The rig as it is in the project's own CAD.
+  body = import("rig_boards.stl")
+  frame yaw = place(origin: [0, 0, 60 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

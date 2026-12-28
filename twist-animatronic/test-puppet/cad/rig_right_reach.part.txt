@@ -1,0 +1,12 @@
+partdown 3
+part "Right arm slide stage" {
+  material "PETG"
+  color "#d5d8de"
+  bought
+  designation "Already printed or bought"
+  // Tips the rod forward and back.
+  body = import("rig_right_reach.stl")
+  frame reach = place(origin: [-210.95 mm, -32.75 mm, 300.4 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame slide = place(origin: [-196.95 mm, -135.75 mm, 300.4 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame gear = place(origin: [-196.95 mm, -135.75 mm, 300.4 mm], z: [0, -1, 0], x: [1, 0, 0])
+}

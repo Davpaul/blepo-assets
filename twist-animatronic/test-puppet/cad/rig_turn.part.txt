@@ -1,0 +1,14 @@
+partdown 3
+part "Turning parts" {
+  material "PETG"
+  color "#d5d8de"
+  bought
+  designation "Already printed or bought"
+  // The rig as it is in the project's own CAD.
+  body = import("rig_turn.stl")
+  frame yaw = place(origin: [0, 0, 60 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame roll = place(origin: [0, 160 mm, 308 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame nod_drum = place(origin: [66.45 mm, 164 mm, 148.25 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame tilt_drum = place(origin: [-86.95 mm, 164 mm, 148.25 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame mouth_drum = place(origin: [-10.25 mm, 240.7 mm, 148.25 mm], z: [0, 1, 0], x: [1, 0, 0])
+}

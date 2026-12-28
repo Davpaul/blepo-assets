@@ -1,0 +1,12 @@
+partdown 3
+part "Pinion" {
+  material "PETG"
+  color "#f2f0ea"
+  made by print(walls: 4, infill: 100)
+  // One gear between the two crowns drives them opposite ways.
+  param teeth: count = 10 in 8..14 "Teeth"
+  param shaft_d = 3 mm in 2..5 mm "Motor shaft"
+  sketch plan on xy { g = gear(teeth, module: 1.5 mm, backlash: 0.3 mm, turn: 18 deg) - (circle(d: shaft_d + 0.15 mm) - rect(4 mm, 2 mm, center: [0, 2.05 mm])) }
+  gear_body = extrude(plan, 6 mm)
+  frame axle = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
