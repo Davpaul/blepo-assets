@@ -52,7 +52,7 @@ Get all of this before stage 2.
 | Red | +5 V | Take 3, twisted together, through the fuse into the + Wago |
 | Black | Ground | 3 into the - Wago, one to the switch, one to the USB lead |
 | Green | Power on | To the switch. Joined to black = supply on |
-| Purple | +5 V standby, always on (about 2 A) | To the USB lead's red, for the ESP32 |
+| Purple | +5 V standby, always on (about 2 A) | To the USB lead's red, for the ESP32. In the box: STANDBY plug, purple > brown > red (middle pin). **Never plug it in without its collar: flipped, it shorts standby to ground.** See EBOX_BRIEF.md |
 | Orange, yellow, blue, grey, white | 3.3 V, 12 V, signals | Not used. Cut each a different length and tape each on its own |
 
 - Cut the big 24-pin plug off about 10 cm from its end, or use an "ATX 24 pin breakout board" (about £5, guess) if you'd rather not cut.

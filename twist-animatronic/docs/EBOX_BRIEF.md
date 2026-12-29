@@ -126,3 +126,21 @@ The 30 kg lean servo has the same lead as the MG996R: flat 3-wire ribbon, each w
 - PSU side: green and purple soldered to a 2-way Dupont plug (from the POWER SW front-panel lead). Purple goes to its brown wire. A printed collar glued over it has a tab on the purple side.
 - Box side: the male end of a cut servo extension sits in the front-wall window, with its brown pin snipped off. Extension red (middle) goes to USB-C VBUS; extension orange goes to the switch; extension brown is cut and taped.
 - The window has a notch for the collar's tab, so the plug only fits one way.
+
+## STANDBY plug (keyed, 29 Dec)
+
+> ### ⛔ DANGER: PURPLE > BROWN > RED (MIDDLE PIN)
+> **Never plug the standby plug in without its collar.** Flipped, purple lands on the switch line and shorts the PSU standby to ground. The PSU can be damaged and the wires can get hot.
+> **Test with the switch OFF:** plug in, meter VBUS to GND on the USB-C breakout. 4.9 to 5.2 V is right. 0 V means the 2-way is backwards in its collar: unplug at once.
+
+![Standby plug, pulled out](ebox_standby_plug.png)
+
+| Side | What | Wiring |
+|---|---|---|
+| PSU | 2-way Dupont (POWER SW lead) in a printed purple collar | Purple on the BROWN wire, under the collar's tab. Green on the other |
+| Box | Male end of a servo extension, brown pin snipped | Red (middle) to USB-C VBUS. Orange to the switch. Brown cut and taped |
+
+- The collar only enters the shroud tab up, at the purple dot under STANDBY. Flipped, the tab hits the shroud floor (checked in the model: 0.95 mm clash).
+- The wall lip only lets the 2-way's bare front through over red and orange, and stops the male housing being pulled out. A low back stop stops it being pushed in.
+- The collar prints on its front face with no supports. Superglue holds the Dupont in it.
+- Guesses: male housing 8 x 3 x 13 mm, 2-way Dupont 5.1 x 2.5 x 14 mm. Clearances 0.15 mm round the Dupont, 0.25 mm in the shroud.
