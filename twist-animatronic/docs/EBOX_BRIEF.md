@@ -98,3 +98,11 @@ So 3V3 is at the antenna end of row A. 21, 22 and GND are near the antenna end o
 - `docs/WIRING.md`: power plan.
 - `esp32/config.json`: channel map.
 - `cad/electronics.py`: old board models. These still show a screw-terminal ESP32 breakout, which the user doesn't have.
+
+## Changes after the first brief (29 Dec)
+
+- **The PSU unplugs.** Two short Molex tails in the box, cut from old fan leads (the end that plugs into the PSU). The PSU's own Molex leads plug into them. Each tail: red to the join Wago, one black to GND, yellow (12 V) cut off and taped, the other black taped. If the fan lead wire is thin, use three tails.
+- Green and purple are cut out of the 24-pin and come in on one small 2-pin plug. Green goes to the switch, purple to the USB socket. Their blacks come from GND in the box.
+- **Four Wagos (5-way):** join, +5 V, and two GND linked by a short black wire.
+- **I2C wires** may be home-made from PC front-panel leads: female 2.54 mm plugs (single or 2-way, about 2.6 x 5.2 x 14 mm) at both ends, with a heat-shrunk join mid-wire (about 4 mm bump). They need finger room at both ends and a channel wide enough.
+- Servo board's 6 sideways pins: GND to ESP32 GND, SCL to 22, SDA to 21, VCC to 3V3. **OE and V+ stay empty.** Label these on the box at both ends.
