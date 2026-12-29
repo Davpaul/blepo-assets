@@ -114,3 +114,7 @@ So 3V3 is at the antenna end of row A. 21, 22 and GND are near the antenna end o
 - USB-C breakout (about 24 x 14 mm) instead of a USB-A board, glued in a fence. A short C-to-C cable loops out to the ESP32.
 - Servo channel labels raised on the outside of the back wall as well as on the lid.
 - GND 2 Wago moved behind the sockets. Saved as version 1798517192-c0fd in 3D Builds.
+
+## Servo leads (measured from a photo, 29 Dec)
+
+The 30 kg lean servo has the same lead as the MG996R: flat 3-wire ribbon, each wire about 1.0 to 1.1 mm (26 AWG style), so the ribbon is about 3.2 x 1.1 mm. The plug is a standard 3-pin 2.54 mm housing, about 7.7 mm wide, used for scale. The model's 3.6 x 1.2 mm allows a little extra.
