@@ -31,6 +31,12 @@ Written from the user's earlier chats. Update it when something changes. Anythin
 - Servo stack planned originally: 11 MG996R 180 degree and 2 DS3218 for the body lean. A stepper version was discussed but not drawn. If drawn, keep the two DS3218 on the lean.
 - Power: the salvaged supply is a Canon printer module, 24 V 0.75 A: no good for the servos. Decided 29 Dec: 5 V from an old PC (ATX) supply the user will salvage. Red through a 10 A fuse into two 5-way Wagos (or choc block), which feed the servo board and the two lean servos directly (their red and brown cut into the Wagos, orange still on the board). Switch on the green wire. Purple standby feeds the ESP32's USB-C. The user's PCA9685 is a clone with reverse-polarity protection, its 1000 uF 10 V capacitor fitted, pins soldered, V+ 6 V max. They also own a 20 A buck converter (two adjusters, likely CV and CC), and a spare Xbox Series X (I said sell it rather than strip it if it works). The ALITOVE and Velainwom bricks are unavailable on Amazon now.
 
+## Electronics box
+
+- Being designed in 3D Builds (Claude Build): https://claude.ai/artifact/TXVJYih5Xzv1eemPpQ9uW3. The spec is `docs/EBOX_BRIEF.md`. `cad/ebox.py` is the rejected first draft.
+- The user's ESP32 is a bare NodeMCU-32S style board (pins down, USB-C, no mounting holes, about 48.5 x 25.5 mm), not a screw-terminal breakout. `cad/electronics.py` and the manual's wiring pages still show the breakout: update them once the box is agreed.
+- Power plugs in: two Molex tails (yellow terminal pulled out), a small plug for green and purple, four 5-way Wagos.
+
 ## How the user likes answers
 
 - Short and plain. Tables for lists. Say what was and wasn't verified. Mark guesses as guesses.
