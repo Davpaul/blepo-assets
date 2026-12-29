@@ -35,7 +35,7 @@ Written from the user's earlier chats. Update it when something changes. Anythin
 
 - Being designed in 3D Builds (Claude Build): https://claude.ai/artifact/TXVJYih5Xzv1eemPpQ9uW3. The spec is `docs/EBOX_BRIEF.md`. `cad/ebox.py` is the rejected first draft.
 - The user's ESP32 is a bare NodeMCU-32S style board (pins down, USB-C, no mounting holes, about 48.5 x 25.5 mm), not a screw-terminal breakout. `cad/electronics.py` and the manual's wiring pages still show the breakout: update them once the box is agreed.
-- Power plugs in: two Molex tails (yellow terminal pulled out), a small plug for green and purple, four 5-way Wagos.
+- Power plugs in: two Molex tails (yellow terminal pulled out), a keyed STANDBY plug for green and purple (servo-extension male end, brown pin snipped, printed collar on the PSU 2-way; purple > brown > red middle pin), four 5-way Wagos.
 
 ## How the user likes answers
 
