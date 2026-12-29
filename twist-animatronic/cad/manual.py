@@ -69,7 +69,7 @@ def code_of(n):
             return c
     return None
 ELEC = ['esp32_board', 'esp32_terminals', 'esp32_devkit', 'esp32_module', 'pca_board', 'pca_headers', 'pca_pins', 'pca_terminal',
-        'pca_cap', 'power_jack', 'power_switch', 'power_switch_rocker']
+        'pca_cap', 'wago_pos', 'wago_pos_levers', 'wago_neg', 'wago_neg_levers', 'power_fuse', 'power_fuse_blade', 'power_switch', 'power_switch_rocker']
 
 STEPS = [
     # (stage, title, new items, fasteners, note, options)
@@ -78,14 +78,14 @@ STEPS = [
      'Press both nuts in first. Drill the plate from the template (docs/boards). The foot centres on the 8.5 mm pivot hole.',
      {'view': 'below', 'frame': ['tripod_foot']}),
     ('1  BASE', 'Electronics onto the plate', ELEC,
-     [F('wood', '3 x 20', 4, 'ESP32, spacers'), F('wood', '2.5 x 20', 4, 'servo board'), F('wood', '3 x 12', 4, 'jack + switch')],
+     [F('wood', '3 x 20', 4, 'ESP32, spacers'), F('wood', '2.5 x 20', 4, 'servo board'), F('wood', '3 x 12', 2, 'switch')],
      'Both boards sit on 7 mm spacers, front left: the template marks the spot. Servo board pins toward the back, '
-     'ESP32 USB socket toward the left edge. Jack and switch screw down beside them.',
+     'ESP32 USB socket toward the left edge. Switch and fuse beside them, Wagos loose (or a dab of hot glue).',
      {'view': 'top', 'before': ['overview', 'board'], 'after': ['signal']}),
     ('1  BASE', 'Power in and first switch-on', [], [],
-     'Follow page W6. Meter check before any servo goes on. Then flash the firmware and open the panel on your phone.',
-     {'view': 'top', 'frame': ['power_jack', 'pca_board'], 'mark': ['power_jack', 'power_switch', 'power_switch_rocker', 'pca_board', 'pca_terminal'],
-      'after': ['power', 'plug']}),
+     'Follow pages W4 and W5. Meter check before any servo goes on. Then flash the firmware and open the panel on your phone.',
+     {'view': 'top', 'frame': ['wago_pos', 'pca_board'], 'mark': ['wago_pos', 'wago_neg', 'power_fuse', 'power_switch', 'power_switch_rocker', 'pca_board', 'pca_terminal'],
+      'after': ['psu', 'power', 'big', 'plug']}),
     ('1  BASE', 'Twist servo on the fixed plate', ['twist_servo_mount', 'servo_yaw'],
      [EARS, F('wood', '3.5 x 12', 4, 'mid-slot')],
      'Shaft up, near the front right. Screws in the middle of the slots so it can slide to tension the belt.', W('servo_yaw')),
@@ -496,19 +496,19 @@ def page_hardware():
 
 
 WIRING_KIT = [  # (item, qty, what for)
-    ('Power brick, 5 V or 6 V, 10 A, 5.5 x 2.1 barrel plug', '1', 'Sealed, plugs into the wall. Not a printer or laptop supply'),
-    ('Inline blade fuse holder + 10 A fuse', '1', 'Cut into the brick lead, near the brick'),
-    ('DC jack to screw terminal adapter, 5.5 x 2.1', '1', 'Female. The brick plugs into it'),
-    ('Rocker switch, 10 A', '1', 'Servo power. On after the ESP32 boots'),
-    ('16 AWG silicone wire, red + black', '1 m', 'Jack to switch to the servo board'),
-    ('PCA9685 16-channel servo board', '1', 'Every servo plugs into this. Comes with pins on, or loose to solder'),
+    ('Old PC power supply (ATX), +5 V 15 A or more', '1', 'Salvaged from an old desktop. Sits on the floor. Never open its metal box'),
+    ('Wago 221-415 lever connectors (or 15 A choc block)', '2', 'Power splitters, + and -'),
+    ('Inline blade fuse holder + 10 A fuse', '1', 'In the red +5 V bundle, at the plate'),
+    ('Small switch (any rocker or toggle)', '1', 'Servo power on and off. It only switches the thin green wire'),
+    ('Old USB cable to fit your ESP32 (or a USB breakout)', '1', 'Powers the ESP32 from the supply\'s purple standby wire'),
+    ('PCA9685 16-channel servo board', '1', 'Every servo plugs into this. Yours has pins and capacitor on'),
     ('Spacers about 7 mm', '8', 'Under both boards. Nylon, or 2 nuts each'),
-    ('1000 uF 16 V capacitor', '1', 'Only if the servo board has an empty spot for one'),
     ('ESP32 screw-terminal breakout (38 pin)', '1', 'Holds the ESP32, screws to the plate'),
     ('4 female-to-bare jumper wires, or 22 AWG', '4', 'Servo board to the ESP32: VCC, GND, SDA, SCL'),
+    ('16 AWG wire, red + black', '1 m', 'Only if the supply\'s wires don\'t reach the plate'),
     ('Servo extension lead, 50 cm', '10', 'Pull units 3, arms 6, head 1'),
     ('Servo extension lead, 100 cm', '3', 'Lean 2, head 1'),
-    ('USB cable + phone charger', '1', 'Powers the ESP32'),
+    ('Electrical tape or heat-shrink', '1', 'Every unused supply wire, and the lean lead stubs'),
     ('Zip ties + spiral wrap', '1 pack', 'Every 10 cm along pipes'),
 ]
 
@@ -639,7 +639,7 @@ def main():
     total = len(STEPS)
     import manual_wiring as MW
     extra = {'overview': lambda: MW.page_overview(sc), 'board': MW.page_board, 'signal': MW.page_signal,
-             'power': MW.page_power, 'plug': MW.page_plug}
+             'psu': MW.page_psu, 'power': MW.page_power, 'big': MW.page_big, 'plug': MW.page_plug}
     for i, (stage, title, new, fast, note, opt) in enumerate(STEPS, 1):
         shown_old = [n for n in done]
         pages += [extra[k]() for k in opt.get('before', [])]

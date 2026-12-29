@@ -47,13 +47,13 @@ You wire as you build. Get everything in the wiring kit list in [WIRING.md](WIRI
 
 The picture manual has this drawn out: pages W1 to W5.
 
-1. **Servo board** (PCA9685, manual page W2): if its pins came loose, solder them on. Fit the 1000 µF capacitor if there's an empty spot for it.
+1. **Servo board** (PCA9685, manual page W2): if its pins came loose, solder them on. Yours has its capacitor on already.
 2. Push the ESP32 into its screw-terminal breakout, USB socket toward the left edge of the plate.
-3. Screw both boards to the fixed plate, front left (the template shows the spot), on 7 mm spacers: 3 x 20 screws for the breakout, 2.5 x 20 for the servo board. Servo pins toward the back. DC jack and switch beside them with 3 x 12.
+3. Screw both boards to the fixed plate, front left (the template shows the spot), on 7 mm spacers: 3 x 20 screws for the breakout, 2.5 x 20 for the servo board. Servo pins toward the back. Switch beside them with 3 x 12, fuse and Wagos next to it.
 4. **Four wires** (page W3): servo board VCC to ESP32 3V3, GND to GND, SDA to GPIO 21, SCL to GPIO 22.
-5. **Power in** (page W4): the fuse goes in the brick's lead near the brick. Jack + through the switch to the servo board's V+ screw, jack - to its GND screw. Use 16 AWG.
-6. Before plugging in any servo, switch on and check 5 to 6 V across + and - with a multimeter.
-7. Flash the firmware and copy the files on ([esp32/README.md](../esp32/README.md)). Power the ESP32 from USB. Open the panel with the servo switch off, then switch the servos on.
+5. **PC supply** (pages W4 and W5): cut the 24-pin plug off. 3 red through the fuse into the + Wago, 3 black into the - Wago. Wagos to the servo board's V+ and GND screws. Green and a black to the switch. Purple and a black to a USB lead for the ESP32. Tape every unused wire on its own.
+6. Before plugging in any servo, switch on and check 4.9 to 5.2 V across the Wagos with a multimeter, red probe on +.
+7. Flash the firmware and copy the files on ([esp32/README.md](../esp32/README.md)). Unplug the standby USB lead and use the laptop's cable to flash, then swap back. Open the panel with the servo switch off, then switch the servos on.
 
 From here on, **every servo goes the same way**: plug its lead (and any extension) into its channel on the servo board, servo power on, press **Home**, then fit the horn. Brown wire to GND. Each stage below says which channel and what lead.
 
@@ -92,9 +92,9 @@ Cut the 25 mm PVC electrical conduit with a hacksaw. Square the ends with a file
 ## Stage 5: Body lean
 
 1. Screw a `bracket_L` (L2) to the pole cap with four 3.5 x 16. Fit the side-lean servo, shaft pointing forward.
-   **Wire it:** side lean into channel 2, with a 100 cm extension. Run it down the pole, a loose loop at the pivot, then across the plate.
+   **Wire it:** side lean into channel 2, with a 100 cm extension. Run it down the pole, a loose loop at the pivot, then across the plate. Cut the extension's red and brown 10 cm from the plug into the Wagos (manual page W6).
 2. Build the joint with a `roll_yoke` (L3) over it. Fit the 30 kg servo in the cage on top of the roll yoke for forward lean. The 25 kg is the side-lean one.
-   **Wire it:** forward lean into channel 1, with a 100 cm extension, the same way down the pole. Leave a loose loop where the lean bends.
+   **Wire it:** forward lean into channel 1, with a 100 cm extension, the same way down the pole. Leave a loose loop where the lean bends. Red and brown into the Wagos, the same as the side lean.
 3. Press four M4 nuts into the pockets under the top plate of the `pitch_yoke` (L4), then build that joint over the 30 kg servo.
 4. Bolt the `carriage` (L5) on top with four M4 x 12. The angled clamp points forward and up.
 

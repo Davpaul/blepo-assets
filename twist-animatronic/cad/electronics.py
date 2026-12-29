@@ -1,5 +1,7 @@
 """Electronics on the fixed plate, drawn well enough to recognise: the ESP32 on its screw-terminal breakout,
 a PCA9685 16-channel servo board (Adafruit-size, 62.5 x 25.4 mm) and the power-in parts.
+Power comes from an old PC (ATX) supply on the floor: its 5 V wires arrive at the front edge, through a fuse,
+into two Wago splitters. The switch works the supply's green power-on wire. Its purple standby wire feeds the ESP32's USB.
 
 All positions are in the rig's axes: +y is the front (Twist faces +y), the plate's top face is at z0.
 """
@@ -69,6 +71,19 @@ def ctrl_xy(name, end=+1):
 
 
 TERM_C = (PCA_C[0], PCA_C[1] + PCA_H / 2 - 4.5)          # power screw terminal, middle of the front edge
+# Two 5-way lever connectors (Wago 221-415): + and -. Each feeds the servo board and the two lean servos directly,
+# so the big servos' current never goes through the board. One spare each.
+WAGO_POS, WAGO_NEG = (-96.0, 48.0), (-96.0, 12.0)
+WAGO_L, WAGO_W, WAGO_T = 29.6, 18.6, 8.4
+ENTRY = (-97.0, 110.0)                                     # PC supply leads come over the front edge here
+FUSE_C = (-80.0, 96.0)
+SWITCH_C = (-97.0, 76.0)
+GREYC, ORANGE_L = (0.86, 0.86, 0.88), (0.95, 0.50, 0.10)
+
+
+def wago_slot(c, k):
+    """Where wire k (0 at the left) enters a Wago, on its back (-y) face."""
+    return c[0] - WAGO_L / 2 + 3.0 + k * 5.9, c[1] - WAGO_W / 2
 
 
 def parts(z0):
@@ -121,11 +136,18 @@ def parts(z0):
     out.append(('pca_pins', pins, GOLD))
     out.append(('pca_terminal', box(TERM_C[0], TERM_C[1], zb, 10, 7.5, 10), BLUE_T))
     out.append(('pca_cap', cyl(TERM_C[0] + 12, TERM_C[1] - 1, zb, 4, 12), CAP))
-    # ---- power in: DC jack adapter at the front edge, switch beside the boards
-    jack = box(-97, 100, z0, 14, 18, 11).fuse(cq.Workplane('XZ').circle(5).extrude(-12).translate((-97, 109, z0 + 5.5)).val())
-    out.append(('power_jack', jack, BLACK))
-    out.append(('power_switch', box(-97, 72, z0, 15, 22, 13), BLACK))
-    out.append(('power_switch_rocker', box(-97, 72, z0 + 13, 9, 12, 3), RED))
+    # ---- power splitters, fuse and the power-on switch
+    for nm, c in (('wago_pos', WAGO_POS), ('wago_neg', WAGO_NEG)):
+        out.append((nm, box(c[0], c[1], z0, WAGO_L, WAGO_W, WAGO_T), GREYC))
+        lev = None
+        for k in range(5):
+            q = box(c[0] - WAGO_L / 2 + 3.0 + k * 5.9, c[1] + 2, z0 + WAGO_T, 4.6, 11, 2.5)
+            lev = q if lev is None else lev.fuse(q)
+        out.append((nm + '_levers', lev, ORANGE_L))
+    out.append(('power_fuse', box(FUSE_C[0], FUSE_C[1], z0, 12, 24, 9), BLACK))
+    out.append(('power_fuse_blade', box(FUSE_C[0], FUSE_C[1], z0 + 9, 5, 9, 4), (0.95, 0.80, 0.15)))
+    out.append(('power_switch', box(SWITCH_C[0], SWITCH_C[1], z0, 15, 22, 13), BLACK))
+    out.append(('power_switch_rocker', box(SWITCH_C[0], SWITCH_C[1], z0 + 13, 9, 12, 3), RED))
     return out
 
 
@@ -134,10 +156,25 @@ def wire_routes(z0):
     zp = z0 + STANDOFF + PCB_T
     out = []
     tx, ty = TERM_C
-    # power: jack -> switch -> V+ (red); jack -> GND (black). The fuse is on the brick's lead, off the plate.
-    out.append(('red', [(-94, 91, z0 + 4), (-94, 83, z0 + 4)], RED))
-    out.append(('red', [(-94, 61, z0 + 4), (-94, 50, z0 + 4), (tx - 2.5, 50, zp + 9), (tx - 2.5, ty + 4.5, zp + 7)], RED))
-    out.append(('black', [(-101, 91, z0 + 3), (-104, 62, z0 + 3), (-104, 47, z0 + 3), (tx + 2.5, 47, zp + 9), (tx + 2.5, ty + 4.5, zp + 7)], BLACK))
+    # power: PC supply 5 V (red bundle) -> fuse -> + Wago -> servo board V+; black bundle -> - Wago -> GND.
+    zw = z0 + 4
+    ex, ey = ENTRY
+    p0, p1, p2, p3 = (wago_slot(WAGO_POS, k) for k in range(4))
+    n0, n1, n2, n3 = (wago_slot(WAGO_NEG, k) for k in range(4))
+    out.append(('red', [(ex + 2, ey + 6, z0 - 20), (ex + 2, ey, zw), (FUSE_C[0], FUSE_C[1] + 14, zw), (FUSE_C[0], FUSE_C[1] + 12, zw)], RED))
+    out.append(('red', [(FUSE_C[0], FUSE_C[1] - 12, zw), (FUSE_C[0], 58, zw), (-74, 58, zw), (-74, p0[1] - 4, zw), (p0[0], p0[1] - 4, zw), (p0[0], p0[1], zw)], RED))
+    out.append(('black', [(ex - 2, ey + 6, z0 - 20), (ex - 2, ey, z0 + 3), (-70, 104, z0 + 3), (-70, n0[1] - 4, zw), (n0[0], n0[1] - 4, zw), (n0[0], n0[1], zw)], BLACK))
+    out.append(('red', [(p1[0], p1[1], zw), (p1[0], p1[1] - 3, zw + 3), (tx - 2.5, ty + 9, zp + 9), (tx - 2.5, ty + 4.5, zp + 7)], RED))
+    out.append(('black', [(n1[0], n1[1], zw), (n1[0] - 6, n1[1] - 3, zw + 5), (tx + 2.5, n1[1] - 3, zp + 10), (tx + 2.5, ty + 4.5, zp + 7)], BLACK))
+    for (q, c) in ((p2, RED), (p3, RED), (n2, BLACK), (n3, BLACK)):     # to the two lean servos (red + brown)
+        out.append(('lean', [(q[0], q[1], zw), (q[0], q[1] - 6, zw + 2), (q[0] + 14, q[1] - 14, zw + 6)], c))
+    # power-on switch on the green wire (and a black), thin
+    sx, sy = SWITCH_C
+    out.append(('green', [(ex - 5, ey + 6, z0 - 20), (ex - 5, ey, z0 + 3), (sx + 3, ey - 1, z0 + 3), (sx + 3, sy + 11, z0 + 6)], (0.1, 0.65, 0.2)))
+    out.append(('black', [(ex - 7, ey + 6, z0 - 20), (ex - 7, ey, z0 + 2), (sx - 3, ey - 1, z0 + 2), (sx - 3, sy + 11, z0 + 6)], BLACK))
+    # standby 5 V (purple) -> USB lead -> the ESP32's USB socket at the left edge
+    ux, uy = ESP_C[0] - 28.5, ESP_C[1]
+    out.append(('usb', [(ex - 10, ey + 6, z0 - 20), (ex - 10, ey + 2, z0 + 3), (-190, ey + 2, z0 + 3), (-190, uy, zp + 4), (ux - 4, uy, zp + 4)], (0.55, 0.55, 0.58)))
     # four wires: control header at the right-hand end -> ESP32 terminals
     for pin, side, term, col in I2C_WIRES:
         x, y = ctrl_xy(pin, +1)

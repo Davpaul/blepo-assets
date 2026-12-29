@@ -25,7 +25,7 @@ If a kit's photo doesn't list the lengths in the table below, don't buy it. Chec
 | [ ] | 3.5 x 12 wood screw | 28 | 33 | Twist servo mount, lazy susan, big pulley, bearing, pull units |
 | [ ] | 3 x 20 wood screw | 4 | 5 | ESP32 breakout, through 7 mm spacers |
 | [ ] | 2.5 x 20 wood screw | 4 | 5 | PCA9685 servo board, through 7 mm spacers |
-| [ ] | 3 x 12 wood screw | 4 | 5 | DC jack adapter and power switch |
+| [ ] | 3 x 12 wood screw | 2 | 3 | Servo power switch |
 | [ ] | 3.5 x 16 wood screw | 20 | 24 | Tripod foot, three post feet, bracket on the pole cap |
 | [ ] | M3 x 6 socket cap | 12 | 15 | Arm brackets, neck top |
 | [ ] | M3 x 8 socket cap | 11 | 13 | Arm tilt yokes, line clamps on the drums |

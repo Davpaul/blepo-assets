@@ -185,7 +185,8 @@ def page_overview(sc):
     p.paste(im, (70, 250))
     lab = [('ESP32 (the brain)', 'esp32_module', (1010, 330)), ('Breakout board:\nscrew terminals', 'esp32_terminals', (1010, 780)),
            ('PCA9685 servo board:\n16 channels', 'pca_pins', (230, 1250)), ('Power terminal', 'pca_terminal', (170, 520)),
-           ('Servo power\nswitch', 'power_switch', (1060, 1090)), ('Power in\n(from the brick)', 'power_jack', (1010, 580))]
+           ('Servo power switch\n(green wire)', 'power_switch', (1060, 1090)), ('Fuse 10 A', 'power_fuse', (1050, 560)),
+           ('Wagos: power\nsplitters', 'wago_neg', (700, 1290))]
     for t, n, (lx, ly) in lab:
         x, y = px(sc.centre([n]))
         x, y = x + 70, y + 250
@@ -195,8 +196,9 @@ def page_overview(sc):
         d.rounded_rectangle([bb[0] - 12, bb[1] - 8, bb[2] + 12, bb[3] + 8], 10, fill=(255, 255, 255), outline=ORANGE, width=3)
         d.multiline_text((lx, ly), t, font=font(26), fill=INK, anchor='mm', align='center')
     note_box(d, 70, 1390, PW - 70, 'HOW IT WORKS', [
-        'The power brick feeds the servo board through its screw terminal. Every servo plugs into the servo board.',
-        'The ESP32 tells the servo board where each servo should go, down 4 thin wires. The ESP32 runs off USB.'])
+        'An old PC power supply on the floor gives 5 V. Through the fuse into the Wagos, which feed the servo board and the two lean servos.',
+        'Every servo plugs into the servo board. The ESP32 tells it where each servo should go, down 4 thin wires.',
+        'The ESP32 runs off USB, from the supply\'s always-on purple wire. The switch turns the servo power on.'])
     return p
 
 
@@ -215,7 +217,7 @@ def page_board():
     d.text((90 + 560, y + 55 + 6 * 40), '7, 11, 15: spare', font=font(24, False), fill=GRAYTXT)
     numbered(d, 70, 1360, [
         'Pins loose in the bag? Solder the four blocks of servo pins and the blue screw terminal on first. It\'s the only soldering.',
-        'Empty round spot next to the screw terminal? Solder the 1000 uF capacitor there, stripe to the GND side. Already fitted? Skip it.',
+        'The big round capacitor (1000 uF 10 V) should already be on. If yours has an empty spot instead, fit one, stripe to GND.',
         'Write the joint names on masking tape along the back edge, under the channel numbers.',
         'Leave the small V+ and OE pins at the ends empty.'], 25)
     return p
@@ -255,57 +257,147 @@ def page_signal():
     return p
 
 
+PSU_WIRES = [  # (colour name, rgb, what it is, what to do)
+    ('red', (215, 35, 35), '+5 V (the servo power)', 'Take 3. Twist together, through the fuse, into the + Wago'),
+    ('black', (25, 25, 25), 'ground', 'Take 3 into the - Wago. One more each for the switch and the USB lead'),
+    ('green', (30, 160, 60), 'power on', 'To the switch, with a black. Switch closed = servos on'),
+    ('purple', (140, 60, 170), '+5 V standby, always on', 'With a black, to the USB lead for the ESP32'),
+    ('orange, yellow, blue, grey, white', (150, 150, 150), '3.3 V, 12 V and signals', 'Not used. Cut each a different length, tape each on its own'),
+]
+
+
+def draw_psu(d, x, y, w=300, h=230, caption=True):
+    d.rectangle([x, y, x + w, y + h], fill=(120, 124, 130), outline=INK, width=3)
+    for k in range(5):
+        d.line([x + 30, y + 40 + k * 32, x + 140, y + 40 + k * 32], fill=(70, 70, 75), width=8)
+    d.ellipse([x + 170, y + 40, x + 280, y + 150], outline=(70, 70, 75), width=6)
+    d.line([x + 225, y + 45, x + 225, y + 145], fill=(70, 70, 75), width=4); d.line([x + 175, y + 95, x + 275, y + 95], fill=(70, 70, 75), width=4)
+    d.rectangle([x + 30, y + 185, x + 80, y + 215], fill=(30, 30, 30)); d.text((x + 55, y + 200), 'I/O', font=font(18), fill=(255, 255, 255), anchor='mm')
+    if caption:
+        d.text((x + w / 2, y + h + 30), 'old PC power supply (ATX)', font=font(26), fill=INK, anchor='mm')
+        d.text((x + w / 2, y + h + 62), 'never open the metal box', font=font(22, False), fill=(200, 40, 40), anchor='mm')
+
+
+def page_psu():
+    p = blank()
+    d = title(p, 'W4', 'The PC power supply', 'Any old desktop one. Check its label: +5 V should say 15 A or more.')
+    draw_psu(d, 90, 280)
+    # the cut 24-pin bundle
+    bx, by = 390, 330
+    for k, (nm, col, what, do) in enumerate(PSU_WIRES):
+        yy = by + k * 34
+        d.line([bx, yy, bx + 190, yy], fill=col, width=10)
+    d.text((bx + 200, by - 40), 'big 24-pin plug cut off', font=font(22, False), fill=GRAYTXT, anchor='lm')
+    y = 680
+    d.text((90, y), 'Wire colour', font=font(26), fill=ORANGE); d.text((420, y), 'What it is', font=font(26), fill=ORANGE); d.text((740, y), 'What to do', font=font(26), fill=ORANGE)
+    yy = y + 50
+    for nm, col, what, do in PSU_WIRES:
+        d.rectangle([90, yy + 4, 120, yy + 30], fill=col)
+        lines_n = wrap(d, nm, font(24), 270); lines_w = wrap(d, what, font(24, False), 300); lines_d = wrap(d, do, font(24, False), 450)
+        for i, t in enumerate(lines_n): d.text((135, yy + i * 32), t, font=font(24), fill=INK)
+        for i, t in enumerate(lines_w): d.text((420, yy + i * 32), t, font=font(24, False), fill=INK)
+        for i, t in enumerate(lines_d): d.text((740, yy + i * 32), t, font=font(24, False), fill=INK)
+        yy += 32 * max(len(lines_n), len(lines_w), len(lines_d)) + 22
+    numbered(d, 70, yy + 30, [
+        'Unplug it and leave it a few minutes. Cut the big 24-pin plug off about 10 cm from its end. Leave the other plugs bundled up.',
+        'Sort the wires by colour as in the table. Check the label on your supply: the colours are standard, but a few odd makes differ.',
+        'Every wire you don\'t use gets its own bit of tape, or heat-shrink. Bare ends must never touch each other.',
+        'Don\'t want to cut? An "ATX 24 pin breakout board" (about £5) plugs on instead and gives you screw terminals.',
+        'Some old supplies won\'t stay on with almost nothing drawing power. The idling servos are usually enough.'], 24)
+    return p
+
+
 def page_power():
     p = blank()
-    d = title(p, 'W4', 'Power in', 'The brick plugs into the wall. Nothing on the plate touches mains.')
-    y = 300
-    d.rounded_rectangle([80, y, 330, y + 150], 18, fill=(40, 40, 42))
-    d.text((205, y + 55), '5 V or 6 V', font=font(30), fill=(255, 255, 255), anchor='mm')
-    d.text((205, y + 100), '10 A brick', font=font(30), fill=(255, 255, 255), anchor='mm')
-    d.line([80, y + 75, 40, y + 75, 40, y + 280], fill=(40, 40, 42), width=8)
-    d.text((48, y + 300), 'to the wall', font=font(22, False), fill=GRAYTXT)
-    d.line([330, y + 75, 420, y + 75], fill=INK, width=10)
-    d.rounded_rectangle([420, y + 50, 560, y + 100], 12, fill=(30, 30, 32))
-    d.rectangle([465, y + 58, 515, y + 92], fill=(240, 200, 40))
-    d.text((490, y + 135), 'fuse 10 A', font=font(25), fill=INK, anchor='mm')
-    d.text((490, y + 165), '(on the lead,', font=font(20, False), fill=GRAYTXT, anchor='mm')
-    d.text((490, y + 190), 'near the brick)', font=font(20, False), fill=GRAYTXT, anchor='mm')
-    d.line([560, y + 75, 690, y + 75], fill=INK, width=10)
-    d.rectangle([690, y + 62, 740, y + 88], fill=(160, 160, 165))
-    d.text((715, y - 20), 'barrel plug', font=font(22), fill=INK, anchor='mm')
-    d.rounded_rectangle([760, y + 20, 900, y + 130], 10, fill=(30, 30, 32))
-    d.ellipse([790, y + 55, 830, y + 95], fill=(90, 90, 95))
-    d.rectangle([860, y + 35, 890, y + 65], fill=(40, 120, 220)); d.text((875, y + 50), '+', font=font(26), fill=(255, 255, 255), anchor='mm')
-    d.rectangle([860, y + 85, 890, y + 115], fill=(40, 120, 220)); d.text((875, y + 100), '-', font=font(26), fill=(255, 255, 255), anchor='mm')
-    d.text((830, y + 160), 'DC jack', font=font(25), fill=INK, anchor='mm')
-    d.text((830, y + 190), 'screw terminals', font=font(20, False), fill=GRAYTXT, anchor='mm')
-    sy = y + 320
-    d.rounded_rectangle([940, sy, 1060, sy + 110], 10, fill=(30, 30, 32)); d.rectangle([965, sy + 20, 1035, sy + 70], fill=(210, 30, 30))
-    d.text((1000, sy + 140), 'switch', font=font(25), fill=INK, anchor='mm')
-    M = pca_map(140, 920, 11)
-    draw_pca(d, M)
+    d = title(p, 'W5', 'Power in', 'From the supply to the plate. Nothing on the plate touches mains.')
+    draw_psu(d, 60, 290, 200, 150, caption=False)
+    d.text((60, 255), 'PC power supply', font=font(24), fill=INK)
+    x0 = 260
+    # red bundle -> fuse -> + wago
+    def wago(x, y, lab):
+        d.rounded_rectangle([x, y, x + 230, y + 90], 8, fill=(220, 220, 225), outline=INK, width=2)
+        for k in range(5):
+            d.rectangle([x + 14 + k * 43, y - 18, x + 46 + k * 43, y + 30], fill=(240, 130, 25), outline=INK)
+        d.text((x + 115, y + 62), lab, font=font(26), fill=INK, anchor='mm')
+        return [(x + 30 + k * 43, y + 90) for k in range(5)]
+    P = wago(560, 300, '+ Wago'); N = wago(560, 560, '- Wago')
+    d.line([x0, 310, 420, 310], fill=P_C, width=10)
+    d.rounded_rectangle([420, 290, 500, 330], 8, fill=(30, 30, 32)); d.rectangle([445, 297, 475, 323], fill=(240, 200, 40))
+    d.text((460, 270), 'fuse 10 A', font=font(22), fill=INK, anchor='mm')
+    d.line([500, 310, 520, 310, 520, 410, P[0][0], 410, P[0][0], P[0][1]], fill=P_C, width=10)
+    d.line([x0, 360, 340, 360, 340, 680, N[0][0], 680, N[0][0], N[0][1]], fill=INK, width=10)
+    d.text((375, 300), '3 red', font=font(20), fill=P_C, anchor='mb')
+    d.text((390, 352), '3 black', font=font(20), fill=INK, anchor='mb')
+    # wagos -> servo board
+    M = pca_map(150, 900, 8)
+    draw_pca(d, M, labels=False)
     vx, vy = M(EL.TERM_C[0] - 2.5, EL.TERM_C[1]); gx, gy = M(EL.TERM_C[0] + 2.5, EL.TERM_C[1])
-    d.line([890, y + 50, 1000, y + 50, 1000, sy], fill=P_C, width=9)
-    d.line([1000, sy + 110, 1000, 860, vx, 860, vx, vy], fill=P_C, width=9)
-    d.line([890, y + 100, 920, y + 100, 920, 840, gx + 40, 840, gx + 40, 880, gx, 880, gx, gy], fill=INK, width=9)
-    d.text((1010, 800), 'red 16 AWG to V+', font=font(22), fill=P_C, anchor='lm')
-    d.text((560, 820), 'black 16 AWG to GND', font=font(22), fill=INK, anchor='lm')
-    d.text((480, 1240), 'servo board', font=font(24), fill=INK, anchor='mm')
-    d.rounded_rectangle([80, 1265, 330, 1340], 12, fill=(235, 235, 235), outline=INK, width=2)
-    d.text((205, 1302), 'phone charger', font=font(26), fill=INK, anchor='mm')
-    d.line([330, 1302, 560, 1302], fill=(90, 90, 90), width=6)
-    d.text((570, 1302), 'USB to the ESP32 (it has its own power)', font=font(25), fill=INK, anchor='lm')
-    numbered(d, 70, 1380, [
-        'Wire it as drawn. Red to V+, black to GND, on the blue screw terminal. The switch goes in the red wire only.',
-        'Switch OFF, plug the brick in, switch ON. Meter on DC volts across the two screws: you want 5 to 6 V. Switch off.',
-        'Plug the USB in, flash the firmware (esp32/README.md), open the panel on your phone.',
-        'From now on: USB first, then the servo switch. Off in the other order.'], 25)
+    d.line([P[1][0], P[1][1], P[1][0], 470, 860, 470, 860, 880, vx, 880, vx, vy], fill=P_C, width=8)
+    d.line([N[1][0], N[1][1], N[1][0], 720, 820, 720, 820, 860, gx, 860, gx, gy], fill=INK, width=8)
+    d.text((880, 850), 'to the board\'s terminal', font=font(22), fill=INK, anchor='lm')
+    for k, (q, c) in enumerate(((P[2], P_C), (P[3], P_C), (N[2], N_C), (N[3], N_C))):
+        d.line([q[0], q[1], q[0], q[1] + 25 + (k % 2) * 10, 1000 + (k % 2) * 30, q[1] + 25 + (k % 2) * 10], fill=c, width=5)
+    d.text((1000, 445), 'to the two lean', font=font(22), fill=INK); d.text((1000, 472), 'servos (page W6)', font=font(22), fill=INK)
+    d.text((1000, 705), 'their brown wires', font=font(22), fill=INK); d.text((1000, 732), '(page W6)', font=font(22), fill=INK)
+    d.text((P[4][0], P[4][1] + 22), 'spare', font=font(18, False), fill=GRAYTXT, anchor='mm')
+    # green -> switch, purple -> usb
+    sy = 1185
+    d.line([x0, 410, 310, 410, 310, sy, 430, sy], fill=(30, 160, 60), width=6)
+    d.line([x0, 420, 300, 420, 300, sy + 30, 430, sy + 30], fill=INK, width=6)
+    d.rounded_rectangle([430, sy - 30, 540, sy + 60], 10, fill=(30, 30, 32)); d.rectangle([455, sy - 12, 515, sy + 40], fill=(210, 30, 30))
+    d.text((560, sy + 15), 'servo switch: green + one black', font=font(24), fill=INK, anchor='lm')
+    uy = 1290
+    d.line([x0, 430, 290, 430, 290, uy, 430, uy], fill=(140, 60, 170), width=6)
+    d.line([x0, 440, 280, 440, 280, uy + 24, 430, uy + 24], fill=INK, width=6)
+    d.rounded_rectangle([430, uy - 18, 520, uy + 42], 8, fill=(200, 200, 205), outline=INK)
+    d.text((475, uy + 12), 'USB', font=font(22), fill=INK, anchor='mm')
+    d.line([520, uy + 12, 640, uy + 12], fill=(90, 90, 90), width=8)
+    d.text((660, uy + 12), 'USB lead to the ESP32: purple + black', font=font(24), fill=INK, anchor='lm')
+    numbered(d, 70, 1375, [
+        'USB lead: an old USB-A to USB-C cable with the big A end cut off. Red to purple, black to a black, tape the rest.',
+        'Plug the supply in, I/O switch on. The ESP32 comes on by itself. Servo switch on: the supply\'s fan starts.',
+        'Meter on DC volts, red probe on the + Wago, black on the -: you want 4.9 to 5.2 V. Backwards reading? Stop and swap.',
+        'From now on: supply in, then the servo switch. Never plug a laptop into the ESP32 while this USB lead is in.'], 24)
+    return p
+
+
+def page_big():
+    p = blank()
+    d = title(p, 'W6', 'The two lean servos: power round the board', 'Their current is too big for the board. Only their signal goes through it.')
+    y0 = 360
+    d.text((70, y0 - 60), 'The extension lead for each lean servo:', font=font(28), fill=INK)
+    for k, c in enumerate((S_C, P_C, N_C)):
+        yy = y0 + 40 + k * 26
+        d.line([90, yy, 540, yy], fill=c, width=11)
+        if k == 0:
+            d.line([540, yy, 1080, yy], fill=c, width=11)
+        else:
+            d.line([600, yy, 760 + k * 40, yy + 120 + k * 50], fill=c, width=9)
+            d.line([540, yy, 560, yy], fill=c, width=11)
+            d.rectangle([555, yy - 9, 575, yy + 9], fill=(60, 60, 60))
+            d.line([660, yy - 20, 680, yy + 20], fill=INK, width=4); d.line([680, yy - 20, 660, yy + 20], fill=INK, width=4)
+    d.rectangle([1080, y0 + 20, 1170, y0 + 110], fill=(25, 25, 25))
+    d.text((1125, y0 + 140), 'plug on the', font=font(22), fill=INK, anchor='mm'); d.text((1125, y0 + 168), 'servo board', font=font(22), fill=INK, anchor='mm')
+    d.text((300, y0 + 150), 'to the servo', font=font(24), fill=INK, anchor='mm')
+    d.text((900, y0 + 330), 'red to the + Wago, brown to the - Wago', font=font(24), fill=INK, anchor='mm')
+    d.text((560, y0 + 210), 'stubs taped', font=font(20, False), fill=GRAYTXT, anchor='mm')
+    d.text((620, y0 - 10), 'cut red + brown here, 10 cm from the plug', font=font(22), fill=(200, 40, 40), anchor='lm')
+    numbered(d, 70, 900, [
+        'Do this when you wire the forward lean (channel 1) and the side lean (channel 2). Their "wire it" pages send you here.',
+        'Orange stays whole, and the plug goes on its channel as normal: it only carries the signal now.',
+        'Cut only the red and the brown, about 10 cm from the plug. Strip the servo-side ends 11 mm.',
+        'Servo-side red into the + Wago, servo-side brown into the - Wago. Lift the lever, push in, lever down, tug.',
+        'Tape the short red and brown stubs left on the plug, each on its own.',
+        'Choc block instead of Wagos? Same idea: one block for +, one for -, with an empty block between them.'], 25)
+    note_box(d, 70, 1450, PW - 70, 'WHY', [
+        'The 30 kg and 25 kg servos can pull about 3 A each if they jam. Through the board, that heats its protection part. Through the Wagos, it doesn\'t.',
+        'These two skip the board\'s reverse-polarity protection, so do the meter check on W5 before plugging them in.'], col=(200, 90, 20), fill=(255, 245, 235))
     return p
 
 
 def page_plug():
     p = blank()
-    d = title(p, 'W5', 'Plugging in a servo', 'You do this 12 times. Same way every time.')
+    d = title(p, 'W7', 'Plugging in a servo', 'You do this 12 times. Same way every time.')
     M = pca_map(110, 280, 16)
     draw_pca(d, M, hot=(0,), plug=0)
     x1 = M(EL.ch_x(0) + 1.5, 0)[0]
@@ -388,6 +480,8 @@ def page_wire_it(sc, tag, names, shown):
         later = '' if False else ''
         need = ('its own lead reaches' if not ext else 'join on a %s extension' % ext)
         items.append('%s%s: %s. Run it %s. Plug into channel %d, brown on GND.' % (nm.capitalize(), later, need, route, gp))
+        if n in ('servo_lean_pitch', 'servo_lean_roll'):
+            items.append('Big servo: cut the extension\'s red and brown 10 cm from the plug, into the Wagos (page W6). Orange stays whole.')
     items += ['Zip-tie the lead every 10 cm. Leave a loose loop at every joint it crosses, so it never pulls tight.',
               'USB in, servo switch on, press Home on the panel. The servo moves to centre and holds. Now fit the horn.']
     numbered(d, 70, 1200, items, 25)
