@@ -118,3 +118,11 @@ So 3V3 is at the antenna end of row A. 21, 22 and GND are near the antenna end o
 ## Servo leads (measured from a photo, 29 Dec)
 
 The 30 kg lean servo has the same lead as the MG996R: flat 3-wire ribbon, each wire about 1.0 to 1.1 mm (26 AWG style), so the ribbon is about 3.2 x 1.1 mm. The plug is a standard 3-pin 2.54 mm housing, about 7.7 mm wide, used for scale. The model's 3.6 x 1.2 mm allows a little extra.
+
+## Standby plug (decided 29 Dec)
+
+> **WARNING: Purple > brown > red (middle pin). Never plug the standby plug in without its printed collar. Flipped, it puts the PSU's standby 5 V onto the switch line, and switching on shorts it to ground.**
+
+- PSU side: green and purple soldered to a 2-way Dupont plug (from the POWER SW front-panel lead). Purple goes to its brown wire. A printed collar glued over it has a tab on the purple side.
+- Box side: the male end of a cut servo extension sits in the front-wall window, with its brown pin snipped off. Extension red (middle) goes to USB-C VBUS; extension orange goes to the switch; extension brown is cut and taped.
+- The window has a notch for the collar's tab, so the plug only fits one way.
