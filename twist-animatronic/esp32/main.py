@@ -91,6 +91,14 @@ class Rig:
             if j.get('ch') is not None:
                 self.pwm[n] = self.pca.channel(j['ch'])
         self._release_all()
+        self.keepout = None
+        self.blocked = None                      # last pair the collision check stopped, for the web panel
+        if cfg.get('keepout', True):
+            try:
+                from keepout import Keepout
+                self.keepout = Keepout('keepout.json')
+            except (ImportError, OSError) as e:
+                print('keepout off:', e)
 
     # ------------------------------------------------------------ maths
     def clamp(self, name, deg):
@@ -148,15 +156,44 @@ class Rig:
     def wake(self):
         self.enabled = True
 
+    def gap(self, pos):
+        if self.keepout is None:
+            return 1e9, None
+        return self.keepout.gap(self.mechanism(pos))
+
+    def _ok(self, pos, now):
+        """A pose is allowed if it is clear, or if it at least does not bring the closest parts nearer (so a stuck rig can back out)."""
+        g, who = self.gap(pos)
+        if g >= 0 or g >= now - 1e-6:
+            return True
+        self.blocked = who
+        return False
+
     def step(self, dt):
+        nxt = dict(self.pos)
         for n, j in self.joints.items():
             err = self.target[n] - self.pos[n]
             if n in self.direct:
-                self.pos[n] = self.target[n]
+                nxt[n] = self.target[n]
             else:
                 move = err * min(1.0, 8.0 * dt)
                 cap = j['speed'] * dt
-                self.pos[n] += max(-cap, min(cap, move))
+                nxt[n] += max(-cap, min(cap, move))
+        if nxt != self.pos and self.keepout is not None:
+            now = self.gap(self.pos)[0]
+            if self._ok(nxt, now):
+                self.pos = nxt
+                self.blocked = None
+            else:
+                # the whole step would bring parts too close: move only the joints that keep it clear on their own
+                for n in self.joints:
+                    if nxt[n] != self.pos[n]:
+                        trial = dict(self.pos)
+                        trial[n] = nxt[n]
+                        if self._ok(trial, now):
+                            self.pos = trial
+        else:
+            self.pos = nxt
         if self.enabled:
             out = self.mechanism(self.pos)
             for n, p in self.pwm.items():
@@ -209,7 +246,8 @@ async def send(writer, code, body, ctype='application/json'):
 def state(rig):
     return {'joints': {n: dict(j, present=n in rig.pwm, pos=round(rig.pos[n], 1), target=round(rig.target[n], 1))
                        for n, j in rig.joints.items()},
-            'poses': sorted(rig.cfg['poses']), 'sounds': [], 'idle': rig.idle_on, 'enabled': rig.enabled}
+            'poses': sorted(rig.cfg['poses']), 'sounds': [], 'idle': rig.idle_on, 'enabled': rig.enabled,
+            'blocked': rig.blocked, 'keepout': rig.keepout is not None}
 
 
 def route(rig, path, d):

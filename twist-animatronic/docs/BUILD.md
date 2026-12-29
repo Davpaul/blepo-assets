@@ -193,7 +193,7 @@ Open the ESP32's panel and expand **Calibration**.
 5. Set the jaw: find where Twist's mouth is just shut and a natural wide-open with the jaw slider.
 6. Press **Save calibration**.
 
-The limits in `config.json` come from the collision sweep. Narrow them if the puppet's fabric binds earlier. Widen them only after checking by hand. The arms can still reach Twist's head when they swing inward, so try big arm moves slowly the first time.
+The limits in `config.json` come from the collision sweep. Narrow them if the puppet's fabric binds earlier. Widen them only after checking by hand. The firmware also checks every step against a collision model (`esp32/keepout.py`), so an arm swinging inward stops about 3 mm short of the head, the lean stack, the pipe or the other arm, whatever the body is doing. It doesn't know about Twist's hands or sleeves, so try big arm moves slowly the first time.
 
 ## Stage 12: Dress the puppet
 

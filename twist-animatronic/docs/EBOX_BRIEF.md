@@ -106,3 +106,11 @@ So 3V3 is at the antenna end of row A. 21, 22 and GND are near the antenna end o
 - **Four Wagos (5-way):** join, +5 V, and two GND linked by a short black wire.
 - **I2C wires** may be home-made from PC front-panel leads: female 2.54 mm plugs (single or 2-way, about 2.6 x 5.2 x 14 mm) at both ends, with a heat-shrunk join mid-wire (about 4 mm bump). They need finger room at both ends and a channel wide enough.
 - Servo board's 6 sideways pins: GND to ESP32 GND, SCL to 22, SDA to 21, VCC to 3V3. **OE and V+ stay empty.** Label these on the box at both ends.
+
+## Changes on 29 Dec, later
+
+- PSU plugs in from outside: two Molex windows and a small 2-pin window in the front wall. Pegs fill the yellow 12 V hole.
+- Fuse holder is a bare inline ATO socket (about 33 x 36 x 13 mm, wires out one end), lying in four corner posts.
+- USB-C breakout (about 24 x 14 mm) instead of a USB-A board, glued in a fence. A short C-to-C cable loops out to the ESP32.
+- Servo channel labels raised on the outside of the back wall as well as on the lid.
+- GND 2 Wago moved behind the sockets. Saved as version 1798517192-c0fd in 3D Builds.

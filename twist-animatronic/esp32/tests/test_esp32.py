@@ -28,7 +28,7 @@ class I2C:
 PWM = I2C                                          # the asserts below read PWM.log, now keyed by PCA9685 channel
 sys.modules['machine'] = types.SimpleNamespace(Pin=Pin, I2C=I2C)
 tmp = tempfile.mkdtemp()
-for f in ('main.py', 'config.json', 'panel.html'):
+for f in ('main.py', 'config.json', 'panel.html', 'keepout.py', 'keepout.json'):
     shutil.copy(os.path.join(ESP, f), tmp)
 os.chdir(tmp); sys.path.insert(0, tmp)
 import main                                        # noqa: E402
@@ -95,3 +95,26 @@ async def web():
 
 asyncio.run(web())
 print('esp32 firmware OK')
+
+
+# ---- collision check: an arm swung across the twisted, leaned body stops short; the body itself still moves
+kr = main.Rig(json.loads(json.dumps(cfg)))
+assert kr.keepout is not None
+for _ in range(300): kr.step(0.02)
+kr.pose({'yaw': -48, 'lean_roll': -22, 'lean_pitch': -22})
+for _ in range(300): kr.step(0.02)
+assert abs(kr.pos['yaw'] + 48) < 0.5 and kr.gap(kr.pos)[0] >= 0, kr.pos
+kr.pose({'pan_r': -80, 'tilt_r': -24, 'ext_r': 25})            # a pose the sweep found hitting
+for _ in range(400): kr.step(0.02)
+assert kr.gap(kr.pos)[0] >= 0 and kr.blocked, (kr.pos, kr.blocked)
+assert kr.pos['pan_r'] > -80                                    # stopped short
+print('keepout stopped', kr.blocked, 'at pan_r', round(kr.pos['pan_r'], 1))
+kr.pose({'pan_r': 0, 'tilt_r': 0, 'ext_r': 0})                 # and it can come back out
+for _ in range(400): kr.step(0.02)
+assert abs(kr.pos['pan_r']) < 0.5, kr.pos
+# every saved pose is reachable from home
+for name, p in cfg['poses'].items():
+    r2 = main.Rig(json.loads(json.dumps(cfg))); r2.pose(p)
+    for _ in range(400): r2.step(0.02)
+    assert all(abs(r2.pos[k] - v) < 0.5 for k, v in p.items()), (name, r2.blocked)
+print('keepout ok')

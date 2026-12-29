@@ -54,9 +54,9 @@ Each servo plugs into a channel on the servo board: orange on PWM, red on V+, br
    esptool --chip esp32 --port PORT --baud 460800 write_flash -z 0x1000 firmware.bin
    ```
 5. Edit `config.json` and put your Wi-Fi name and password in `wifi`. If you leave them blank, the ESP32 makes its own network called `Twist` (password `twistpuppet`).
-6. Copy the three files on and restart:
+6. Copy the five files on and restart:
    ```
-   mpremote connect PORT cp main.py : + cp config.json : + cp panel.html : + reset
+   mpremote connect PORT cp main.py : + cp config.json : + cp panel.html : + cp keepout.py : + cp keepout.json : + reset
    ```
 7. Open the serial console (`mpremote connect PORT repl`) to see the address. Then go to `http://twist.local` or the IP it prints. On its own network it is `http://192.168.4.1`.
 
@@ -72,3 +72,14 @@ Each servo plugs into a channel on the servo board: orange on PWM, red on V+, br
 
 - **Speech and lip sync.** On the Pi this plays audio and moves the jaw with it. Here you can move the jaw by hand from the panel. Speech needs a small amplifier (MAX98357A, about £6) and clips stored on the board. It can be added, and I would do that next.
 - **Gamepad and sound buttons** from the Pi panel are dropped or hidden.
+
+## Collision check (keepout)
+
+`keepout.py` stops the arms driving into the head, the lean stack, the entry pipe or each other, whatever the body's twist and lean.
+It wraps each risky part in a few rounded rods (from `keepout.json`, made by `cad/make_keepout.py` from the CAD model)
+and refuses any step that brings a listed pair closer than 3 mm (`margin`). Joints that can still move safely carry on;
+the others wait. The web state shows the pair that stopped it under `blocked`.
+
+- Rerun `python3 cad/make_keepout.py` after any change to the rig, then copy `keepout.json` on again.
+- To turn it off (for testing one servo with nothing fitted), set `"keepout": false` in `config.json`.
+- It models the arm rods as the straight 200 mm sticks in the CAD. Twist's hands and sleeves are not in it: try big moves slowly with the puppet on.

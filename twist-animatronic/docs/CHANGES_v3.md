@@ -106,7 +106,7 @@ bracket_L x3, roll_yoke, pitch_yoke, tilt_yoke x2, neck_fork, neck_top, head_fra
 
 - **Covered:** body twist at 5 angles across +-48, lean across +-22 both ways, head and jaw at their limits, and every arm at its pan, tilt and piston limits.
 - **Clear:** no mechanical part touches another. The pole, pull units, beam and pulleys never reach the fixed arm posts, twist servo or speaker. The lean and the angled carriage are clear through their whole range.
-- **Remaining hits:** all involve an arm rod or rack reaching Twist's head, the lean stack or the other arm, mostly when an arm swings inward across the body (637 of the 823 sampled hits). In the model the rods are 200 mm straight up, but in reality each rod ends at Twist's wrist. That's a software job: the firmware will check each move before it makes it.
+- **Remaining hits:** all involve an arm rod or rack reaching Twist's head, the lean stack or the other arm, mostly when an arm swings inward across the body (637 of the 823 sampled hits). In the model the rods are 200 mm straight up, but in reality each rod ends at Twist's wrist. The firmware now checks each step against a collision model made from the CAD (`cad/make_keepout.py`, `esp32/keepout.py`, added 29 Dec). It refuses all 901 recorded hits and lets every saved pose through.
 - **Ignored by design:** the drawn belt sitting in the pulley teeth.
 
 Full results are in `cad/collisions_latest.txt`.
