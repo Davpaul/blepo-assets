@@ -252,7 +252,7 @@ WHERE = {
     'Roll yoke': [
         'The pivot: through the yoke\'s plain hub into the nyloc in L2n\'s cage floor',
         '!Into the hex pocket in the floor of the cage on top of the yoke, before the forward-lean servo',
-        'One between the yoke and L2n\'s cage, two under the M5 x 16 head',
+        '!Two under the M5 x 16 head: they stop the bolt tip hitting the servo. A third between yoke and cage only if it fits',
         'Through the yoke\'s slotted arm into the side-lean servo\'s disc horn'],
     'Forward-lean servo (30 kg)': [
         'Through the 30 kg servo\'s ears into the cage on top of the roll yoke'],
@@ -260,7 +260,7 @@ WHERE = {
         '!Press into the four pockets under the yoke\'s top plate, before the yoke goes on',
         'The pivot: through the yoke\'s plain hub into the nyloc in the roll yoke\'s top cage',
         'Spare: the pivot\'s nyloc went in at step 13',
-        'One between the yoke and the cage, two under the M5 x 16 head',
+        '!Two under the M5 x 16 head: they stop the bolt tip hitting the servo. A third between yoke and cage only if it fits',
         'Through the yoke\'s slotted arm into the 30 kg servo\'s disc horn'],
     'Carriage': [
         'Down through the carriage\'s base into the four M4 nuts in the pitch yoke'],
@@ -311,7 +311,7 @@ WHERE = {
         '!Press into the four pockets in the yoke\'s top, before the yoke goes on',
         'The pivot: through the yoke\'s plain hub into the nyloc in the bracket\'s cage',
         '!Into the hex pocket in the bracket\'s cage floor, before the tilt servo (step 28)',
-        'One between the yoke and the cage, two under the M5 x 16 head',
+        '!Two under the M5 x 16 head: they stop the bolt tip hitting the servo. A third between yoke and cage only if it fits',
         'Through the yoke\'s slotted arm into the tilt servo\'s disc horn'],
     'Right arm: piston stage and servo': [
         '2 through the stage\'s cage floor, 2 through the shelf access holes, into the yoke\'s M4 nuts',
@@ -861,15 +861,15 @@ def main():
     pages = [page_cover(sc),
              page_text('Before you start', [
                  ('Tools', ['2, 2.5, 3, 4 mm hex keys.  7, 8, 10, 13 mm spanners.  Drill with 2.5 and 8.5 mm bits.',
-                            'Jigsaw for the beam.  Hacksaw for the conduit.  Soldering iron.  Multimeter.']),
+                            'Jigsaw for the beam.  Hacksaw for the conduit.  Soldering iron.  Multimeter.',
+                            'Print 10 M5 washers first: print/scad/stl/washer_m5.stl.']),
                  ('Boards', ['12 mm ply. Print docs/boards at 100 %, check the 50 mm bar, drill through the crosses.']),
                  ('Three habits', ['1. Centre every servo before fitting its horn (press Home on the ESP32 panel).',
                                    '2. Take the rubber grommets off the servo ears.',
                                    '3. Pivot bolts are hinges: snug, then back off a quarter turn.']),
                  ('Servos', ['MG996R (11): body twist, head twist, nod, tilt, jaw, all six arm servos.',
                              '30 kg: forward lean.  25 kg: side lean.']),
-                 ('Servo horns', ['13 round metal disc horns, 25 tooth (the "25T aluminium servo disc horn", about 25 mm across, 4 M3 holes).',
-                                  'One per servo. Hub side onto the servo, flat face against the printed part. M3 screws through the printed slots into the horn\'s 4 holes. The horn\'s own centre screw holds it on the servo.']),
+                 ('Servo horns', ['13 round metal 25-tooth disc horns, one per servo. Hub side onto the servo, M3 screws through the printed slots into its 4 holes.']),
                  ('Wiring', ['You wire as you build. After each servo step, a page shows which channel and what lead.']),
                  ('Colour code', ['Orange and blue pieces: printed.  Black: servos.  White: pipe.  Wood colour: plywood.',
                                   'New parts in colour, built parts grey.'])]),

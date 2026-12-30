@@ -21,7 +21,7 @@ A servo sits in a printed **cage**, held by four 4.2 x 16 self-tapping screws th
 1. Press the M5 nyloc nut into the hex pocket inside the back of the cage, nylon end facing the servo.
 2. Drop the servo in and fit its four self-tapping screws. Snug is enough. Crank them and the plastic strips.
 3. Push the disc horn onto the spline (servo centred) and fit the horn's centre screw.
-4. Spring the yoke over. On the pivot side put one M5 washer between yoke and cage and two under the bolt head, then fit the M5 x 16.
+4. Spring the yoke over. On the pivot side put two M5 washers under the bolt head (printed ones: `print/scad/stl/washer_m5.stl`). They stop the bolt tip reaching the servo. A third between yoke and cage only if there's room; it's fine without. Then fit the M5 x 16.
 5. Fit the four M3 screws through the yoke's slots into the horn.
 
 ## Stage 1: Cut and drill the boards
