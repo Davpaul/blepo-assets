@@ -533,7 +533,7 @@ HINGE_Y, HINGE_Z = 34.0, 6.0
 PLATE_Z0, PLATE_Z1 = HORN_Z - EAR_Z, HORN_Z - EAR_Z + TW      # head plate = ear wall of the twist servo cage
 LEVER_TIP = (22.0, 22.0)   # jaw line attachment (y, z), mouth closed
 DRUM_R = 12.7              # line radius on the servo drums
-LINE_R, SHEATH_R = 0.8, 2.1
+LINE_R, SHEATH_R = 1.5, 2.1       # line holes 3 mm (30 Dec): 1.6 mm printed shut
 
 
 def neck_fork():
@@ -633,7 +633,7 @@ def jaw_lever():
           .union(WP('YZ').center(ty, tz).circle(4).extrude(5)).translate((15.6, 0, 0)))
     s = s.union(lv)
     s = s.cut(cyl('x', 1.65, -21, 21, (0, HINGE_Y, HINGE_Z)))
-    s = s.cut(cyl('x', 0.9, 15, 21, (0, ty, tz)))
+    s = s.cut(cyl('x', LINE_R, 15, 21, (0, ty, tz)))          # jaw line tie hole, 3 mm
     s = s.cut(cyl('x', 1.6, 15, 21, (0, HINGE_Y + 0.6 * (ty - HINGE_Y), HINGE_Z + 0.6 * (tz - HINGE_Z))))
     for y in (HINGE_Y + 16, HINGE_Y + 28):
         s = s.cut(cylz(2.2, HINGE_Z - 10, HINGE_Z - 4, 0, y))
@@ -795,6 +795,9 @@ def pole_pull_mount(d):
     s = s.cut(box(-1, 1, d / 2 - 2, ro + 15, -1, H + 1))
     for z in (18, H - 18):
         s = s.cut(cyl('x', 2.7, -10, 10, (0, ro + 7, z)))
+        # L6n (30 Dec): notch the side pads so the M5 pinch bolt, head and all, slides in along x
+        for sx in (-1, 1):
+            s = s.cut(box(min(sx * 9.5, sx * (rp + 1)), max(sx * 9.5, sx * (rp + 1)), ro + 2.8, 25, z - 4.5, z + 4.5))
     for nx, ny in PPM_DIRS.values():                 # windows between the screw holes save plastic and time
         if nx:
             s = s.cut(box(min(nx * (ro + 0.8), nx * (rp + 1)), max(nx * (ro + 0.8), nx * (rp + 1)), -16.5, 16.5, 16, 70))

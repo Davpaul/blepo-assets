@@ -56,9 +56,9 @@ W = lambda *names: {'wire': list(names)}
 # Printed part codes (cut into each part). The lean parts are the stronger n versions from print/strong.
 CODE_RULES = [('tripod_foot', 'B1'), ('twist_servo_mount', 'B2'), ('twist_pulley_servo', 'B3'), ('twist_pulley_turn', 'B4'),
               ('post_foot', 'B5'), ('pole_cap', 'L1'), ('lean_bracket_L', 'L2n'), ('arm_bracket_L', 'L2'),
-              ('lean_roll_yoke', 'L3n'), ('lean_pitch_yoke', 'L4n'), ('carriage', 'L5'), ('pole_pull_mount', 'L6'),
-              ('pull_unit', 'L7'), ('drum', 'L8'), ('counterweight', 'L9n+L10n'), ('knuckle', 'H1'), ('neck_leg', 'H2'),
-              ('neck_fork', 'H3'), ('neck_cross', 'H4'), ('neck_top', 'H5'), ('head_frame2', 'H6'), ('jaw_lever', 'H7'),
+              ('lean_roll_yoke', 'L3n'), ('lean_pitch_yoke', 'L4n'), ('carriage', 'L5'), ('pole_pull_mount', 'L6n'),
+              ('pull_unit', 'L7'), ('drum', 'L8n'), ('counterweight', 'L9n+L10n'), ('knuckle', 'H1'), ('neck_leg', 'H2'),
+              ('neck_fork', 'H3n'), ('neck_cross', 'H4'), ('neck_top', 'H5n'), ('head_frame2', 'H6n'), ('jaw_lever', 'H7n'),
               ('paddle', 'H8'), ('post_top', 'A1'), ('arm_base', 'A2'), ('arm_tilt_yoke', 'A3'), ('arm_slide_stage', 'A4'),
               ('arm_rack_guide', 'A5'), ('arm_rack', 'A6'), ('arm_pinion', 'A7'), ('arm_rod_cap', 'A8'), ('speaker_mount', 'S1')]
 
@@ -145,20 +145,24 @@ STEPS = [
      {'frame': ['pole_support', 'turn_beam']}),
     ('2  POLE', 'Pole foot, pole and pull-unit mount', ['post_foot_pole', 'pipe_pole', 'pole_pull_mount'],
      [F('wood', '3.5 x 16', 4)] + PINCH(3),
-     '25 mm PVC conduit, 25 cm. Slide the mount down onto the foot before you tighten it.', {}),
+     '25 mm PVC conduit, 25 cm. Slide the mount down onto the foot before you tighten it. L6n has notches so the pinch bolts slide in; '
+     'on an old L6, file a 3 x 10 mm notch on the pad corner at each bolt first (docs/L6_pinch_fix.png).', {}),
     ('2  POLE', 'Pole cap', ['pole_cap'], PINCH(1), 'The flat top must face forward and sit level.', {}),
     ('3  LEAN', 'Bracket and side-lean servo', ['lean_bracket_L', 'servo_lean_roll'],
      [F('wood', '3.5 x 16', 4), EARS, F('nyloc', 'M5', 1)],
      'Screw the bracket to the pole cap. M5 nyloc into the hex pocket inside the back of the cage first. '
-     'Use L2n, the strong bracket from print/strong. The two plain L2s are for the arms.', W('servo_lean_roll')),
+     'Use L2n, the strong bracket from print/strong. The two plain L2s are for the arms. Check where your servo\'s lead comes out: '
+     'if L2n\'s wall is in the way, file a 4 mm slot there first and round its edges.', W('servo_lean_roll')),
     ('3  LEAN', 'Roll yoke', ['lean_roll_yoke'],
      [F('bolt', 'M5 x 16', 1), F('nyloc', 'M5', 1), F('washer', 'M5', 3), F('bolt', 'M3 x 12', 4, 'horn')],
-     'L3n, the strong one. Servo centred. One washer between yoke and cage, two under the bolt head. '
-     'Check the horn screws don\'t bottom out in the horn.', {}),
+     'L3n, the strong one. Servo centred. It springs on tight: that\'s right. Three printed washers under the bolt head, none between yoke and cage. '
+     'Look in: the bolt end should be level with the nyloc, clear of the servo. Horn screws must not touch the servo case.',
+     {'picture': 'pivot_washers_assembled.png'}),
     ('3  LEAN', 'Forward-lean servo (30 kg)', ['servo_lean_pitch'], [EARS], 'Shaft toward the front.', W('servo_lean_pitch')),
     ('3  LEAN', 'Pitch yoke', ['lean_pitch_yoke'],
-     [F('nut', 'M4', 4), F('bolt', 'M5 x 16', 1), F('nyloc', 'M5', 1), F('washer', 'M5', 3), F('bolt', 'M3 x 12', 4, 'horn')],
-     'L4n, the strong one. Press four M4 nuts into the pockets under the top plate first.', {}),
+     [F('nut', 'M4', 4), F('bolt', 'M5 x 16', 1), F('washer', 'M5', 3), F('bolt', 'M3 x 12', 4, 'horn')],
+     'L4n, the strong one. Press four M4 nuts into the pockets under the top plate first. Same pivot as step 13: '
+     'three printed washers under the bolt head, none between yoke and cage.', {'picture': 'pivot_washers_assembled.png'}),
     ('3  LEAN', 'Carriage', ['carriage'], [F('bolt', 'M4 x 16', 4)], 'The angled clamp points forward and up.', {}),
     ('4  ENTRY PIPE', 'Entry pipe and counterweight', ['pipe_entry', 'counterweight'], PINCH(2),
      '48 cm of conduit. It rises 30 degrees into the hole in his back. Counterweight: cup L9n and lid L10n from print/strong, '
@@ -169,14 +173,19 @@ STEPS = [
     ('5  HEAD', 'Neck fork', ['neck_fork'], [F('nut', 'M4', 2), F('bolt', 'M4 x 16', 2)],
      'Press the M4 nuts into the leg first. Fork sockets face down.', {}),
     ('5  HEAD', 'Neck cross', ['neck_cross'], [F('bolt', 'M3 x 40', 1), F('nyloc', 'M3', 1)],
-     'This is the nod pin. Snug, then back off a quarter turn.', {}),
+     'This is the nod pin. Snug, then back off a quarter turn. No more than 2 threads past the nyloc: '
+     'a longer tail hits H5n when the head tilts, so cut it down.', {}),
     ('5  HEAD', 'Head frame and head twist servo', ['head_frame2', 'servo_head_twist'], [EARS],
-     'Servo from below, shaft pointing down.', W('servo_head_twist')),
+     'Servo into H6n only, shaft pointing down. Nothing joins the neck yet: H5n goes between the servo horn and the cube in the next step.',
+     dict(W('servo_head_twist'), picture='neck_head_stack.png')),
     ('5  HEAD', 'Neck top', ['neck_top'], [F('bolt', 'M3 x 6', 4), F('bolt', 'M3 x 35', 1), F('nyloc', 'M3', 1)],
-     'Bolts onto the servo horn. M3 x 35 is the tilt pin.', {}),
+     'H5n. ORDER MATTERS: head upside down, screw H5n to the servo horn FIRST (the cube would cover the holes). '
+     'Then lower the head so H5n\'s tabs straddle the cube and push the tilt pin through front to back.',
+     {'picture': 'neck_top_screws.png'}),
     ('5  HEAD', 'Jaw and paddles', ['jaw_lever', 'paddle_upper', 'paddle_lower'],
      [F('bolt', 'M3 x 45', 1), F('nyloc', 'M3', 1), F('bolt', 'M4 x 16', 4), F('nut', 'M4', 4)],
-     'Hinge pin leaves the jaw free to swing.', {}),
+     'Hinge pin leaves the jaw free to swing. Paddle bolts are vertical: heads inside the mouth, nuts outside.',
+     {'picture': 'jaw_side.png'}),
     ('6  LINES', 'Pull units on the pole',
      ['pull_unit_nod', 'pull_unit_tilt', 'pull_unit_jaw', 'servo_nod', 'servo_tilt', 'servo_jaw',
       'drum_nod', 'drum_tilt', 'drum_jaw'],
@@ -240,7 +249,7 @@ WHERE = {
         'Across the two belt slots at the back of the big pulley. Clamps both belt ends'],
     'Pole foot, pole and pull-unit mount': [
         'Through the pole foot\'s flange into the pole end of the beam',
-        'Pinch bolts: 1 in the pole foot\'s lug, 2 in the pull-unit mount\'s lug (file its notch first)',
+        'Pinch bolts: 1 in the pole foot\'s lug, 2 in the pull-unit mount\'s lug, through the notches in its pads',
         'On the far end of each of those three pinch bolts'],
     'Pole cap': [
         'Pinch bolt through the cap\'s lug, round the top of the pole',
@@ -259,7 +268,6 @@ WHERE = {
     'Pitch yoke': [
         '!Press into the four pockets under the yoke\'s top plate, before the yoke goes on',
         'The pivot: through the yoke\'s plain hub into the nyloc in the roll yoke\'s top cage',
-        'Spare: the pivot\'s nyloc went in at step 13',
         '!Three printed ones under the M5 x 16 head: they stop the bolt tip hitting the servo. None between yoke and cage',
         'Through the yoke\'s slotted arm into the 30 kg servo\'s disc horn'],
     'Carriage': [
@@ -815,7 +823,7 @@ def page_step(sc, idx, total, stage, title, new, fast, note, opt, shown_old, all
     else:
         im, px = render_step(sc, shown_old, new, explode, frame, view, rsz, mark, tubes=tubes)
     d2 = ImageDraw.Draw(im)
-    if explode != (0, 0, 0):
+    if explode != (0, 0, 0) and px:
         for n in new[:6]:
             if sc.extent([n]) > 260 and n not in frame:
                 continue
@@ -825,7 +833,7 @@ def page_step(sc, idx, total, stage, title, new, fast, note, opt, shown_old, all
             arrow(d2, a, b)
     # code badge on every new printed part
     placed = []
-    for n in new:
+    for n in (new if px else []):
         c = code_of(n)
         if not c or (sc.extent([n]) > 400 and n not in frame):
             continue

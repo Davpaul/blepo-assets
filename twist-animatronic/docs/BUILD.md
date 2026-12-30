@@ -86,7 +86,7 @@ Cut the 25 mm PVC electrical conduit with a hacksaw. Square the ends with a file
 | Entry pipe | 48 cm |
 
 1. Screw a `post_foot` (B5) on the beam's pole end, four 3.5 x 16. Push the pole in and nip its M5 x 25 pinch bolt.
-2. Slide `pole_pull_mount` (L6) down the pole onto the foot. Two M5 x 25 pinch bolts. The jaw pad faces the back.
+2. Slide `pole_pull_mount` (L6n) down the pole onto the foot. Two M5 x 25 pinch bolts, slid in through the notches in the side pads. The jaw pad faces the back. (An old L6 has no notches: file a 3 x 10 mm notch at each bolt first.)
 3. `pole_cap` (L1) on top, flat face forward and level. One M5 x 25 pinch bolt.
 
 ## Stage 5: Body lean
@@ -116,8 +116,8 @@ The head carries one servo. A small two-way joint lets it nod and tilt, four lin
 2. Drop `neck_cross` (H4) into the fork, low hole side to side. Push a 40 mm M3 pin through fork and cross, add a nyloc nut, snug it and back off a quarter turn. This is the nod pin.
 3. Head-twist servo into the cage of `head_frame2` (H6), pushed in from below with its shaft pointing down.
    **Wire it:** head twist into channel 3. It's the longest run: a 100 cm and a 50 cm extension joined. Run it along the entry pipe with the sheaths, a loop at the neck and at the lean, down the pole. Press **Home**, then fit a disc horn.
-4. Bolt `neck_top` (H5) to that horn from underneath with four M3 x 6, posts pointing down.
-5. Lower `neck_top` over the cross so its tabs straddle it front and back. Push a 35 mm M3 pin through front to back. This is the tilt pin.
+4. Bolt `neck_top` (H5n) to that horn with four M3 x 6, posts pointing down, **before** it goes near the cube: once it sits on the cube, the cube covers the screw holes.
+5. Lower `neck_top` over the cross so its tabs straddle it front and back. Push a 35 mm M3 pin through front to back, under H5n's front and back posts. This is the tilt pin. Trim the nod pin to 2 threads past its nyloc so it can't catch H5n when the head tilts.
 6. Hold `jaw_lever` (H7) under the front of `head_frame2`, cheeks outside the hinge block, lever on the same side as the small sheath block. A 45 mm M3 pin through as the hinge, nyloc nut, leave it free.
 7. Bolt one `paddle` (H8) under the front of `head_frame2` and one on top of the jaw's tongue, two M4 x 16 each through the long slot, plain M4 nut and a dab of thread lock.
 

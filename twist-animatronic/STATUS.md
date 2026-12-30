@@ -16,6 +16,8 @@ Three plates in `print/strong/`: stronger lean parts (L2n, L3n, L4n), the counte
 
 - **H5 tilt pin clash (30 Dec):** the two front/back line posts on `neck_top` sit 6.5 mm outside the tabs, right on the tilt pin's line, so the M3 x 35 can't go in. Fix on the printed part: cut 12 mm off the bottom of both posts (`docs/H5_tilt_pin_fix.png`). Fixed in CAD as H5n (`print/fixes/`, also 3.5 mm line holes and shorter side posts) after the first H5 broke. Also: the manual must say bolt H5 to the horn before it goes over the cube (`docs/neck_top_screws.png`).
 
+- **Fixes list (30 Dec):** every build problem found so far, and whether it's fixed in CAD, is in `docs/FIXES.md`. Fixed in CAD and re-exported (STLs, STEP, manual): L6n, H3n, H5n, H6n, H7n, L8n. Still open: lead slots in L2n/L3n (no CAD source for the strong parts), strong parts missing from the model and manual pictures, wiring pages for the box.
+
 ## Not ready
 
 The test puppet in `test-puppet/` is an outside shape only.

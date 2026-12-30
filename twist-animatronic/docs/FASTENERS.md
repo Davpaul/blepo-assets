@@ -41,7 +41,7 @@ If a kit's photo doesn't list the lengths in the table below, don't buy it. Chec
 | [ ] | M4 hex nut | 22 | 26 | Pressed into pockets, paddles |
 | [ ] | M5 x 16 socket cap | 4 | 6 | Yoke pivots |
 | [ ] | M5 x 25 socket cap | 12 | 15 | Pinch bolts: 3 post feet, 2 post tops, pole mount 2, pole cap 1, carriage 2, 2 knuckles |
-| [ ] | M5 nyloc nut | 17 | 21 | Pivots and pinch bolts |
+| [ ] | M5 nyloc nut | 16 | 20 | Pivots and pinch bolts |
 | [ ] | M6 x 30 bolt | 3 | 4 | Two arm bases, speaker mount |
 | [ ] | M6 x 35 bolt | 1 | 1 | Neck leg |
 | [ ] | M6 hex nut | 4 | 6 | Arm bases, speaker, neck leg |
@@ -50,7 +50,7 @@ If a kit's photo doesn't list the lengths in the table below, don't buy it. Chec
 | [ ] | M8 large (penny) washer | 2 | 2 | Pivot |
 | [ ] | 1/4"-20 hex nut | 1 | 1 | Tripod thread, in the tripod foot |
 
-The M5 washers are printed, not bought: `print/scad/stl/washer_m5.stl`, 1.2 mm. You need 12, three under each of the four pivot bolt heads, none between yoke and cage, as can the sheath clips. Count 13 servos for the ear screws even though you have 11 now. The last two go in when you buy the servos.
+The M5 washers are printed, not bought: `print/scad/stl/washer_m5.stl`, 1.2 mm. Print 14: three under each of the four pivot bolt heads (none between yoke and cage), plus 2 spares. The sheath clips are printed too. Count 13 servos for the ear screws even though you have 11 now. The last two go in when you buy the servos.
 
 ## What changed from the version 2 list
 

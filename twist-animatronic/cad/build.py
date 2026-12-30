@@ -52,9 +52,9 @@ PER_PIPE = {
 CODES = {
     'tripod_foot': 'B1', 'twist_servo_mount': 'B2', 'twist_pulley_servo': 'B3', 'twist_pulley_turn': 'B4', 'post_foot': 'B5',
     'pole_cap': 'L1', 'bracket_L': 'L2', 'roll_yoke': 'L3', 'pitch_yoke': 'L4', 'carriage': 'L5',
-    'pole_pull_mount': 'L6', 'pull_unit': 'L7', 'drum': 'L8',
-    'knuckle': 'H1', 'neck_leg': 'H2', 'neck_fork': 'H3', 'neck_cross': 'H4', 'neck_top': 'H5',
-    'head_frame2': 'H6', 'jaw_lever': 'H7', 'paddle': 'H8',
+    'pole_pull_mount': 'L6n', 'pull_unit': 'L7', 'drum': 'L8n',
+    'knuckle': 'H1', 'neck_leg': 'H2', 'neck_fork': 'H3n', 'neck_cross': 'H4', 'neck_top': 'H5n',
+    'head_frame2': 'H6n', 'jaw_lever': 'H7n', 'paddle': 'H8',
     'post_top': 'A1', 'servo_base': 'A2', 'tilt_yoke': 'A3', 'slide_stage': 'A4', 'rack_guide': 'A5',
     'rack': 'A6', 'pinion': 'A7', 'rod_cap': 'A8',
     'speaker_mount': 'S1', 'accessory_mount': 'S2',

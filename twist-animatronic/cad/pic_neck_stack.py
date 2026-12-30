@@ -17,14 +17,14 @@ def pt(n, fx=0.5, fz=0.5):
     x, y = px((b[0] + (b[1] - b[0]) * fx, (b[2] + b[3]) / 2, b[4] + (b[5] - b[4]) * fz))
     return x, y + 120
 rows = [  # (anchor, heading, text, colour)
-    (pt('head_frame2', 0.9, 0.8), 'H6 head frame', 'The head twist servo sits in its cage, shaft pointing DOWN. 4 ear screws. That\'s all of step 21.', M.INK),
+    (pt('head_frame2', 0.9, 0.8), 'H6n head frame', 'The head twist servo sits in its cage, shaft pointing DOWN. 4 ear screws. That\'s all of step 21.', M.INK),
     (pt('servo_head_twist', 0.5, 0.05), 'Servo horn (black disc)', 'Pushed onto the servo\'s shaft, under the head frame.', M.INK),
-    (pt('neck_top', 0.5, 0.95), '4x M3 x 6  (step 22)', 'Up through the round top of H5 into the servo horn. Now H6 + servo + H5 turn as one: the head twist.', (200, 30, 30)),
-    (pt('neck_top', 0.5, 0.3), 'H5 neck top', 'Its two tabs hang down either side of the cube.', M.INK),
-    (pt('neck_cross', 0.9, 0.5), 'M3 x 35 tilt pin  (step 22)', 'Front to back through H5\'s tabs and the cube. Nyloc on the end.', (200, 30, 30)),
-    (pt('neck_cross', 0.1, 0.5), 'H4 neck cross (the cube)', 'Sits down INSIDE the fork. It never touches H6.', M.INK),
+    (pt('neck_top', 0.5, 0.95), '4x M3 x 6  (step 22)', 'Up through the round top of H5n into the servo horn. Now H6n + servo + H5n turn as one: the head twist.', (200, 30, 30)),
+    (pt('neck_top', 0.5, 0.3), 'H5n neck top', 'Its two tabs hang down either side of the cube.', M.INK),
+    (pt('neck_cross', 0.9, 0.5), 'M3 x 35 tilt pin  (step 22)', 'Front to back through H5n\'s tabs and the cube. Nyloc on the end.', (200, 30, 30)),
+    (pt('neck_cross', 0.1, 0.5), 'H4 neck cross (the cube)', 'Sits down INSIDE the fork. It never touches H6n.', M.INK),
     (pt('neck_fork', 0.75, 0.75), 'M3 x 40 nod pin  (step 20)', 'Side to side through the fork\'s two uprights and the cube. Nyloc, then back off 1/4 turn.', (200, 30, 30)),
-    (pt('neck_fork', 0.5, 0.2), 'H3 neck fork', 'Bolted on the neck leg (step 19).', M.INK),
+    (pt('neck_fork', 0.5, 0.2), 'H3n neck fork', 'Bolted on the neck leg (step 19).', M.INK),
 ]
 ys = [190, 330, 470, 600, 720, 840, 960, 1080]
 for (ax, ay), (k, (anc, h, t, col)) in zip([r[0] for r in rows], enumerate(rows)):
