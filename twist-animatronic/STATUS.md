@@ -14,7 +14,7 @@ Three plates in `print/strong/`: stronger lean parts (L2n, L3n, L4n), the counte
 
 - **Manual pictures of L2n, L3n, L4n (30 Dec):** the step renders still show the original L2, L3, L4 shapes. The strong parts exist only as STLs in `print/strong/stl/` (no CAD source), so they aren't in the model. Washer and screw lengths worked out from the CAD for the lean pivots are for the old shapes: check by eye (bolt end level with the nyloc, clear of the servo). Strong notes say M3 x 12 horn screws on L3n and L4n.
 
-- **H5 tilt pin clash (30 Dec):** the two front/back line posts on `neck_top` sit 6.5 mm outside the tabs, right on the tilt pin's line, so the M3 x 35 can't go in. Fix on the printed part: cut 12 mm off the bottom of both posts (`docs/H5_tilt_pin_fix.png`). Not fixed in CAD. Also: the manual must say bolt H5 to the horn before it goes over the cube (`docs/neck_top_screws.png`).
+- **H5 tilt pin clash (30 Dec):** the two front/back line posts on `neck_top` sit 6.5 mm outside the tabs, right on the tilt pin's line, so the M3 x 35 can't go in. Fix on the printed part: cut 12 mm off the bottom of both posts (`docs/H5_tilt_pin_fix.png`). Fixed in CAD as H5n (`print/fixes/`, also 2.6 mm line holes and shorter side posts) after the first H5 broke. Also: the manual must say bolt H5 to the horn before it goes over the cube (`docs/neck_top_screws.png`).
 
 ## Not ready
 

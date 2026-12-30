@@ -573,16 +573,19 @@ def neck_cross():
 
 
 def neck_top():
-    """Moving half of the neck joint. The head-twist servo's horn bolts on top; four lines tie off here."""
+    """Moving half of the neck joint (H5n, 30 Dec). The head-twist servo's horn bolts on top; four lines tie off here.
+    H5n: front/back posts end 4.6 mm above the tilt pin so the M3 x 35 can go in; side posts end 7 mm above it so
+    they clear the nod pin's head and nyloc at full tilt; line holes 2.6 mm so they print open."""
     s = cylz(29, -6, 0)
+    fb_bot, side_bot, line_r = ZR + 4.6, ZR + 7.0, 1.3
     for sy in (-1, 1):
         y0, y1 = (10.5, 15.5) if sy > 0 else (-15.5, -10.5)
         s = s.union(box(-6, 6, y0, y1, ZR, -5.9)).union(cyl('y', 6, y0, y1, (0, 0, ZR)))
-        s = s.union(box(-4, 4, sy * RT - 4, sy * RT + 4, ZJ, -5.9))
-        s = s.union(box(sy * RT - 4, sy * RT + 4, -4, 4, ZR, -5.9))
+        s = s.union(box(-4, 4, sy * RT - 4, sy * RT + 4, fb_bot, -5.9))
+        s = s.union(box(sy * RT - 4, sy * RT + 4, -4, 4, side_bot, -5.9))
     s = s.cut(cyl('y', 1.65, -17, 17, (0, 0, ZR)))
     for x, y in ((0, RT), (0, -RT), (RT, 0), (-RT, 0)):
-        s = s.cut(cylz(LINE_R, ZJ - 1, 1, x, y)).cut(cylz(2.5, -3, 0.1, x, y))
+        s = s.cut(cylz(line_r, ZJ - 1, 1, x, y)).cut(cylz(2.5, -3, 0.1, x, y))
     s = s.cut(to_axis(horn_cut(6, cb=3.0, cbw=6.0, rot=45), '-z', (0, 0, 0)))
     return s
 
