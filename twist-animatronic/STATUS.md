@@ -12,6 +12,8 @@ Three plates in `print/strong/`: stronger lean parts (L2n, L3n, L4n), the counte
 
 - **L6 pinch bolts (30 Dec):** the M5 x 25 can't get past the side pads (the bolt path clips the pad corner by 0.8 to 2.5 mm). Printed fix: file a notch 3 mm deep into the tilt pad's corner at each bolt, bolt in from that side (`docs/L6_pinch_fix.png`). Not fixed in the CAD yet: an L6n would need asking.
 
+- **Manual pictures of L2n, L3n, L4n (30 Dec):** the step renders still show the original L2, L3, L4 shapes. The strong parts exist only as STLs in `print/strong/stl/` (no CAD source), so they aren't in the model. Washer and screw lengths worked out from the CAD for the lean pivots are for the old shapes: check by eye (bolt end level with the nyloc, clear of the servo). Strong notes say M3 x 12 horn screws on L3n and L4n.
+
 ## Not ready
 
 The test puppet in `test-puppet/` is an outside shape only.
