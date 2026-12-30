@@ -216,6 +216,127 @@ STEPS = [
 ]
 
 
+# Where every fixing in each step goes, in the same order as the step's fastener list.
+# A leading '!' means it must go in before something covers it: printed in red.
+WHERE = {
+    'Tripod foot under the fixed plate': [
+        '!Press into the pocket under the foot: the camera-tripod thread',
+        '!Press into the pocket on top of the foot: the pivot bolt screws into it later',
+        'Through the foot\'s flange up into the underside of the plate, round the pivot hole'],
+    'Electronics box and PC power supply': [
+        'Through the countersunk holes in the clamp feet into the plate. The front clamp\'s two share the lead-box tongues'],
+    'Twist servo on the fixed plate': [
+        'Through the servo\'s ears into the mount\'s pilot holes, grommets off',
+        'Through the mount\'s four slots into the plate, in the middle of each slot'],
+    'Small pulley on the twist servo': [
+        'Through the small pulley into the four holes of the servo\'s disc horn'],
+    'Lazy susan': [
+        'Through the lazy susan\'s own holes into the plate, centred on the pivot hole'],
+    'Turning beam and big pulley': [
+        'Down through washer, big pulley, beam, lazy susan and plate into the M8 nut in the foot',
+        'One under the bolt head on top of the pulley, one between the beam and the lazy susan',
+        '4 through the big pulley\'s base into the beam, 4 hold the bearing\'s top ring to the beam'],
+    'Belt': [
+        'Across the two belt slots at the back of the big pulley. Clamps both belt ends'],
+    'Pole foot, pole and pull-unit mount': [
+        'Through the pole foot\'s flange into the pole end of the beam',
+        'Pinch bolts: 1 in the pole foot\'s lug, 2 in the pull-unit mount\'s lug (file its notch first)',
+        'On the far end of each of those three pinch bolts'],
+    'Pole cap': [
+        'Pinch bolt through the cap\'s lug, round the top of the pole',
+        'On the far end of that pinch bolt'],
+    'Bracket and side-lean servo': [
+        'Through L2n\'s four corner holes down into the pole cap\'s flat top. Before the servo',
+        'Through the side-lean servo\'s ears into L2n\'s cage',
+        '!Into the hex pocket in the floor of L2n\'s cage, before the servo. Pull it home with an M5 bolt'],
+    'Roll yoke': [
+        'The pivot: through the yoke\'s plain hub into the nyloc in L2n\'s cage floor',
+        '!Into the hex pocket in the floor of the cage on top of the yoke, before the forward-lean servo',
+        'One between the yoke and L2n\'s cage, two under the M5 x 16 head',
+        'Through the yoke\'s slotted arm into the side-lean servo\'s disc horn'],
+    'Forward-lean servo (30 kg)': [
+        'Through the 30 kg servo\'s ears into the cage on top of the roll yoke'],
+    'Pitch yoke': [
+        '!Press into the four pockets under the yoke\'s top plate, before the yoke goes on',
+        'The pivot: through the yoke\'s plain hub into the nyloc in the roll yoke\'s top cage',
+        'Spare: the pivot\'s nyloc went in at step 13',
+        'One between the yoke and the cage, two under the M5 x 16 head',
+        'Through the yoke\'s slotted arm into the 30 kg servo\'s disc horn'],
+    'Carriage': [
+        'Down through the carriage\'s base into the four M4 nuts in the pitch yoke'],
+    'Entry pipe and counterweight': [
+        'Pinch bolts through the carriage\'s two lugs, round the entry pipe',
+        'On the far end of each'],
+    'Knuckle and neck leg': [
+        'Pinch bolt through the knuckle\'s lug, round the front end of the entry pipe',
+        'On the far end of that pinch bolt',
+        'Through the knuckle\'s toothed boss and the neck leg',
+        '!In the hex pocket on the outside of the leg'],
+    'Neck fork': [
+        '!Press into the two pockets under the neck leg\'s tab',
+        'Down through the fork into those two nuts'],
+    'Neck cross': [
+        'The nod pin: side to side through the fork and the cross',
+        'On the pin\'s end. Snug, then back off a quarter turn'],
+    'Head frame and head twist servo': [
+        'Through the head twist servo\'s ears into the head frame\'s cage, shaft down'],
+    'Neck top': [
+        'Up through the neck top into the head twist servo\'s disc horn, from underneath',
+        'The tilt pin: front to back through the neck top\'s tabs and the cross',
+        'On the tilt pin\'s end'],
+    'Jaw and paddles': [
+        'The jaw hinge: through the jaw lever\'s cheeks and the hinge block',
+        'On the hinge pin\'s end. Leave it free to swing',
+        '2 per paddle, through its long slot: upper into the head frame, lower onto the jaw tongue',
+        'One on each, with a dab of thread lock'],
+    'Pull units on the pole': [
+        '4 per pull unit, through it into the pull-unit mount\'s pad',
+        '4 per servo, through its ears into the pull unit',
+        '4 per drum, through the drum into its servo\'s disc horn'],
+    'Run the five lines': [
+        'One per drum, in its small hole: traps the line',
+        'Under each of those M3 x 8 heads'],
+    'Right arm: post': [
+        'Through the post foot\'s flange into the plate',
+        'Pinch bolts: 1 in the post foot\'s lug, 1 in the post top\'s lug',
+        'On the far end of each'],
+    'Right arm: base and pan servo': [
+        'Up from under the post top, through its toothed boss into the arm base',
+        'On the M6 x 30\'s end, inside the arm base',
+        'Through the pan servo\'s ears into the arm base'],
+    'Right arm: tilt servo': [
+        'From inside the bracket\'s cage, through its cross into the pan servo\'s disc horn. Before the tilt servo',
+        'Through the tilt servo\'s ears into the bracket\'s cage'],
+    'Right arm: tilt yoke': [
+        '!Press into the four pockets in the yoke\'s top, before the yoke goes on',
+        'The pivot: through the yoke\'s plain hub into the nyloc in the bracket\'s cage',
+        '!Into the hex pocket in the bracket\'s cage floor, before the tilt servo (step 28)',
+        'One between the yoke and the cage, two under the M5 x 16 head',
+        'Through the yoke\'s slotted arm into the tilt servo\'s disc horn'],
+    'Right arm: piston stage and servo': [
+        '2 through the stage\'s cage floor, 2 through the shelf access holes, into the yoke\'s M4 nuts',
+        'Through the piston servo\'s ears into the stage, shaft up'],
+    'Right arm: pinion': [
+        'Through the pinion into the piston servo\'s disc horn'],
+    'Right arm: rack and guide': [
+        '!Slide into the two slots at the back of the rack guide',
+        'Up through the shelf into those two nuts',
+        'End stop: through the hole in the rack\'s tail',
+        'On the end-stop bolt'],
+    'Right arm: clamp the puppet arm rod': [
+        'Through the cap and the V clamp on the rack\'s front, rod between them',
+        'On each of those two bolts'],
+    'Speaker on the left arm post': [
+        'Pinch bolt through the knuckle\'s lug, round the left arm post',
+        'On the far end of that pinch bolt',
+        'Through the knuckle\'s toothed boss and the speaker mount',
+        '!In the hex pocket on the mount'],
+}
+
+for _st in STEPS:
+    assert len(WHERE.get(_st[1], [])) == len(_st[3]), _st[1]
+
+
 def _totals():
     """Hardware for the whole build, added up from the steps (the left arm repeats the right arm's)."""
     tot, where = {}, {}
@@ -463,6 +584,16 @@ def pick_axis(sc, new, old):
 
 
 # ---------------------------------------------------------------------- pages
+def wrap_px(d, text, f, width):
+    out, line = [], ''
+    for w in text.split(' '):
+        if d.textlength((line + ' ' + w).strip(), font=f) > width:
+            out.append(line); line = w
+        else:
+            line = (line + ' ' + w).strip()
+    return out + [line]
+
+
 def picture(name, w, h):
     """A saved render from docs/ (the electronics box comes from 3D Builds, not this CAD model), fitted into w x h."""
     img = Image.open(os.path.join(DOCS, name)).convert('RGB')
@@ -606,48 +737,27 @@ def page_step(sc, idx, total, stage, title, new, fast, note, opt, shown_old, all
         ax = pick_axis(sc, new, all_old)
         dist = max(sc.extent(frame), 90) * 0.55
         explode = tuple(a * dist for a in ax)
-    tubes = line_tubes(sc) if opt.get('lines') else ()
-    if opt.get('picture'):
-        im = picture(opt['picture'], 1000, 1000)
-        px = None
-    else:
-        im, px = render_step(sc, shown_old, new, explode, frame, view, 1000, mark, tubes=tubes)
-    d2 = ImageDraw.Draw(im)
-    if explode != (0, 0, 0):
-        for n in new[:6]:
-            if sc.extent([n]) > 260 and n not in frame:
-                continue
-            c0 = sc.centre([n])
-            a = px(tuple(c0[k] + explode[k] for k in range(3)))
-            b = px(tuple(c0[k] + explode[k] * 0.12 for k in range(3)))
-            arrow(d2, a, b)
-    # code badge on every new printed part
-    placed = []
-    for n in new:
-        c = code_of(n)
-        if not c or (sc.extent([n]) > 400 and n not in frame):
-            continue
-        c0 = sc.centre([n])
-        x, y = px(tuple(c0[k] + explode[k] for k in range(3)))
-        x, y = x + 40, y - 40
-        for qx, qy in placed:
-            if abs(qx - x) < 120 and abs(qy - y) < 56:
-                y = qy + 60
-        placed.append((x, y))
-        f = font(34)
-        w = d2.textlength(c, font=f)
-        d2.rounded_rectangle([x - w / 2 - 14, y - 26, x + w / 2 + 14, y + 26], 12, fill=ORANGE, outline=INK, width=3)
-        d2.text((x, y), c, font=f, fill=(255, 255, 255), anchor='mm')
-    p.paste(im, (120, 425))
-    if opt.get('wire'):
-        d.rounded_rectangle([70, 1410, 1170, 1460], 12, fill=(240, 250, 240), outline=(38, 150, 64), width=4)
-        d.text((92, 1435), 'Don\'t fit the horn yet: wire it first, next page (%db).' % idx, font=font(25), fill=(38, 120, 54), anchor='lm')
-    if opt.get('lines'):
-        for k, (lab, col) in enumerate((('nod: 2 lines', (242, 90, 25)), ('tilt: 2 lines', (25, 140, 242)), ('jaw: 1 line + rubber band', (38, 178, 64)))):
-            d.rounded_rectangle([70 + k * 330, 1420, 100 + k * 330, 1450], 6, fill=col)
-            d.text((110 + k * 330, 1435), lab, font=font(24), fill=INK, anchor='lm')
+    # the text under the picture is drawn first, so the picture can shrink to make room for it
+    strip = Image.new('RGB', (PW, 900), (255, 255, 255))
+    d = ImageDraw.Draw(strip)
+    # where each fixing goes
+    y = 0
+    wl = WHERE.get(title, [])
+    if wl:
+        d.text((60, y), 'WHERE EACH ONE GOES', font=font(20), fill=ORANGE)
+        y += 30
+        for (kind, size, qty, _), t in zip(fast, wl):
+            first = t.startswith('!')
+            t = t.lstrip('!')
+            lab = '%dx %s' % (qty, size)
+            d.text((60, y), lab, font=font(20), fill=INK)
+            col = (200, 30, 30) if first else INK
+            ls = wrap_px(d, ('FIRST: ' if first else '') + t, font(20, first), PW - 330)
+            for ln in ls:
+                d.text((260, y), ln, font=font(20, first), fill=col); y += 26
+            y += 4
+        y += 8
     # parts list: every new part by code and plain name, identical ones counted together
-    y = 1475
     rows = {}
     for n in new:
         c, nm = plain(n)
@@ -682,7 +792,7 @@ def page_step(sc, idx, total, stage, title, new, fast, note, opt, shown_old, all
             else:
                 line = (line + ' ' + w).strip()
         lines.append(line)
-        fsz = 27 if len(lines) <= 3 and y < 1620 else 23
+        fsz = 25 if len(lines) <= 3 else 22
         if fsz != 27:
             words, line, lines = note.split(' '), '', []
             for w in words:
@@ -694,6 +804,53 @@ def page_step(sc, idx, total, stage, title, new, fast, note, opt, shown_old, all
         y += 6
         for ln in lines[:4]:
             d.text((60, y), ln, font=font(fsz, False), fill=INK); y += fsz + 9
+    strip_h = y + 6
+    d = ImageDraw.Draw(p)
+    banner = 60 if (opt.get('wire') or opt.get('lines')) else 0
+    rsz = int(max(560, min(980, PH - 50 - 425 - banner - strip_h)))
+    tubes = line_tubes(sc) if opt.get('lines') else ()
+    if opt.get('picture'):
+        im = picture(opt['picture'], rsz + 20, rsz)
+        px = None
+    else:
+        im, px = render_step(sc, shown_old, new, explode, frame, view, rsz, mark, tubes=tubes)
+    d2 = ImageDraw.Draw(im)
+    if explode != (0, 0, 0):
+        for n in new[:6]:
+            if sc.extent([n]) > 260 and n not in frame:
+                continue
+            c0 = sc.centre([n])
+            a = px(tuple(c0[k] + explode[k] for k in range(3)))
+            b = px(tuple(c0[k] + explode[k] * 0.12 for k in range(3)))
+            arrow(d2, a, b)
+    # code badge on every new printed part
+    placed = []
+    for n in new:
+        c = code_of(n)
+        if not c or (sc.extent([n]) > 400 and n not in frame):
+            continue
+        c0 = sc.centre([n])
+        x, y = px(tuple(c0[k] + explode[k] for k in range(3)))
+        x, y = x + 40, y - 40
+        for qx, qy in placed:
+            if abs(qx - x) < 120 and abs(qy - y) < 56:
+                y = qy + 60
+        placed.append((x, y))
+        f = font(34)
+        w = d2.textlength(c, font=f)
+        d2.rounded_rectangle([x - w / 2 - 14, y - 26, x + w / 2 + 14, y + 26], 12, fill=ORANGE, outline=INK, width=3)
+        d2.text((x, y), c, font=f, fill=(255, 255, 255), anchor='mm')
+    p.paste(im, ((PW - im.width) // 2, 425))
+    yb = 425 + rsz + 5
+    if opt.get('wire'):
+        d.rounded_rectangle([70, yb, 1170, yb + 50], 12, fill=(240, 250, 240), outline=(38, 150, 64), width=4)
+        d.text((92, yb + 25), 'Don\'t fit the horn yet: wire it first, next page (%db).' % idx, font=font(25), fill=(38, 120, 54), anchor='lm')
+    if opt.get('lines'):
+        for k, (lab, col) in enumerate((('nod: 2 lines', (242, 90, 25)), ('tilt: 2 lines', (25, 140, 242)), ('jaw: 1 line + rubber band', (38, 178, 64)))):
+            d.rounded_rectangle([70 + k * 330, yb + 10, 100 + k * 330, yb + 40], 6, fill=col)
+            d.text((110 + k * 330, yb + 25), lab, font=font(24), fill=INK, anchor='lm')
+    p.paste(strip.crop((0, 0, PW, strip_h)), (0, yb + banner))
+    d = ImageDraw.Draw(p)
     d.text((PW - 60, PH - 40), '%d / %d' % (idx, total), font=font(24, False), fill=(130, 130, 130), anchor='rm')
     return p
 
