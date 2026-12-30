@@ -10,6 +10,8 @@ Three plates in `print/strong/`: stronger lean parts (L2n, L3n, L4n), the counte
 - The PVC pole is still under target if someone grabs it (1.7 against 2). A snug timber dowel inside should stiffen it.
 - The small parts plate in `print/scad/` is out of date. Only 12 M5 washers are needed, printed or bought.
 
+- **L6 pinch bolts (30 Dec):** the M5 x 25 can't get past the side pads (the bolt path clips the pad corner by 0.8 to 2.5 mm). Printed fix: file a notch 3 mm deep into the tilt pad's corner at each bolt, bolt in from that side (`docs/L6_pinch_fix.png`). Not fixed in the CAD yet: an L6n would need asking.
+
 ## Not ready
 
 The test puppet in `test-puppet/` is an outside shape only.
