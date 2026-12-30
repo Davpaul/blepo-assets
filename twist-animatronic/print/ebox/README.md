@@ -1,0 +1,49 @@
+# Electronics box, PSU clamps and spare-lead box
+
+From the 3D Builds design "Twist electronics box". Every STL is already laid flat the way it prints.
+
+**Fit sizes come from photos: sand or hot glue to suit.** The Molex windows, the standby plug window and collar, and the switch hole are the ones most likely to need it.
+
+## Plates
+
+Sliced with `artillery_x1_PETG_box.ini` (PrusaSlicer 2.7). Each plate is under 12 hours.
+
+| Plate | File | Parts | PETG | Time |
+|---|---|---|---|---|
+| 1 | `plate1_tray.3mf` | Box tray | 177 g, 57.9 m | 11 h 44 m |
+| 2 | `plate2_lids_collar.3mf` | Box lid, lead-box lid, standby collar | 99 g, 32.3 m | 6 h 51 m |
+| 3 | `plate3_leadbox_clamps.3mf` | Lead box, 2 PSU clamps | 155 g, 50.8 m | 10 h 19 m |
+| | | **Total** | **431 g, 141 m** | **about 29 h** |
+
+## Parts
+
+| Part | STL | Count | PETG | Time alone | Way up | Supports |
+|---|---|---|---|---|---|---|
+| Box tray | `ebox_tray.stl` | 1 | 177 g | 11 h 44 m | Floor on the bed | None |
+| Box lid | `ebox_lid.stl` | 1 | about 77 g | about 5 h 20 m | Top face on the bed, snap tabs up | None |
+| Standby plug collar | `standby_collar.stl` | 1 | under 1 g | about 6 m | As laid out | None |
+| PSU U clamp | `psu_clamp.stl` | **2** | about 20 g each | about 1 h 30 m each | On its side | None |
+| Spare-lead box | `lead_box.stl` | 1 | about 115 g | about 7 h 44 m | Floor on the bed | None |
+| Lead-box lid | `lead_box_lid.stl` | 1 | about 21 g | about 2 h 40 m | Flat, labels up | None |
+
+Times for single parts with an "about" were sliced at the parts profile's speeds or estimated; the plate times are the ones to go by.
+
+## Settings
+
+- PETG, 240 C hot end (stock limit), bed as you normally run PETG.
+- Glue stick on the glass. Let the bed cool before you take the parts off.
+- `artillery_x1_PETG_box.ini` is `../artillery_x1_PETG_parts.ini` with 3 walls, 15 % gyroid, 4 top and bottom layers, supports off, and a little faster (walls 60, infill 100, solid 80 mm/s). The box doesn't need the rig's strong settings. With the parts profile the tray alone takes about 22 hours.
+- Supports: none needed on any part, checked in the design with each part the way up shown.
+- Screws: 10 wood screws 3.5 x 16 mm for the PSU clamps and lead box. No threads, nuts or inserts in any part.
+
+## Checks done (30 Dec)
+
+| Check | Result |
+|---|---|
+| Parts colliding, as assembled | Pass |
+| Supports, each part as laid out | None needed |
+| Fits a 300 x 300 bed | Yes, all six, and all three plates |
+| Thinnest walls | Clamps 2.1 mm. The box walls are 2 to 2.4 mm. A few slivers under 1 mm where features meet (lettering on the lid, the lead-box lid groove corners, the lid's click groove at its very end, one spot in the tray floor channels). They may print thin or drop out; none holds anything up |
+| Snap, slide and click fits | Not tested. Sand or glue to suit |
+
+The design is untested in use. Have someone qualified look it over before it goes into service: it carries 5 V at up to 10 A.
