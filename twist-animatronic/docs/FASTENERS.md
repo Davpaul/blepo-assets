@@ -50,7 +50,7 @@ If a kit's photo doesn't list the lengths in the table below, don't buy it. Chec
 | [ ] | M8 large (penny) washer | 2 | 2 | Pivot |
 | [ ] | 1/4"-20 hex nut | 1 | 1 | Tripod thread, in the tripod foot |
 
-The M5 washers are printed, not bought: `print/scad/stl/washer_m5.stl`, 1.2 mm. You need 8, two under each pivot bolt head (the one between yoke and cage is optional, there's often no room), as can the sheath clips. Count 13 servos for the ear screws even though you have 11 now. The last two go in when you buy the servos.
+The M5 washers are printed, not bought: `print/scad/stl/washer_m5.stl`, 1.2 mm. You need 12, three under each of the four pivot bolt heads, none between yoke and cage, as can the sheath clips. Count 13 servos for the ear screws even though you have 11 now. The last two go in when you buy the servos.
 
 ## What changed from the version 2 list
 
