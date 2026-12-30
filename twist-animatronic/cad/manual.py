@@ -68,6 +68,45 @@ def code_of(n):
         if n == pre or n.startswith(pre + '_'):
             return c
     return None
+# Plain names for every part, as the parts list on each step shows them. Printed parts also carry their code.
+PLAIN = {'tripod_foot': 'tripod foot', 'deck_fixed': 'fixed plate (12 mm board)', 'twist_servo_mount': 'twist servo mount',
+         'twist_pulley_servo': 'small pulley, 40 teeth', 'twist_pulley_turn': 'big pulley, 72 teeth', 'lazy_susan': 'lazy susan',
+         'turn_beam': 'turning beam (board)', 'pivot_bolt': 'pivot bolt M8 x 100', 'twist_belt': 'GT2 belt, 6 mm, about 40 cm',
+         'pole_support': 'your bearing (not drawn)', 'post_foot': 'post foot', 'pipe_pole': 'pole, 25 mm conduit, 25 cm',
+         'pole_pull_mount': 'pull-unit mount', 'pole_cap': 'pole cap', 'lean_bracket_L': 'lean bracket (strong)',
+         'lean_roll_yoke': 'roll yoke (strong)', 'lean_pitch_yoke': 'pitch yoke (strong)', 'carriage': 'carriage',
+         'pipe_entry': 'entry pipe, 25 mm conduit, 48 cm', 'counterweight': 'counterweight cup + lid', 'knuckle': 'knuckle',
+         'neck_leg': 'neck leg', 'neck_fork': 'neck fork', 'neck_cross': 'neck cross', 'neck_top': 'neck top',
+         'head_frame2': 'head frame', 'jaw_lever': 'jaw lever', 'paddle': 'paddle', 'pull_unit': 'pull unit', 'drum': 'drum',
+         'pipe_post': 'arm post, 25 mm conduit, 23 cm', 'post_top': 'post top', 'arm_base': 'arm base',
+         'arm_bracket_L': 'tilt bracket', 'arm_tilt_yoke': 'tilt yoke', 'arm_slide_stage': 'piston stage',
+         'arm_rack_guide': 'rack guide', 'arm_rack': 'rack', 'arm_pinion': 'pinion', 'arm_rod_cap': 'rod clamp cap',
+         'arm_rod': 'puppet arm rod (yours)', 'speaker_mount': 'speaker mount'}
+SERVO_JOB = {'servo_yaw': 'body twist', 'servo_lean_roll': 'side lean', 'servo_lean_pitch': 'forward lean',
+             'servo_head_twist': 'head twist', 'servo_nod': 'head nod', 'servo_tilt': 'head tilt', 'servo_jaw': 'jaw',
+             'servo_pan': 'arm pan', 'servo_tilt_l': 'left arm tilt', 'servo_tilt_r': 'right arm tilt', 'servo_ext': 'arm piston'}
+
+
+def plain(n):
+    """(code or '', plain name) for a scene part."""
+    side = ''
+    base = n
+    for suf, word in (('_l', 'left '), ('_r', 'right ')):
+        if n.endswith(suf) and n not in ('servo_tilt',):
+            base, side = n[:-2], word
+    if n.startswith('servo_'):
+        job = SERVO_JOB.get(n) or SERVO_JOB.get(base, base[6:].replace('_', ' '))
+        if side and not job.startswith(side.strip()):
+            job = side + job
+        return '', 'servo: %s (%s)' % (job, SERVO.get(n, 'MG996R'))
+    for pre in ('pull_unit', 'drum', 'post_foot', 'knuckle', 'paddle'):
+        if base.startswith(pre):
+            extra = base[len(pre):].strip('_').replace('_', ' ')
+            word = {'nod': 'nod', 'tilt': 'tilt', 'jaw': 'jaw', 'pole': 'pole', 'upper': 'upper', 'lower': 'lower',
+                    'speaker': 'speaker', '5': 'neck'}.get(extra, extra)
+            return code_of(n) or '', '%s%s%s' % (side, PLAIN[pre], (', ' + word) if word else '')
+    return code_of(n) or '', side + PLAIN.get(base, base.replace('_', ' '))
+
 ELEC = ['esp32_board', 'esp32_terminals', 'esp32_devkit', 'esp32_module', 'pca_board', 'pca_headers', 'pca_pins', 'pca_terminal',
         'pca_cap', 'wago_pos', 'wago_pos_levers', 'wago_neg', 'wago_neg_levers', 'power_fuse', 'power_fuse_blade', 'power_switch', 'power_switch_rocker']
 
@@ -81,7 +120,10 @@ STEPS = [
      [F('wood', '3.5 x 16', 10, 'PSU clamps')],
      'Print and fill the box first: follow its own Build it steps in 3D Builds. Set the PSU fan up, front left of the plate, '
      'tape its spare plugs and coil them in the lead box. Clamps over the PSU, then screw the box down beside it.',
-     {'picture': 'psu_mount.png', 'before': ['overview', 'board'], 'after': ['signal']}),
+     {'picture': 'psu_mount.png', 'before': ['overview', 'board'], 'after': ['signal'],
+      'parts': [('', 'electronics box tray (print/ebox)', 1), ('', 'electronics box lid', 1), ('', 'standby plug collar', 1),
+                ('', 'PSU U clamp', 2), ('', 'spare-lead box', 1), ('', 'spare-lead box lid', 1),
+                ('', 'old PC power supply (ATX)', 1)]}),
     ('1  BASE', 'Power in and first switch-on', [], [],
      'Follow pages W4 and W5. Meter check before any servo goes on. Then flash the firmware and open the panel on your phone.',
      {'picture': 'ebox_wiring_top.png', 'after': ['psu', 'power', 'big', 'plug']}),
@@ -566,10 +608,10 @@ def page_step(sc, idx, total, stage, title, new, fast, note, opt, shown_old, all
         explode = tuple(a * dist for a in ax)
     tubes = line_tubes(sc) if opt.get('lines') else ()
     if opt.get('picture'):
-        im = picture(opt['picture'], 1100, 1000)
+        im = picture(opt['picture'], 1000, 1000)
         px = None
     else:
-        im, px = render_step(sc, shown_old, new, explode, frame, view, 1100, mark, tubes=tubes)
+        im, px = render_step(sc, shown_old, new, explode, frame, view, 1000, mark, tubes=tubes)
     d2 = ImageDraw.Draw(im)
     if explode != (0, 0, 0):
         for n in new[:6]:
@@ -596,31 +638,42 @@ def page_step(sc, idx, total, stage, title, new, fast, note, opt, shown_old, all
         w = d2.textlength(c, font=f)
         d2.rounded_rectangle([x - w / 2 - 14, y - 26, x + w / 2 + 14, y + 26], 12, fill=ORANGE, outline=INK, width=3)
         d2.text((x, y), c, font=f, fill=(255, 255, 255), anchor='mm')
-    p.paste(im, (70, 440))
+    p.paste(im, (120, 425))
     if opt.get('wire'):
-        d.rounded_rectangle([70, 1480, 1170, 1538], 12, fill=(240, 250, 240), outline=(38, 150, 64), width=4)
-        d.text((92, 1509), 'Don\'t fit the horn yet: wire it first, next page (%db).' % idx, font=font(25), fill=(38, 120, 54), anchor='lm')
+        d.rounded_rectangle([70, 1410, 1170, 1460], 12, fill=(240, 250, 240), outline=(38, 150, 64), width=4)
+        d.text((92, 1435), 'Don\'t fit the horn yet: wire it first, next page (%db).' % idx, font=font(25), fill=(38, 120, 54), anchor='lm')
     if opt.get('lines'):
         for k, (lab, col) in enumerate((('nod: 2 lines', (242, 90, 25)), ('tilt: 2 lines', (25, 140, 242)), ('jaw: 1 line + rubber band', (38, 178, 64)))):
-            d.rounded_rectangle([70 + k * 330, 1500, 100 + k * 330, 1530], 6, fill=col)
-            d.text((110 + k * 330, 1515), lab, font=font(24), fill=INK, anchor='lm')
-    # parts list
-    y = 1560
-    names = []
+            d.rounded_rectangle([70 + k * 330, 1420, 100 + k * 330, 1450], 6, fill=col)
+            d.text((110 + k * 330, 1435), lab, font=font(24), fill=INK, anchor='lm')
+    # parts list: every new part by code and plain name, identical ones counted together
+    y = 1475
+    rows = {}
     for n in new:
-        c = code_of(n)
-        names.append(((c + ' ') if c else '') + n.replace('_', ' ') + (' (%s)' % SERVO[n] if n in SERVO else ''))
-    if names:
-        txt = 'New: ' + ', '.join(names)
-        words, line, lines = txt.split(' '), '', []
-        for w in words:
-            if d.textlength(line + ' ' + w, font=font(22, False)) > PW - 130:
-                lines.append(line); line = w
-            else:
-                line = (line + ' ' + w).strip()
-        lines.append(line)
-        for ln in lines[:3]:
-            d.text((60, y), ln, font=font(22, False), fill=(90, 90, 90)); y += 30
+        c, nm = plain(n)
+        rows[(c, nm)] = rows.get((c, nm), 0) + 1
+    for c, nm, q in opt.get('parts', []):
+        rows[(c, nm)] = q
+    if rows:
+        items = list(rows.items())
+        ncol = 2 if len(items) <= 6 else 3
+        cw = (PW - 110) // ncol
+        nrow = -(-len(items) // ncol)
+        fs = 22 if ncol == 2 else 18
+        d.text((60, y), 'IN THIS STEP', font=font(20), fill=ORANGE)
+        y += 30
+        for k, ((c, nm), q) in enumerate(items):
+            x, yy = 60 + (k // nrow) * cw, y + (k % nrow) * (fs + 10)
+            if c:
+                w = d.textlength(c, font=font(fs))
+                d.rounded_rectangle([x, yy - 2, x + w + 14, yy + fs + 4], 6, fill=ORANGE)
+                d.text((x + 7, yy), c, font=font(fs), fill=(255, 255, 255))
+                x += w + 22
+            t = nm + ('  x%d' % q if q > 1 else '')
+            while d.textlength(t, font=font(fs, False)) > cw - (x - 60 - (k // nrow) * cw) - 10 and len(t) > 8:
+                t = t[:-2]
+            d.text((x, yy), t, font=font(fs, False), fill=INK)
+        y += nrow * (fs + 10) + 8
     if note:
         words, line, lines = note.split(' '), '', []
         for w in words:
@@ -629,9 +682,18 @@ def page_step(sc, idx, total, stage, title, new, fast, note, opt, shown_old, all
             else:
                 line = (line + ' ' + w).strip()
         lines.append(line)
-        y = max(y, 1620)
-        for ln in lines[:3]:
-            d.text((60, y), ln, font=font(27, False), fill=INK); y += 38
+        fsz = 27 if len(lines) <= 3 and y < 1620 else 23
+        if fsz != 27:
+            words, line, lines = note.split(' '), '', []
+            for w in words:
+                if d.textlength(line + ' ' + w, font=font(fsz, False)) > PW - 130:
+                    lines.append(line); line = w
+                else:
+                    line = (line + ' ' + w).strip()
+            lines.append(line)
+        y += 6
+        for ln in lines[:4]:
+            d.text((60, y), ln, font=font(fsz, False), fill=INK); y += fsz + 9
     d.text((PW - 60, PH - 40), '%d / %d' % (idx, total), font=font(24, False), fill=(130, 130, 130), anchor='rm')
     return p
 
