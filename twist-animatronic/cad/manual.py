@@ -77,15 +77,14 @@ STEPS = [
      [F('nut', '1/4"-20', 1, 'from below'), F('nut', 'M8', 1, 'from above'), F('wood', '3.5 x 16', 4)],
      'Press both nuts in first. Drill the plate from the template (docs/boards). The foot centres on the 8.5 mm pivot hole.',
      {'view': 'below', 'frame': ['tripod_foot']}),
-    ('1  BASE', 'Electronics onto the plate', ELEC,
-     [F('wood', '3 x 20', 4, 'ESP32, spacers'), F('wood', '2.5 x 20', 4, 'servo board'), F('wood', '3 x 12', 2, 'switch')],
-     'Both boards sit on 7 mm spacers, front left: the template marks the spot. Servo board pins toward the back, '
-     'ESP32 USB socket toward the left edge. Switch and fuse beside them, Wagos loose (or a dab of hot glue).',
-     {'view': 'top', 'before': ['overview', 'board'], 'after': ['signal']}),
+    ('1  BASE', 'Electronics box and PC power supply', [],
+     [F('wood', '3.5 x 16', 10, 'PSU clamps')],
+     'Print and fill the box first: follow its own Build it steps in 3D Builds. Set the PSU fan up, front left of the plate, '
+     'tape its spare plugs and coil them in the lead box. Clamps over the PSU, then screw the box down beside it.',
+     {'picture': 'psu_mount.png', 'before': ['overview', 'board'], 'after': ['signal']}),
     ('1  BASE', 'Power in and first switch-on', [], [],
      'Follow pages W4 and W5. Meter check before any servo goes on. Then flash the firmware and open the panel on your phone.',
-     {'view': 'top', 'frame': ['wago_pos', 'pca_board'], 'mark': ['wago_pos', 'wago_neg', 'power_fuse', 'power_switch', 'power_switch_rocker', 'pca_board', 'pca_terminal'],
-      'after': ['psu', 'power', 'big', 'plug']}),
+     {'picture': 'ebox_wiring_top.png', 'after': ['psu', 'power', 'big', 'plug']}),
     ('1  BASE', 'Twist servo on the fixed plate', ['twist_servo_mount', 'servo_yaw'],
      [EARS, F('wood', '3.5 x 12', 4, 'mid-slot')],
      'Shaft up, near the front right. Screws in the middle of the slots so it can slide to tension the belt.', W('servo_yaw')),
@@ -422,6 +421,21 @@ def pick_axis(sc, new, old):
 
 
 # ---------------------------------------------------------------------- pages
+def picture(name, w, h):
+    """A saved render from docs/ (the electronics box comes from 3D Builds, not this CAD model), fitted into w x h."""
+    img = Image.open(os.path.join(DOCS, name)).convert('RGB')
+    r = min(w / img.width, h / img.height)
+    img = img.resize((int(img.width * r), int(img.height * r)), Image.LANCZOS)
+    out = Image.new('RGB', (w, h), (255, 255, 255))
+    out.paste(img, ((w - img.width) // 2, (h - img.height) // 2))
+    return out
+
+
+def rig_names(sc):
+    """Everything but the old on-plate electronics, which the electronics box replaces."""
+    return [n for n in sc.names if not n.startswith(('esp32', 'pca_', 'power_', 'wago_'))]
+
+
 def blank():
     return Image.new('RGB', (PW, PH), (255, 255, 255))
 
@@ -437,7 +451,7 @@ def page_cover(sc):
     d = ImageDraw.Draw(p)
     d.text((PW // 2, 150), 'TWIST', font=font(170), fill=INK, anchor='mm')
     d.text((PW // 2, 290), 'animatronic core', font=font(64, False), fill=INK, anchor='mm')
-    names = [n for n in sc.names]
+    names = rig_names(sc)
     im, _ = render_step(sc, names, [], (0, 0, 0), ['tripod_foot', 'head_frame2', 'arm_rod_l', 'arm_rod_r', 'deck_fixed'], 'front', 1150)
     p.paste(im, (45, 380))
     d.text((PW // 2, 1600), 'Assembly instructions', font=font(46), fill=INK, anchor='mm')
@@ -496,19 +510,19 @@ def page_hardware():
 
 
 WIRING_KIT = [  # (item, qty, what for)
-    ('Old PC power supply (ATX), +5 V 15 A or more', '1', 'Salvaged from an old desktop. Sits on the floor. Never open its metal box'),
-    ('Wago 221-415 lever connectors (or 15 A choc block)', '2', 'Power splitters, + and -'),
-    ('Inline blade fuse holder + 10 A fuse', '1', 'In the red +5 V bundle, at the plate'),
-    ('Small switch (any rocker or toggle)', '1', 'Servo power on and off. It only switches the thin green wire'),
-    ('Old USB cable to fit your ESP32 (or a USB breakout)', '1', 'Powers the ESP32 from the supply\'s purple standby wire'),
+    ('Old PC power supply (ATX), +5 V 15 A or more', '1', 'Salvaged. Sits in two printed clamps on the plate. Never open its metal box'),
+    ('Printed electronics box, PSU clamps and lead box', '1 set', 'From 3D Builds (Twist electronics box). Its Build it steps say how to fill it'),
+    ('Wago 221-415 lever connectors, 5-way', '4', 'Join, +5 V and two GND, inside the box'),
+    ('Bare ATO blade fuse holder + 10 A fuse', '1', 'Between the join Wago and the +5 V Wago'),
+    ('Rocker switch, KCD1 style, 2-pin', '1', 'Servo power on and off. It only switches the thin green wire'),
+    ('Molex tails, 2 (male end, yellow pin out)', '2', 'Cut from Molex-to-SATA adapters or a Molex extension. The PSU plugs into them'),
+    ('Servo extension (male end) + POWER SW 2-way lead', '1 each', 'The keyed standby plug: green and purple. Needs its printed collar'),
+    ('USB-C breakout board + short USB C-to-C cable', '1 each', 'Standby 5 V to the ESP32. Loops outside the box'),
     ('PCA9685 16-channel servo board', '1', 'Every servo plugs into this. Yours has pins and capacitor on'),
-    ('Spacers about 7 mm', '8', 'Under both boards. Nylon, or 2 nuts each'),
-    ('ESP32 screw-terminal breakout (38 pin)', '1', 'Holds the ESP32, screws to the plate'),
-    ('4 female-to-bare jumper wires, or 22 AWG', '4', 'Servo board to the ESP32: VCC, GND, SDA, SCL'),
-    ('16 AWG wire, red + black', '1 m', 'Only if the supply\'s wires don\'t reach the plate'),
+    ('4 female-to-female jumper wires', '4', 'Servo board to the ESP32: GND, SCL, SDA, VCC'),
     ('Servo extension lead, 50 cm', '10', 'Pull units 3, arms 6, head 1'),
     ('Servo extension lead, 100 cm', '3', 'Lean 2, head 1'),
-    ('Electrical tape or heat-shrink', '1', 'Every unused supply wire, and the lean lead stubs'),
+    ('Electrical tape or heat-shrink, ferrules', '1', 'Every join, and the lean lead stubs. Ferrules on the servo board terminal'),
     ('Zip ties + spiral wrap', '1 pack', 'Every 10 cm along pipes'),
 ]
 
@@ -551,7 +565,11 @@ def page_step(sc, idx, total, stage, title, new, fast, note, opt, shown_old, all
         dist = max(sc.extent(frame), 90) * 0.55
         explode = tuple(a * dist for a in ax)
     tubes = line_tubes(sc) if opt.get('lines') else ()
-    im, px = render_step(sc, shown_old, new, explode, frame, view, 1100, mark, tubes=tubes)
+    if opt.get('picture'):
+        im = picture(opt['picture'], 1100, 1000)
+        px = None
+    else:
+        im, px = render_step(sc, shown_old, new, explode, frame, view, 1100, mark, tubes=tubes)
     d2 = ImageDraw.Draw(im)
     if explode != (0, 0, 0):
         for n in new[:6]:
@@ -653,7 +671,7 @@ def main():
     p = blank()
     d = ImageDraw.Draw(p)
     d.text((PW // 2, 130), 'Done', font=font(150), fill=INK, anchor='mm')
-    im, _ = render_step(sc, sc.names, [], (0, 0, 0), ['tripod_foot', 'head_frame2', 'arm_rod_l', 'arm_rod_r', 'deck_fixed'], 'front', 1150)
+    im, _ = render_step(sc, rig_names(sc), [], (0, 0, 0), ['tripod_foot', 'head_frame2', 'arm_rod_l', 'arm_rod_r', 'deck_fixed'], 'front', 1150)
     p.paste(im, (45, 230))
     for k, t in enumerate(['Next: calibrate each joint on the ESP32 panel.',
                            'See the Calibrate stage of BUILD.md.',

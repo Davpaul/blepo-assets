@@ -31,7 +31,7 @@ NEMA 17 steppers on TMC2208 or TMC2209 drivers for nod, tilt, mouth and body twi
 ## Still to do
 
 - **Firmware:** arm limits so hands and rods can't hit the head, arms swing out before a side lean, 18 degree lean limits for the test puppet, and playing the emotion files.
-- **Power (29 Dec):** old PC supply at 5 V, Wago splitters, the two lean servos powered round the board. Manual pages W4 to W6, WIRING.md.
+- **Manual (30 Dec):** the PDF now shows the electronics box (W1 to W7, steps 2 and 3): Molex tails, keyed standby plug, USB-C loop, PSU clamps. The per-servo "wire it" pages still draw each lead to the old on-plate board spot. `cad/electronics.py` and `docs/WIRING.md` still describe the old plate layout.
 - **Electronics:** now a PCA9685 servo board (28 Dec). Firmware, manual (pages W1 to W5) and WIRING.md updated. `lean_roll` is on channel 2. Set `range_deg` to 270 if the lean servos are the 270 degree type.
 - **Hardware:** holder for the bearing under the pole end (bearing type unknown).
 - **Measure:** the real Twist (height, back hole height and width, inside of the head) before cutting pipe for him, and the eye screens once bought.
