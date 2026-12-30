@@ -25,7 +25,7 @@ panels = [
     (M.Scene([('neck_top', old.val(), OR, None)]), 'below', 'OLD H5', (200, 30, 30),
      ['Front/back posts block the tilt pin.', 'Side posts hit the nod pin nut', 'past about 20 deg of tilt.', 'Line holes 1.6 mm: printed shut.']),
     (M.Scene([('neck_top', new.val(), OR, None)]), 'below', 'NEW H5n', (30, 140, 60),
-     ['Front/back posts 12 mm shorter.', 'Side posts 7 mm shorter.', 'Line holes 2.6 mm.', 'Everything else the same.']),
+     ['Front/back posts 12 mm shorter.', 'Side posts 7 mm shorter.', 'Line holes 3.5 mm.', 'Everything else the same.']),
     (scene(new, 28), 'front', 'H5n fitted, tilted 28 deg', (30, 140, 60),
      ['Both pins in, nothing touching', '(checked at nod -25 to 25 and', 'tilt -28 to 28).']),
 ]
