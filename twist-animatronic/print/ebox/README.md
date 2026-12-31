@@ -45,13 +45,13 @@ Only the tray changed. The printed lid and standby collar still fit. Picture: `.
 | Servo board | Drawn the right way round (cap and 6-pin header at the right end), moved 27 mm left so its I2C DuPonts clear the GND Wago |
 | USB-C breakout | Long side on the left wall, socket through 5V OUT |
 | ESP32 | 6 mm further back to make room |
-| STANDBY | Pocket for two single male DuPonts, thin plate the pins poke through, slot at the back for the wires |
+| STANDBY | Pocket for two single male DuPonts, thin plate the pins poke through, slot at the back for the wires. 1 mm side walls with 0.15 mm click lips hold them down (`../../docs/ebox_standby_clip.png`) |
 | PSU IN windows | 21.5 mm wide |
-| Fuse | Cradle gone: open bay |
+| Fuse | Cradle gone: open bay. Holder measured from the photo against the 50 mm bolt: 43.5 across the ears, 36 long (`../../docs/ebox_fuse_measured.png`). Ears toward the Wagos |
 | Rocker | OFF and ON under it. Fit the rocker with its I side over ON |
 | Wagos, outline | Unchanged |
 
-Checked: no parts collide with the lid on (exact check), 3 mm between the ESP32's DuPont wires and the lid. Not checked: the fuse holder size (a guess from the photo) and the USB-C pad order.
+Checked: no parts collide with the lid on (exact check), 3 mm between the ESP32's DuPont wires and the lid. Not checked: the fuse holder thickness (guessed 15 mm), the USB-C pad order, and the DuPont click lips (worked out by hand at about 1% bend, not printed yet: shave them if tight, glue if loose).
 
 ## Checks done (30 Dec)
 
