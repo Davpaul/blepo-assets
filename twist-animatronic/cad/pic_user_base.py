@@ -21,7 +21,7 @@ def mount(r, ang_from_front_cw):
     return f(((-42, -24), (42, -24), (42, 24), (-42, 24))), f(((-28, -15), (28, -15), (28, 15), (-28, 15))), (cx, cy)
 fig, axs = plt.subplots(1, 2, figsize=(16, 8.5))
 for ax, (title, r, ang, ok) in zip(axs, (('Where it is now (my estimate from the photo)', 128, 137, False),
-                                         ('Suggested: front right', 112, 70, True))):
+                                         ('Move it here', 112, 72, True))):
     ax.add_patch(Rectangle((-W / 2, -BACK), W, FRONT + BACK, fc='#e8d2a8', ec='k', lw=2))
     ax.add_patch(Rectangle((-80, FRONT - 160), 160, 160, fc='#c8c8c8', ec='#777'))
     for a in np.linspace(-TW, TW, 9):
@@ -35,17 +35,22 @@ for ax, (title, r, ang, ok) in zip(axs, (('Where it is now (my estimate from the
     ax.add_patch(Polygon(body, fc='#2a2a2a' if ok else '#c62828', ec='k', alpha=0.95))
     ax.add_patch(Circle(c, 12.7, fc='orange', ec='k'))
     ax.plot([0, c[0]], [0, c[1]], 'k:', lw=1)
-    ax.text(c[0] + 18, c[1] + 30, '%d mm' % r, fontsize=12)
-    for px in (-150, 150):
-        ax.add_patch(Circle((px, -20), 16, fc='#3b7bd6', ec='k'))
+    ax.text(c[0] + 18, c[1] + 30, '' if ok else '%d mm' % r, fontsize=12)
+    for px in ((-150, 160) if ok else (-150, 150)):
+        ax.add_patch(Rectangle((px - 32, -52), 64, 64, fc='#3b7bd6', ec='k', alpha=0.8))
+    if ok:
+        ax.annotate('', (0, -75), (160, -75), arrowprops=dict(arrowstyle='<->', color='#1f4fa8', lw=1.5))
+        ax.text(80, -88, 'right post centre 160', ha='center', color='#1f4fa8', fontsize=10)
+        ax.annotate('', (0, 35), (107, 35), arrowprops=dict(arrowstyle='<->', color='k', lw=1.5))
+        ax.text(150, 58, 'shaft: 107 right,\n35 in front of the pivot', fontsize=10)
     ax.text(0, FRONT + 18, 'FRONT', ha='center', fontsize=14, weight='bold')
     ax.text(-W / 2 + 8, -BACK + 10, 'blue dashed = beam at full twist (48 deg each way)', fontsize=10, color='#1f4fa8')
     if not ok:
         ax.text(c[0] + 40, c[1] - 95, 'beam hits the servo\nwhen he twists ~40 deg right', ha='center', color='#c62828', fontsize=12, weight='bold')
     else:
-        ax.text(c[0] + 10, c[1] - 120, 'clear at full twist\nbelt as drawn (112 mm)', ha='center', color='#1b7a2a', fontsize=12, weight='bold')
+        ax.text(150, -200, 'clear at full twist\nbelt as the manual', ha='center', color='#1b7a2a', fontsize=12, weight='bold')
     ax.set_title(title, fontsize=14, weight='bold'); ax.set_aspect('equal'); ax.axis('off')
     ax.set_xlim(-W / 2 - 15, W / 2 + 15); ax.set_ylim(-BACK - 15, FRONT + 40)
 fig.text(0.02, 0.01, 'Sizes guessed from the tape in your photos: board about 435 x 325 mm, pivot about 80 mm from the front edge. '
-         'Blue circles = arm posts as drawn (150 mm either side, 20 mm behind the pivot).\nDark box = servo cage (the part that stands up). Dotted = its flat base, which sits under the beam and is fine.', fontsize=11)
+         'Blue squares = arm post feet (B5), centres 20 mm behind the pivot. Right one moved out 10 mm to clear the servo.\nDark box = servo cage (the part that stands up). Dotted = its flat base, which sits under the beam and is fine.', fontsize=11)
 plt.savefig(sys.argv[1], dpi=100, bbox_inches='tight')
