@@ -47,6 +47,14 @@ def part(name, *a):
     return _cache[key]
 
 
+def spart(name, strong=True):
+    """The lean parts: the strong n versions (cad/strong.py) unless strong=False."""
+    if not strong:
+        return part(name)
+    import strong as S
+    return S.get(name + '_strong').val()
+
+
 def pipe(d, length):
     key = ('pipe', d, round(length, 1))
     if key not in _cache:
@@ -88,7 +96,7 @@ DEFAULT_POSE = dict(yaw=0, lean_roll=0, lean_pitch=0, head_yaw=0, head_roll=0, h
                     pan_l=0, tilt_l=0, ext_l=0, pan_r=0, tilt_r=0, ext_r=0)
 
 
-def build(d=26.7, pose=None, extras=True, locs=None):
+def build(d=26.7, pose=None, extras=True, locs=None, strong=True):
     """Returns a list of (name, located shape, colour, link id)."""
     q = dict(DEFAULT_POSE)
     q.update(pose or {})
@@ -144,14 +152,14 @@ def build(d=26.7, pose=None, extras=True, locs=None):
     add('pipe_pole', pipe(d, z_bore - (zturn1 + 2)), YAW * frame((POLE_X, POLE_Y, zturn1 + 2), (0, 0, 1), (0, 1, 0)), PIPE, 'turn')
     add('pole_cap', part('pole_cap', d), A, PRINT2, 'turn')
     # ---------------------------------------------------------- lean gimbal (top of the pole)
-    add('lean_bracket_L', part('bracket_L'), A, PRINT, 'turn')
+    add('lean_bracket_L', spart('bracket_L', strong), A, PRINT, 'turn')
     add('servo_lean_roll', sv, A, SERVO, 'turn')
     G3 = A * shaft_rot(q['lean_roll'])
-    add('lean_roll_yoke', part('roll_yoke'), G3, PRINT2, 'lean_roll')
+    add('lean_roll_yoke', spart('roll_yoke', strong), G3, PRINT2, 'lean_roll')
     B = G3 * B_IN_A
     add('servo_lean_pitch', sv, B, SERVO, 'lean_roll')
     G4 = B * shaft_rot(q['lean_pitch'])
-    add('lean_pitch_yoke', part('pitch_yoke'), G4, PRINT, 'body')
+    add('lean_pitch_yoke', spart('pitch_yoke', strong), G4, PRINT, 'body')
     add('carriage', part('carriage', d), G4, PRINT2, 'body')
     # rig frame: X right, Y forward, Z up, origin on the carriage (entry pipe) axis
     yb = P.carriage_axis_y(d)

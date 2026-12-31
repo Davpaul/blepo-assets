@@ -2,6 +2,7 @@
 import os, sys, json
 import cadquery as cq
 import parts as P
+import strong as S
 import assembly
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'print')
@@ -15,9 +16,10 @@ COMMON = {
     'twist_servo_mount': (P.twist_servo_mount, 1, None, 'no', 'Plate on the bed.'),
     'twist_pulley_servo': (P.twist_pulley_servo, 1, None, 'no', '40T GT2. 0.12 mm layers, 100% infill.'),
     'twist_pulley_turn': (P.twist_pulley_turn, 1, None, 'no', '72T GT2. Base disc on the bed. 0.12 mm layers for the teeth.'),
-    'bracket_L': (P.bracket_L, 3, RX(90), 'no', 'Plate on the bed. Top wall is a 36 mm bridge.'),
-    'roll_yoke': (P.roll_yoke, 1, RX(-90), 'yes, bed only', 'Servo cage on the bed, arms pointing up.'),
-    'pitch_yoke': (P.pitch_yoke, 1, RX(-90), 'no', 'Top plate on the bed, arms pointing up.'),
+    'bracket_L': (P.bracket_L, 2, RX(90), 'no', 'Plate on the bed. Top wall is a 36 mm bridge. The two for the arms.'),
+    'bracket_L_strong': (lambda: S.get('bracket_L_strong'), 1, RX(90), 'no', 'L2n, lean bracket on the pole cap. Plate on the bed. 8 walls, 100% infill.'),
+    'roll_yoke': (lambda: S.get('roll_yoke_strong'), 1, RX(-90), 'yes, bed only', 'L3n. Servo cage on the bed, arms pointing up. 8 walls, 100% infill.'),
+    'pitch_yoke': (lambda: S.get('pitch_yoke_strong'), 1, RX(-90), 'no', 'L4n. Top plate on the bed, arms pointing up. 8 walls, 100% infill.'),
     'tilt_yoke': (lambda: P.pitch_yoke(P.H_TILT), 2, RX(-90), 'no', 'Tall version of pitch_yoke for the arm units.'),
     'neck_fork': (P.neck_fork, 1, None, 'no', 'Disc on the bed, fork up.'),
     'neck_cross': (P.neck_cross, 1, None, 'no', '100% infill, it is tiny.'),
@@ -51,7 +53,7 @@ PER_PIPE = {
 # H neck and head, A arms, S speaker and extras.
 CODES = {
     'tripod_foot': 'B1', 'twist_servo_mount': 'B2', 'twist_pulley_servo': 'B3', 'twist_pulley_turn': 'B4', 'post_foot': 'B5',
-    'pole_cap': 'L1', 'bracket_L': 'L2', 'roll_yoke': 'L3', 'pitch_yoke': 'L4', 'carriage': 'L5',
+    'pole_cap': 'L1', 'bracket_L': 'L2', 'bracket_L_strong': 'L2n', 'roll_yoke': 'L3n', 'pitch_yoke': 'L4n', 'carriage': 'L5',
     'pole_pull_mount': 'L6n', 'pull_unit': 'L7', 'drum': 'L8n',
     'knuckle': 'H1', 'neck_leg': 'H2', 'neck_fork': 'H3n', 'neck_cross': 'H4', 'neck_top': 'H5n',
     'head_frame2': 'H6n', 'jaw_lever': 'H7n', 'paddle': 'H8',
@@ -60,7 +62,7 @@ CODES = {
     'speaker_mount': 'S1', 'accessory_mount': 'S2',
 }
 LABEL_DEPTH = 0.6
-SIDE_FIRST = {'pull_unit', 'twist_servo_mount', 'servo_base', 'bracket_L', 'slide_stage', 'roll_yoke', 'head_frame2'}   # hold a servo: label the outside wall
+SIDE_FIRST = {'pull_unit', 'twist_servo_mount', 'servo_base', 'bracket_L', 'bracket_L_strong', 'slide_stage', 'roll_yoke', 'head_frame2'}   # hold a servo: label the outside wall
 FONT = 'DejaVu Sans'
 
 

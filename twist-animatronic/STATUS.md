@@ -45,3 +45,10 @@ NEMA 17 steppers on TMC2208 or TMC2209 drivers for nod, tilt, mouth and body twi
 - **Measure:** the real Twist (height, back hole height and width, inside of the head) before cutting pipe for him, and the eye screens once bought.
 
 Nothing here has been tested on the real rig.
+
+## 31 Dec: servo fit fixes
+
+- Strong lean parts L2n, L3n, L4n are now in the CAD (`cad/strong.py`, ported from the other chat's script), in the assembly, STEP, manual and `print/stl/`. Checked: no clashes across lean roll and pitch -22 to 22.
+- Every servo cage: pocket clearance 0.5 mm (was 0.3) and a 7 x 3 mm lead channel in the floor (`docs/lead_channels.png`). Fixes the 25 kg servo in L2n and the twist servo in B2 going in tight. Checked: channels open end to end.
+- Every pinch bolt checked with a bolt head swept along it: only L6 was blocked (fixed as L6n).
+- L4n in `print/stl/` has no code cut in (no flat spot found). The copy in `print/strong/stl/` has it and is the same shape.

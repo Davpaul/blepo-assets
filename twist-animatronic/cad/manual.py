@@ -151,14 +151,15 @@ STEPS = [
     ('3  LEAN', 'Bracket and side-lean servo', ['lean_bracket_L', 'servo_lean_roll'],
      [F('wood', '3.5 x 16', 4), EARS, F('nyloc', 'M5', 1)],
      'Screw the bracket to the pole cap. M5 nyloc into the hex pocket inside the back of the cage first. '
-     'Use L2n, the strong bracket from print/strong. The two plain L2s are for the arms. Check where your servo\'s lead comes out: '
-     'if L2n\'s wall is in the way, file a 4 mm slot there first and round its edges.', W('servo_lean_roll')),
+     'Use L2n, the strong bracket. The two plain L2s are for the arms. Run the servo lead along the channel in the cage floor '
+     'and out of an end. (First-print L2n has no channel: file a 4 mm slot where the lead comes out, edges rounded.)', W('servo_lean_roll')),
     ('3  LEAN', 'Roll yoke', ['lean_roll_yoke'],
      [F('bolt', 'M5 x 16', 1), F('nyloc', 'M5', 1), F('washer', 'M5', 3), F('bolt', 'M3 x 12', 4, 'horn')],
      'L3n, the strong one. Servo centred. It springs on tight: that\'s right. Three printed washers under the bolt head, none between yoke and cage. '
      'Look in: the bolt end should be level with the nyloc, clear of the servo. Horn screws must not touch the servo case.',
      {'picture': 'pivot_washers_assembled.png'}),
-    ('3  LEAN', 'Forward-lean servo (30 kg)', ['servo_lean_pitch'], [EARS], 'Shaft toward the front.', W('servo_lean_pitch')),
+    ('3  LEAN', 'Forward-lean servo (30 kg)', ['servo_lean_pitch'], [EARS],
+     'Shaft toward the front. Lead along the floor channel and out of the end away from the shaft: the other end is closed by the yoke.', W('servo_lean_pitch')),
     ('3  LEAN', 'Pitch yoke', ['lean_pitch_yoke'],
      [F('nut', 'M4', 4), F('bolt', 'M5 x 16', 1), F('washer', 'M5', 3), F('bolt', 'M3 x 12', 4, 'horn')],
      'L4n, the strong one. Press four M4 nuts into the pockets under the top plate first. Same pivot as step 13: '

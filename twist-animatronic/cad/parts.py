@@ -25,7 +25,7 @@ EAR_HX, EAR_HY = 49.5 / 2, 5.0   # ear hole half-spacings
 SX = 10.25                 # shaft offset from body centre along x
 HORN_Z = 46.0              # bottom of case to outer face of 25T disc horn
 
-CL = 0.3                   # clearance around servo body
+CL = 0.5                   # clearance around servo body (was 0.3: the 25 kg and the twist servo went in too tight)
 EAR_PILOT = 3.3            # pilot hole for the servo ear screws (4.2 mm self-tapping)
 TW = 4.6                   # general wall thickness
 CAGE_HX, CAGE_HY = 28.0, 15.0
@@ -161,6 +161,21 @@ def servo():
     return s
 
 
+def lead_channel_cutter(floor=BACK1):
+    return (box(-CAGE_HX - 1, -SX - 3.0, -3.5, 3.5, floor - 3.0, floor + 0.1)
+            .union(box(SX + 5.5, CAGE_HX + 1, -3.5, 3.5, floor - 3.0, floor + 0.1))
+            .union(box(-SX - 3.5, SX + 6.0, 6.0, 10.0, floor - 3.0, floor + 0.1)))     # joins the two, past the nut pocket
+
+
+def lead_channel(s, floor=BACK1):
+    return s.cut(lead_channel_cutter(floor))
+
+
+def b_in_a_cut(s, _fn=None):
+    """Cut the lead channel of the cage that sits on top of the roll yoke."""
+    return s.cut(b_in_a(lead_channel_cutter()))
+
+
 def cage(back=(BACK0, BACK1), pivot=True):
     c = box(-CAGE_HX, CAGE_HX, -CAGE_HY, CAGE_HY, back[0], EAR_Z)
     c = c.cut(box(-CAV_HX, CAV_HX, -CAV_HY, CAV_HY, back[1], EAR_Z + 1))
@@ -169,6 +184,9 @@ def cage(back=(BACK0, BACK1), pivot=True):
         for sy in (-1, 1):
             # 3.3 mm pilot hole: a 4.2 mm self-tapping screw cuts its own thread, so no nut is needed
             c = c.cut(cylz(EAR_PILOT / 2, EAR_Z - TW - 1, EAR_Z + 1, sx * EAR_HX, sy * EAR_HY))
+    # lead channel (30 Dec): a servo whose lead leaves the bottom face, or the bottom of an end face, can run it
+    # out under the case at either end. 7 x 3 mm in the floor; the shaft end stops short of the nut pocket.
+    c = lead_channel(c, back[1])
     if pivot:
         c = c.cut(cylz(2.65, back[0] - 1, back[1] + 1, SX, 0))
         c = c.cut(hexz(8.3, back[1] - 5.2, back[1] + 0.1).translate((SX, 0, 0)))
@@ -371,6 +389,7 @@ def slide_stage():
     xe = 33 + ST_DX
     s = cage(pivot=False)
     s = s.union(box(-CAGE_HX, xe, -CAGE_HY, CAGE_HY, BACK0, BACK1))
+    s = lead_channel(s)
     for sy in (-1, 1):
         s = s.union(box(CAGE_HX - 0.1, xe, min(sy * CAV_HY, sy * CAGE_HY), max(sy * CAV_HY, sy * CAGE_HY),
                         BACK1 - 0.1, EAR_Z))
@@ -657,6 +676,7 @@ def pull_unit():
     s = cage(pivot=False)
     s = s.union(box(-CAGE_HX, x1, -24, 24, BACK0, BACK0 + 3))
     s = s.union(box(-CAGE_HX, x1, -CAGE_HY, CAGE_HY, BACK0, BACK1))
+    s = lead_channel(s)
     for sy in (-1, 1):
         y0, y1 = (CAV_HY, CAGE_HY) if sy > 0 else (-CAGE_HY, -CAV_HY)
         s = s.union(box(CAGE_HX - 0.1, x1, y0, y1, BACK1 - 0.1, EAR_Z))
@@ -750,6 +770,7 @@ def twist_servo_mount():
     s = cage(pivot=False)
     s = s.union(box(-CAGE_HX, CAGE_HX, -CAGE_HY, CAGE_HY, BACK0, BACK1))
     s = s.union(box(-CAGE_HX - 14, CAGE_HX + 14, -24, 24, BACK0, BACK0 + 4))   # outer slot ends break through by 0.3 mm: harmless, the screw head still clamps
+    s = lead_channel(s)
     for x in (-CAGE_HX - 7, CAGE_HX + 7):
         for y in (-17, 17):
             s = s.cut(box(x - 5, x + 5, y - 2.3, y + 2.3, BACK0 - 1, BACK0 + 5))
