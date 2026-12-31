@@ -10,7 +10,7 @@ Sliced with `artillery_x1_PETG_box.ini` (PrusaSlicer 2.7). Each plate is under 1
 
 | Plate | File | Parts | PETG | Time |
 |---|---|---|---|---|
-| 1 | `plate1_tray.3mf` | Box tray | 177 g, 57.9 m | 11 h 44 m |
+| 1 | `plate1_tray.3mf` | Box tray (31 Dec refit) | 176 g | 11 h 41 m |
 | 2 | `plate2_lids_collar.3mf` | Box lid, lead-box lid, standby collar | 99 g, 32.3 m | 6 h 51 m |
 | 3 | `plate3_leadbox_clamps.3mf` | Lead box, 2 PSU clamps | 155 g, 50.8 m | 10 h 19 m |
 | | | **Total** | **431 g, 141 m** | **about 29 h** |
@@ -19,7 +19,7 @@ Sliced with `artillery_x1_PETG_box.ini` (PrusaSlicer 2.7). Each plate is under 1
 
 | Part | STL | Count | PETG | Time alone | Way up | Supports |
 |---|---|---|---|---|---|---|
-| Box tray | `ebox_tray.stl` | 1 | 177 g | 11 h 44 m | Floor on the bed | None |
+| Box tray | `ebox_tray.stl` | 1 | 176 g | 11 h 41 m | Floor on the bed | None |
 | Box lid | `ebox_lid.stl` | 1 | about 77 g | about 5 h 20 m | Top face on the bed, snap tabs up | None |
 | Standby plug collar | `standby_collar.stl` | 1 | under 1 g | about 6 m | As laid out | None |
 | PSU U clamp | `psu_clamp.stl` | **2** | about 20 g each | about 1 h 30 m each | On its side | None |
@@ -35,6 +35,23 @@ Times for single parts with an "about" were sliced at the parts profile's speeds
 - `artillery_x1_PETG_box.ini` is `../artillery_x1_PETG_parts.ini` with 3 walls, 15 % gyroid, 4 top and bottom layers, supports off, and a little faster (walls 60, infill 100, solid 80 mm/s). The box doesn't need the rig's strong settings. With the parts profile the tray alone takes about 22 hours.
 - Supports: none needed on any part, checked in the design with each part the way up shown.
 - Screws: 10 wood screws 3.5 x 16 mm for the PSU clamps and lead box. No threads, nuts or inserts in any part.
+
+## Tray refit (31 Dec)
+
+Only the tray changed. The printed lid and standby collar still fit. Picture: `../../docs/ebox_refit.png`.
+
+| What | Change |
+|---|---|
+| Servo board | Drawn the right way round (cap and 6-pin header at the right end), moved 27 mm left so its I2C DuPonts clear the GND Wago |
+| USB-C breakout | Long side on the left wall, socket through 5V OUT |
+| ESP32 | 6 mm further back to make room |
+| STANDBY | Pocket for two single male DuPonts, thin plate the pins poke through, slot at the back for the wires |
+| PSU IN windows | 21.5 mm wide |
+| Fuse | Cradle gone: open bay |
+| Rocker | OFF and ON under it. Fit the rocker with its I side over ON |
+| Wagos, outline | Unchanged |
+
+Checked: no parts collide with the lid on (exact check), 3 mm between the ESP32's DuPont wires and the lid. Not checked: the fuse holder size (a guess from the photo) and the USB-C pad order.
 
 ## Checks done (30 Dec)
 

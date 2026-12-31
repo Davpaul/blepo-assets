@@ -52,3 +52,7 @@ Nothing here has been tested on the real rig.
 - Every servo cage: pocket clearance 0.5 mm (was 0.3) and a 7 x 3 mm lead channel in the floor (`docs/lead_channels.png`). Fixes the 25 kg servo in L2n and the twist servo in B2 going in tight. Checked: channels open end to end.
 - Every pinch bolt checked with a bolt head swept along it: only L6 was blocked (fixed as L6n).
 - L4n in `print/stl/` has no code cut in (no flat spot found). The copy in `print/strong/stl/` has it and is the same shape.
+
+### Electronics box tray refit (31 Dec)
+
+The user built the box and found fit problems. Only the tray is reprinted (lid and collar already printed). See `print/ebox/README.md` and `docs/ebox_refit.png`. Servo board mirrored to match the real one and moved left, USB-C breakout turned, ESP32 back 6 mm, STANDBY now two single male DuPonts, PSU IN windows 21.5 wide, fuse cradle removed, OFF/ON labels. Fuse size and USB-C pad order are still guesses.
