@@ -10,7 +10,7 @@ Sliced with `artillery_x1_PETG_box.ini` (PrusaSlicer 2.7). Each plate is under 1
 
 | Plate | File | Parts | PETG | Time |
 |---|---|---|---|---|
-| 1 | `plate1_tray_bottom.3mf` | Box tray, bottom 0 to 15 mm only (31 Dec refit). The ring (15 to 39 mm) and lid already printed still fit | 126 g | 8 h 17 m |
+| 1 | `plate1_tray_bottom.3mf` | Box tray, bottom 0 to 15 mm only (1 Jan). The ring (15 to 39 mm) and lid already printed still fit | 126 g | 8 h 18 m |
 | 2 | `plate2_lids_collar.3mf` | Box lid, lead-box lid, standby collar | 99 g, 32.3 m | 6 h 51 m |
 | 3 | `plate3_leadbox_clamps.3mf` | Lead box, 2 PSU clamps | 155 g, 50.8 m | 10 h 19 m |
 | | | **Total** | **431 g, 141 m** | **about 29 h** |
@@ -70,3 +70,7 @@ The design is untested in use. Have someone qualified look it over before it goe
 The ring from the failed print (15 to 39 mm) is kept. Above 15 mm the refit tray is the same shape as the old one, apart from the "ESP32" and "5V OUT" words on the left side, which on the ring sit about 12 mm behind the new holes. So print `ebox_tray_bottom.stl` (the refit tray cut at 15 mm) and glue the ring on. `ebox_tray.stl` is the full-height tray, for a fresh box.
 
 The ring's 11 locating tabs were checked against the old bottom only. Their positions aren't in the repo. Three new parts touch the inside of the wall between 10 and 15 mm, where a tab might land: the STANDBY pin plate at the front, and the two ESP32 fence rails at the left wall (`../../docs/ebox_bottom_only.png`). If a tab hits one, snip it off.
+
+## PSU IN tails (1 Jan)
+
+Measured by Dave: each box tail is 21 mm long with a collar 15 mm across, 11 mm behind the collar and 10 mm in front of it. The tails push in from outside, wire end first, until the collar sits on the wall, and the PSU plug goes into the 10 mm front (`../../docs/ebox_psu_in.png`). The yellow pegs moved 6.7 mm forward to meet the tails' backs. Windows unchanged at 21.5 mm. Nothing holds a tail in except its fit, so a dab of hot glue under the collar if it pulls out. The collar may touch the bottom of the raised PSU IN letters on the ring; shave them if so.
